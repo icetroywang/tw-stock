@@ -1,0 +1,3388 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>TW-Pro v4.0 手機直拿優化＋桌機雙棲看盤工作站</title>
+<style>
+  /* ==========================================================================
+     TW-Pro v4.0 Dark Financial Terminal Design System (Desktop + Mobile Portrait)
+     ========================================================================== */
+  :root {
+    --bg-canvas: #0b0f17;
+    --bg-surface: #111827;
+    --bg-elevated: #1a2234;
+    --bg-hover: #232d42;
+    --border: rgba(255, 255, 255, 0.09);
+    --border-strong: rgba(255, 255, 255, 0.18);
+    --text-primary: #e6edf3;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --accent: #2962ff;
+    --accent-soft: rgba(41, 98, 255, 0.2);
+    --amber: #f59e0b;
+
+    /* Taiwan Stock Default: Red Up/Buy, Green Down/Sell */
+    --up: #ef5350;
+    --down: #26a69a;
+    --flat: #64748b;
+
+    --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.35;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  .num { font-variant-numeric: tabular-nums; }
+  .txt-up { color: var(--up) !important; }
+  .txt-down { color: var(--down) !important; }
+  .txt-flat { color: var(--flat) !important; }
+
+  #app {
+    display: flex;
+    flex-direction: column;
+    width: 100vw;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  /* ==========================================================================
+     Top Header Bar (Desktop 1-row / Mobile 2-row sticky)
+     ========================================================================== */
+  .topbar {
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    z-index: 50;
+    flex-shrink: 0;
+  }
+  .tb-row-main {
+    height: 46px;
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    gap: 7px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tb-row-main::-webkit-scrollbar { display: none; }
+
+  .brand-badge {
+    height: 24px;
+    padding: 0 8px;
+    border-radius: 5px;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 700;
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .search-wrap {
+    position: relative;
+    width: 176px;
+    flex-shrink: 0;
+  }
+  .search-input {
+    width: 100%;
+    height: 30px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    color: var(--text-primary);
+    padding: 0 26px 0 9px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--accent); }
+  .search-icon {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+
+  .autocomplete-list {
+    position: fixed;
+    top: 46px;
+    left: 10px;
+    width: min(340px, calc(100vw - 20px));
+    max-height: 360px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.72);
+    overflow-y: auto;
+    display: none;
+    z-index: 200;
+  }
+  .autocomplete-list.open { display: block; }
+  .ac-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 12px;
+    cursor: pointer;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    font-size: 13px;
+  }
+  .ac-item:hover { background: var(--bg-hover); }
+
+  .tb-sep { width: 1px; height: 18px; background: var(--border); flex-shrink: 0; }
+
+  .pill-group {
+    display: inline-flex;
+    align-items: center;
+    background: var(--bg-canvas);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 2px;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+  .pill-btn {
+    height: 24px;
+    padding: 0 8px;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    border-radius: 4px;
+    font-size: 12px;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .pill-btn:hover { color: var(--text-primary); background: rgba(255, 255, 255, 0.06); }
+  .pill-btn.active { background: var(--accent); color: #fff; font-weight: 600; }
+
+  .action-btn {
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    font-size: 12px;
+    font-family: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .action-btn:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+  .action-btn.starred {
+    background: rgba(245, 158, 11, 0.16);
+    border-color: rgba(245, 158, 11, 0.5);
+    color: #fbbf24;
+  }
+  .action-btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 600;
+  }
+
+  .status-pill {
+    height: 24px;
+    padding: 0 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid var(--border);
+    background: var(--bg-canvas);
+    color: var(--text-secondary);
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .status-pill.live { border-color: rgba(38, 166, 154, 0.45); color: #5eead4; }
+  .status-pill.sim { border-color: rgba(245, 158, 11, 0.4); color: #fcd34d; }
+
+  .auto-select {
+    height: 30px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text-primary);
+    font-size: 11.5px;
+    padding: 0 6px;
+    font-family: inherit;
+    outline: none;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .spacer { flex: 1; }
+
+  /* Mobile Row 2 Quick Controls (hidden on desktop) */
+  .tb-row-mobile {
+    display: none;
+    height: 36px;
+    align-items: center;
+    padding: 0 8px;
+    gap: 5px;
+    border-top: 1px solid var(--border);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tb-row-mobile::-webkit-scrollbar { display: none; }
+
+  .m-chip {
+    height: 26px;
+    padding: 0 9px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-family: inherit;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .m-chip.active {
+    background: var(--accent-soft);
+    color: #93b4ff;
+    border-color: rgba(41, 98, 255, 0.6);
+    font-weight: 600;
+  }
+  .m-chip.amber-on {
+    background: rgba(245, 158, 11, 0.18);
+    color: #fbbf24;
+    border-color: rgba(245, 158, 11, 0.5);
+    font-weight: 600;
+  }
+  .m-chip.sub-on {
+    background: rgba(38, 166, 154, 0.18);
+    color: #5eead4;
+    border-color: rgba(38, 166, 154, 0.5);
+    font-weight: 600;
+  }
+
+  /* ==========================================================================
+     Main Workspace (Desktop Split)
+     ========================================================================== */
+  .workspace {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Left Drawing Toolbar (Desktop) */
+  .left-toolbar {
+    width: 42px;
+    min-width: 42px;
+    background: var(--bg-surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 6px 0;
+    gap: 5px;
+    z-index: 20;
+  }
+  .tool-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 5px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .tool-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+  .tool-btn.active {
+    background: var(--accent-soft);
+    color: #6b9bff;
+    border-color: rgba(41, 98, 255, 0.55);
+  }
+  .tool-btn.magnet-on {
+    background: rgba(245, 158, 11, 0.16);
+    color: #fbbf24;
+    border-color: rgba(245, 158, 11, 0.45);
+  }
+  .tool-btn.cyq-on {
+    background: rgba(38, 166, 154, 0.18);
+    color: #2dd4bf;
+    border-color: rgba(38, 166, 154, 0.45);
+  }
+  .tool-btn.danger:hover { background: rgba(239, 83, 80, 0.16); color: #ef5350; }
+  .tool-sep { width: 22px; height: 1px; background: var(--border); margin: 2px 0; }
+  .tool-btn[data-tip]:hover::after {
+    content: attr(data-tip);
+    position: absolute;
+    left: 38px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: #0b0f17;
+    color: var(--text-primary);
+    border: 1px solid var(--border-strong);
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 11.5px;
+    white-space: nowrap;
+    z-index: 160;
+    pointer-events: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+  }
+
+  /* Center Pane: 1/3 Heatmap + 2/3 Chart */
+  .center-pane {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    background: var(--bg-canvas);
+    overflow: hidden;
+  }
+  .center-pane.layout-lr { flex-direction: row; }
+
+  .heatmap-section {
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 32%;
+    min-height: 110px;
+    min-width: 190px;
+    background: var(--bg-canvas);
+    overflow: hidden;
+  }
+  .center-pane.layout-lr .heatmap-section { flex: 0 0 32%; height: 100% !important; }
+  .center-pane.layout-chart .heatmap-section,
+  .center-pane.layout-chart .split-resizer { display: none; }
+  .center-pane.layout-heatmap .chart-section,
+  .center-pane.layout-heatmap .split-resizer { display: none; }
+  .center-pane.layout-heatmap .heatmap-section { flex: 1 1 100% !important; }
+
+  .hm-bar {
+    height: 30px;
+    min-height: 30px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 8px;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .hm-crumb-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-primary);
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .hm-crumb-btn:hover { color: #6b9bff; }
+  .hm-canvas-wrap { flex: 1; position: relative; min-height: 0; overflow: hidden; }
+  #heatmapCanvas { display: block; width: 100%; height: 100%; cursor: pointer; }
+
+  /* Draggable Splitter */
+  .split-resizer {
+    flex: 0 0 5px;
+    background: var(--bg-surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    cursor: row-resize;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .split-resizer::after {
+    content: "";
+    width: 36px;
+    height: 2px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.22);
+  }
+  .center-pane.layout-lr .split-resizer {
+    border-top: none; border-bottom: none;
+    border-left: 1px solid var(--border); border-right: 1px solid var(--border);
+    cursor: col-resize;
+  }
+  .center-pane.layout-lr .split-resizer::after { width: 2px; height: 36px; }
+  .split-resizer:hover, .split-resizer.dragging { background: rgba(41, 98, 255, 0.35); }
+
+  /* Chart & Multi-Subchart Section (68%) */
+  .chart-section {
+    flex: 1 1 68%;
+    display: flex;
+    flex-direction: column;
+    min-height: 200px;
+    min-width: 240px;
+    background: var(--bg-canvas);
+    overflow: hidden;
+  }
+
+  /* Indicator & Draggable Sub-Chart Pill Bar */
+  .ind-bar {
+    min-height: 32px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 3px 8px;
+    gap: 5px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .ind-bar::-webkit-scrollbar { display: none; }
+  .ind-lbl { font-size: 11px; color: var(--text-muted); white-space: nowrap; }
+  .ind-pill {
+    height: 23px;
+    padding: 0 7px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+    font-size: 11.5px;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .ind-pill:hover { color: var(--text-primary); border-color: var(--border-strong); }
+  .ind-pill.active {
+    background: var(--accent-soft);
+    color: #93b4ff;
+    border-color: rgba(41, 98, 255, 0.55);
+    font-weight: 600;
+  }
+  .ind-pill.sub-active {
+    background: rgba(38, 166, 154, 0.16);
+    color: #5eead4;
+    border-color: rgba(38, 166, 154, 0.5);
+    font-weight: 600;
+  }
+  .ind-pill.dragging { opacity: 0.4; }
+  .ind-pill.drag-over { border-color: var(--amber); box-shadow: inset 2px 0 0 var(--amber); }
+
+  .sub-pills-wrap { display: inline-flex; align-items: center; gap: 4px; }
+
+  /* Interactive Draw / Scrub Guidance Banner */
+  .draw-banner {
+    display: none;
+    background: rgba(41, 98, 255, 0.22);
+    border-bottom: 1px solid rgba(41, 98, 255, 0.55);
+    color: #dbeafe;
+    padding: 5px 10px;
+    font-size: 12px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .draw-banner.visible { display: flex; }
+
+  /* Unified Multi-Pane Chart Stack */
+  .chart-stack {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .main-chart-wrap {
+    flex: 1 1 56%;
+    min-height: 150px;
+    position: relative;
+    overflow: hidden;
+    touch-action: none;
+  }
+  #mainChartCanvas { display: block; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
+
+  .chart-hud {
+    position: absolute;
+    top: 6px;
+    left: 8px;
+    right: 72px;
+    pointer-events: none;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .hud-line { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+  .hud-sym { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+  .hud-ohlc { display: flex; flex-wrap: wrap; gap: 7px; color: var(--text-secondary); font-size: 12px; }
+  .hud-ohlc b { color: var(--text-primary); font-weight: 600; }
+  .hud-ma { display: flex; flex-wrap: wrap; gap: 7px; font-size: 11px; }
+  .snap-tag {
+    display: none;
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: rgba(245, 158, 11, 0.2);
+    color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.45);
+  }
+  .snap-tag.visible { display: inline-flex; align-items: center; }
+
+  /* Touch Loupe Floating OHLCV Card (Top-Left away from finger during touch scrub) */
+  .touch-loupe {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    background: rgba(17, 24, 39, 0.94);
+    border: 1px solid var(--amber);
+    border-radius: 7px;
+    padding: 7px 10px;
+    z-index: 25;
+    pointer-events: none;
+    display: none;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
+    min-width: 175px;
+  }
+  .touch-loupe.visible { display: block; }
+  .tl-head { display: flex; justify-content: space-between; font-size: 11.5px; color: #fbbf24; font-weight: 700; margin-bottom: 3px; }
+  .tl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; font-size: 12px; color: var(--text-secondary); }
+  .tl-grid b { color: var(--text-primary); }
+
+  /* Sub-Chart Panes */
+  .sub-panes-container {
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 auto;
+    overflow: hidden;
+  }
+  .sub-resizer {
+    height: 6px;
+    background: var(--bg-surface);
+    border-top: 1px solid var(--border);
+    cursor: row-resize;
+    flex-shrink: 0;
+    touch-action: none;
+  }
+  .sub-resizer:hover, .sub-resizer.dragging { background: rgba(41, 98, 255, 0.45); }
+
+  .sub-pane {
+    position: relative;
+    background: var(--bg-canvas);
+    overflow: hidden;
+    flex-shrink: 0;
+    touch-action: none;
+  }
+  .sub-pane.drag-over-pane { box-shadow: inset 0 2px 0 var(--amber); }
+  .sub-pane canvas { display: block; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
+
+  .sub-hud {
+    position: absolute;
+    top: 2px;
+    left: 6px;
+    right: 68px;
+    z-index: 8;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--text-secondary);
+    pointer-events: none;
+  }
+  .sub-hud-interactive { pointer-events: auto; display: inline-flex; align-items: center; gap: 4px; }
+  .drag-handle {
+    cursor: grab;
+    color: var(--text-muted);
+    padding: 0 3px;
+    font-weight: 700;
+    letter-spacing: -1px;
+    border-radius: 3px;
+  }
+  .drag-handle:hover { color: var(--text-primary); background: rgba(255,255,255,0.08); }
+  .move-btn {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    border-radius: 4px;
+    font-size: 10px;
+    width: 20px;
+    height: 19px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .move-btn:hover { color: var(--text-primary); background: var(--bg-hover); }
+  .mini-toggle {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text-primary);
+    font-size: 10.5px;
+    padding: 0 6px;
+    height: 19px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .mini-toggle.off { opacity: 0.35; text-decoration: line-through; }
+
+  /* ==========================================================================
+     Right Sidebar (Desktop 310px / Mobile Tab Views)
+     ========================================================================== */
+  .right-sidebar {
+    width: 310px;
+    min-width: 310px;
+    background: var(--bg-surface);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    transition: width 0.15s ease, min-width 0.15s ease;
+  }
+  .right-sidebar.collapsed {
+    width: 0;
+    min-width: 0;
+    border-left: none;
+    overflow: hidden;
+  }
+
+  .side-sec {
+    display: flex;
+    flex-direction: column;
+    border-bottom: 1px solid var(--border);
+    min-height: 0;
+    overflow: hidden;
+  }
+  .sec-watchlist { flex: 0 0 33%; }
+  .sec-cyq       { flex: 0 0 36%; }
+  .sec-fib       { flex: 1 1 31%; border-bottom: none; }
+
+  .sec-head {
+    height: 30px;
+    min-height: 30px;
+    padding: 0 10px;
+    background: var(--bg-elevated);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  .sec-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 7px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  /* Watchlist Rows */
+  .wl-row {
+    display: grid;
+    grid-template-columns: 1fr 68px 62px 24px;
+    align-items: center;
+    padding: 6px 9px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    cursor: pointer;
+    font-size: 12.5px;
+  }
+  .wl-row:hover { background: var(--bg-hover); }
+  .wl-row.active {
+    background: var(--accent-soft);
+    border-left: 3px solid var(--accent);
+    padding-left: 6px;
+  }
+  .wl-code { font-weight: 700; color: var(--text-primary); }
+  .wl-name { font-size: 11.5px; color: var(--text-secondary); margin-left: 4px; }
+  .wl-sub  { display: none; font-size: 10.5px; color: var(--text-muted); }
+  .wl-price, .wl-chg { text-align: right; font-weight: 600; }
+  .wl-del {
+    background: transparent; border: none; color: var(--text-muted);
+    cursor: pointer; font-size: 15px; text-align: right; opacity: 0.35;
+  }
+  .wl-row:hover .wl-del { opacity: 1; }
+  .wl-del:hover { color: #ef5350; }
+
+  /* CYQ Card */
+  .cyq-profit-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--border);
+  }
+  .cyq-profit-val { font-size: 19px; font-weight: 700; }
+  .cyq-metrics { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; }
+  .cyq-m-row { display: flex; justify-content: space-between; align-items: center; }
+  .cyq-dot { display: inline-block; width: 8px; height: 3px; border-radius: 1px; margin-right: 5px; vertical-align: middle; }
+  .badge-dense {
+    font-size: 10px; padding: 1px 5px; border-radius: 3px;
+    background: rgba(245, 158, 11, 0.2); color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.45); font-weight: 600;
+  }
+  .resonance-box {
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px solid rgba(245, 158, 11, 0.48);
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-size: 11.5px;
+    color: #fcd34d;
+    line-height: 1.45;
+  }
+
+  /* Fib Radar Table */
+  .fib-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .fib-table th {
+    text-align: left; color: var(--text-muted); font-weight: 500;
+    padding: 3px 3px; border-bottom: 1px solid var(--border);
+  }
+  .fib-table th.r, .fib-table td.r { text-align: right; }
+  .fib-table td { padding: 4px 3px; border-bottom: 1px solid rgba(255, 255, 255, 0.04); }
+  .fib-tag { font-size: 9.5px; padding: 1px 4px; border-radius: 3px; font-weight: 600; margin-left: 3px; }
+  .fib-tag.res { background: rgba(239, 83, 80, 0.2); color: #ef5350; }
+  .fib-tag.sup { background: rgba(38, 166, 154, 0.2); color: #26a69a; }
+  .fib-tag.sync { background: rgba(245, 158, 11, 0.22); color: #fbbf24; }
+
+  /* ==========================================================================
+     Mobile Bottom 4-Tab Navigation Bar (Hidden on Desktop)
+     ========================================================================== */
+  .mobile-bottom-nav {
+    display: none;
+    height: calc(54px + var(--safe-bottom));
+    padding-bottom: var(--safe-bottom);
+    background: var(--bg-surface);
+    border-top: 1px solid var(--border-strong);
+    grid-template-columns: repeat(4, 1fr);
+    z-index: 60;
+    flex-shrink: 0;
+  }
+  .m-nav-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-size: 11px;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .m-nav-btn .ico { font-size: 17px; line-height: 1; }
+  .m-nav-btn.active { color: #6b9bff; font-weight: 700; }
+
+  /* ==========================================================================
+     MOBILE PORTRAIT ADAPTIVE LAYOUT (<= 768px)
+     ========================================================================== */
+  @media (max-width: 768px) {
+    .desktop-only { display: none !important; }
+    .tb-row-mobile { display: flex; }
+    .mobile-bottom-nav { display: grid; }
+    .left-toolbar { display: none; }
+
+    .tb-row-main { padding: 0 8px; gap: 6px; height: 44px; }
+    .search-wrap { flex: 1; width: auto; min-width: 110px; }
+    .search-input { height: 32px; font-size: 13.5px; }
+    .action-btn { height: 32px; padding: 0 9px; font-size: 12px; }
+
+    /* Single Active Full-Height Viewport Controlled by Bottom Tabs */
+    .workspace { display: block; }
+    .center-pane { width: 100%; height: 100%; flex-direction: column !important; }
+    .split-resizer { display: none !important; }
+
+    /* Tab 1: Chart View */
+    body[data-mtab="chart"] .heatmap-section { display: none !important; }
+    body[data-mtab="chart"] .chart-section { display: flex !important; width: 100%; height: 100%; flex: 1 1 100%; }
+    body[data-mtab="chart"] .right-sidebar { display: none !important; }
+
+    /* Tab 2: Full-Screen Heatmap View */
+    body[data-mtab="heatmap"] .heatmap-section { display: flex !important; width: 100%; height: 100%; flex: 1 1 100%; }
+    body[data-mtab="heatmap"] .chart-section { display: none !important; }
+    body[data-mtab="heatmap"] .right-sidebar { display: none !important; }
+
+    /* Tab 3: Touch-Friendly Watchlist Cards */
+    body[data-mtab="watchlist"] .center-pane { display: none !important; }
+    body[data-mtab="watchlist"] .right-sidebar {
+      display: flex !important; width: 100% !important; min-width: 100% !important;
+      height: 100%; border-left: none;
+    }
+    body[data-mtab="watchlist"] .sec-watchlist { display: flex !important; flex: 1 1 100%; border-bottom: none; }
+    body[data-mtab="watchlist"] .sec-cyq,
+    body[data-mtab="watchlist"] .sec-fib { display: none !important; }
+
+    .wl-row {
+      grid-template-columns: 1fr 82px 72px 32px;
+      padding: 11px 12px;
+      font-size: 14px;
+    }
+    .wl-sub { display: block; }
+    .wl-del { opacity: 0.75; font-size: 18px; }
+
+    /* Tab 4: CYQ Chip Distribution + Fibonacci Radar Combined */
+    body[data-mtab="radar"] .center-pane { display: none !important; }
+    body[data-mtab="radar"] .right-sidebar {
+      display: flex !important; width: 100% !important; min-width: 100% !important;
+      height: 100%; border-left: none; overflow-y: auto;
+    }
+    body[data-mtab="radar"] .sec-watchlist { display: none !important; }
+    body[data-mtab="radar"] .sec-cyq { display: flex !important; flex: 0 0 auto; }
+    body[data-mtab="radar"] .sec-fib { display: flex !important; flex: 1 0 auto; }
+
+    .sec-head { height: 36px; min-height: 36px; font-size: 13.5px; }
+    .fib-table { font-size: 13px; }
+    .fib-table td { padding: 7px 4px; }
+    .hud-sym { font-size: 13px; }
+    .hud-ohlc { font-size: 11px; gap: 5px; }
+  }
+
+  /* Tooltip & Modals */
+  .hm-tooltip {
+    position: fixed;
+    pointer-events: none;
+    z-index: 180;
+    background: #111827;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    padding: 8px 10px;
+    width: 220px;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
+    display: none;
+  }
+  .hm-tooltip.visible { display: block; }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    z-index: 220;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    width: 520px;
+    max-width: 100%;
+    max-height: 90dvh;
+    overflow-y: auto;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: 0 16px 42px rgba(0, 0, 0, 0.78);
+  }
+  .modal-title { font-size: 15px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+  .modal-tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  .m-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+  .m-field label { color: var(--text-secondary); font-weight: 600; }
+  .m-input, .m-textarea {
+    width: 100%;
+    background: var(--bg-canvas);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    color: var(--text-primary);
+    padding: 8px 10px;
+    font-size: 13px;
+    font-family: var(--font-mono);
+    outline: none;
+  }
+  .m-input:focus, .m-textarea:focus { border-color: var(--accent); }
+  .m-textarea { min-height: 88px; resize: vertical; }
+  .modal-code {
+    background: var(--bg-canvas);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: #93b4ff;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; flex-wrap: wrap; }
+
+  .toast {
+    position: fixed;
+    bottom: calc(66px + var(--safe-bottom));
+    left: 50%;
+    transform: translateX(-50%) translateY(16px);
+    background: var(--bg-elevated);
+    border: 1px solid var(--accent);
+    color: var(--text-primary);
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 260;
+    max-width: 90vw;
+    text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 3px; }
+</style>
+</head>
+<body data-mtab="chart">
+<div id="app">
+  <!-- ======================================================================
+       TOP HEADER BAR (Desktop 1-row / Mobile 2-row sticky)
+       ====================================================================== -->
+  <header class="topbar">
+    <div class="tb-row-main">
+      <span class="brand-badge">TW-Pro v4</span>
+
+      <div class="search-wrap">
+        <input id="stockSearch" class="search-input num" type="text" value="2308 台達電" placeholder="代號(如3406)或股名..." autocomplete="off" />
+        <svg class="search-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </div>
+
+      <button id="starCurrentBtn" class="action-btn">☆ 加入自選</button>
+
+      <div class="pill-group desktop-only" id="tfGroup">
+        <button class="pill-btn active" data-tf="1D">日K</button>
+        <button class="pill-btn" data-tf="1W">週K</button>
+      </div>
+
+      <div class="tb-sep desktop-only"></div>
+
+      <div class="pill-group desktop-only" id="layoutGroup">
+        <button class="pill-btn active" data-layout="tb">1:2 上下</button>
+        <button class="pill-btn" data-layout="lr">1:2 左右</button>
+        <button class="pill-btn" data-layout="chart">隱藏熱力圖</button>
+        <button class="pill-btn" data-layout="heatmap">全螢幕熱力圖</button>
+      </div>
+
+      <div id="dataSourcePill" class="status-pill sim desktop-only" title="點擊開啟 API 設定">
+        🟡 離線模擬資料
+      </div>
+
+      <div class="spacer desktop-only"></div>
+
+      <button id="colorToggleBtn" class="action-btn desktop-only">
+        <span id="colorDot" style="width:7px;height:7px;border-radius:50%;background:#ef5350;"></span>
+        <span id="colorText">台股紅漲</span>
+      </button>
+
+      <button id="refreshNowBtn" class="action-btn">🔄 更新</button>
+      <select id="autoRefreshSel" class="auto-select desktop-only" title="序列自動更新 (含防重入與錯誤熔斷)">
+        <option value="0">自動更新: 關</option>
+        <option value="30">自動更新: 30秒</option>
+        <option value="60">自動更新: 60秒</option>
+      </select>
+
+      <button id="openApiModalBtn" class="action-btn">🔑 設定</button>
+      <button id="openBatchModalBtn" class="action-btn desktop-only">批次 / CSV</button>
+      <button id="toggleSidebarBtn" class="action-btn desktop-only" title="收合 / 展開右側欄">◨</button>
+    </div>
+
+    <!-- Mobile Row 2 Thumb-Friendly Controls -->
+    <div class="tb-row-mobile" id="mobileRow2">
+      <button class="m-chip active" data-mtf="1D">日K</button>
+      <button class="m-chip" data-mtf="1W">週K</button>
+      <button id="mScrubBtn" class="m-chip" title="開啟單指查價十字線模式">✚ 查價</button>
+      <button id="mMagnetBtn" class="m-chip amber-on">🧲 磁吸</button>
+      <button id="mFibToolBtn" class="m-chip">☰ 畫斐波</button>
+      <button id="mAutoFibBtn" class="m-chip">⚡ Auto</button>
+      <div id="mSubChipsWrap" style="display:inline-flex;gap:5px;"></div>
+    </div>
+  </header>
+
+  <div id="autocompleteList" class="autocomplete-list"></div>
+
+  <!-- ======================================================================
+       MAIN WORKSPACE
+       ====================================================================== -->
+  <div class="workspace">
+    <!-- Left Drawing Toolbar (Desktop) -->
+    <aside class="left-toolbar">
+      <button class="tool-btn active" data-tool="crosshair" data-tip="十字遊標 / 拖曳平移 (Esc)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><circle cx="12" cy="12" r="2"/></svg>
+      </button>
+      <button id="magnetBtn" class="tool-btn magnet-on" data-tip="🧲 高低點自動磁吸 (預設開啟)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15V6a6 6 0 0 1 12 0v9"/><path d="M6 15h4v4H6z"/><path d="M14 15h4v4h-4z"/></svg>
+      </button>
+      <div class="tool-sep"></div>
+      <button class="tool-btn" data-tool="fib" data-tip="斐波那契回撤 (兩點拉線)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="5" x2="21" y2="5"/><line x1="3" y1="10" x2="21" y2="10" stroke-dasharray="3 2"/><line x1="3" y1="15" x2="21" y2="15" stroke-dasharray="3 2"/><line x1="3" y1="20" x2="21" y2="20"/></svg>
+      </button>
+      <button id="autoFibBtn" class="tool-btn" data-tip="⚡ Auto-Fib (自動鎖定可視區高低點)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      </button>
+      <button class="tool-btn" data-tool="trend" data-tip="趨勢線 (兩點連線)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="19" x2="20" y2="5"/><circle cx="4" cy="19" r="2"/><circle cx="20" cy="5" r="2"/></svg>
+      </button>
+      <button class="tool-btn" data-tool="hline" data-tip="水平支撐壓力線">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="2" y1="12" x2="22" y2="12"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg>
+      </button>
+      <div class="tool-sep"></div>
+      <button id="cyqOverlayToolBtn" class="tool-btn cyq-on" data-tip="📊 切換主圖籌碼分佈疊加 (CYQ)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="21" y1="6" x2="10" y2="6"/><line x1="21" y1="10" x2="6" y2="10"/><line x1="21" y1="14" x2="13" y2="14"/><line x1="21" y1="18" x2="8" y2="18"/></svg>
+      </button>
+      <button id="clearDrawBtn" class="tool-btn danger" data-tip="清除目前個股所有畫線">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+      </button>
+    </aside>
+
+    <!-- Center Pane: 1/3 Heatmap + 2/3 Chart -->
+    <main id="centerPane" class="center-pane">
+      <section id="heatmapSection" class="heatmap-section">
+        <div class="hm-bar">
+          <button id="hmResetSectorBtn" class="hm-crumb-btn">全市場熱力圖</button>
+          <span id="hmSectorCrumb" style="color:var(--text-secondary);"></span>
+          <div class="pill-group" id="hmWeightGroup" style="margin-left:auto;">
+            <button class="pill-btn active" data-w="cap">總市值面積</button>
+            <button class="pill-btn" data-w="turn">當日成交值面積</button>
+          </div>
+        </div>
+        <div id="hmWrap" class="hm-canvas-wrap">
+          <canvas id="heatmapCanvas"></canvas>
+        </div>
+      </section>
+
+      <div id="splitResizer" class="split-resizer" title="拖曳調整熱力圖與線圖比例"></div>
+
+      <section id="chartSection" class="chart-section">
+        <div class="ind-bar">
+          <span class="ind-lbl">均線:</span>
+          <button class="ind-pill active" data-ov="ma5">MA5</button>
+          <button class="ind-pill active" data-ov="ma10">MA10</button>
+          <button class="ind-pill active" data-ov="ma20">MA20</button>
+          <button class="ind-pill active" data-ov="ma60">MA60</button>
+          <button class="ind-pill" data-ov="ema20">EMA20</button>
+          <button class="ind-pill" data-ov="boll">布林</button>
+          <button class="ind-pill active" data-ov="cyq">籌碼疊加</button>
+
+          <div class="tb-sep desktop-only" style="margin:0 3px;"></div>
+          <span class="ind-lbl desktop-only" title="點擊開關、左右拖曳排序副圖層級">副圖(可拖曳排序):</span>
+          <div id="subPillsWrap" class="sub-pills-wrap desktop-only"></div>
+        </div>
+
+        <!-- Touch / Draw Step Banner -->
+        <div id="drawBanner" class="draw-banner">
+          <span id="drawBannerText">請點選波段起點 (自動磁吸高低點)</span>
+          <button id="cancelDrawBtn" class="mini-toggle" style="color:#fff;">取消</button>
+        </div>
+
+        <div id="chartStack" class="chart-stack">
+          <div id="mainChartWrap" class="main-chart-wrap">
+            <canvas id="mainChartCanvas"></canvas>
+            <div class="chart-hud" id="mainHud">
+              <div class="hud-line">
+                <span id="hudSym" class="hud-sym num">2308 台達電</span>
+                <div id="hudOhlc" class="hud-ohlc num"></div>
+                <span id="hudSnapTag" class="snap-tag">🧲 吸附最高價</span>
+              </div>
+              <div id="hudMa" class="hud-ma num"></div>
+            </div>
+
+            <!-- Mobile Touch Loupe Floating OHLCV Card -->
+            <div id="touchLoupe" class="touch-loupe num"></div>
+          </div>
+          <div id="subPanesContainer" class="sub-panes-container"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Right Sidebar (Desktop 310px / Mobile Tab Views) -->
+    <aside id="rightSidebar" class="right-sidebar">
+      <!-- (A) 自選股清單 -->
+      <section class="side-sec sec-watchlist">
+        <div class="sec-head">
+          <span>自選股清單 (<span id="wlCount" class="num">0</span>)</span>
+          <button id="wlBatchBtn" class="mini-toggle">+ 批次 / CSV</button>
+        </div>
+        <div id="wlList" class="sec-body" style="padding:0;gap:0;"></div>
+      </section>
+
+      <!-- (B) 動態籌碼分佈 CYQ 數據卡 -->
+      <section class="side-sec sec-cyq">
+        <div class="sec-head">
+          <span>動態籌碼分佈 (CYQ)</span>
+          <button id="cyqColorBtn" class="mini-toggle">紅賺綠套</button>
+        </div>
+        <div class="sec-body">
+          <div class="pill-group" id="cyqModeGroup" style="width:100%;justify-content:space-between;">
+            <button class="pill-btn active" data-cmode="cyq" style="flex:1;">換手衰減</button>
+            <button class="pill-btn" data-cmode="60d" style="flex:1;">近60日</button>
+            <button class="pill-btn" data-cmode="120d" style="flex:1;">近120日</button>
+          </div>
+          <div class="cyq-profit-row">
+            <span style="color:var(--text-secondary);">獲利比例 <span id="cyqDateLbl" class="num" style="font-size:10.5px;color:var(--text-muted);"></span></span>
+            <span id="cyqProfitVal" class="cyq-profit-val num">--%</span>
+          </div>
+          <div class="cyq-metrics num">
+            <div class="cyq-m-row"><span><span class="cyq-dot" style="background:#f59e0b;"></span>壓力位 (套牢峰)</span><b id="cyqResVal">--</b></div>
+            <div class="cyq-m-row"><span><span class="cyq-dot" style="background:#cbd5e1;"></span>平均成本</span><b id="cyqAvgVal">--</b></div>
+            <div class="cyq-m-row"><span><span class="cyq-dot" style="background:#38bdf8;"></span>支撐位 (獲利峰)</span><b id="cyqSupVal">--</b></div>
+            <div class="cyq-m-row"><span>90% 集中度</span><span><b id="cyqConc90">--</b> <span id="cyqDenseBadge" class="badge-dense" style="display:none;">單峰密集</span></span></div>
+            <div class="cyq-m-row"><span>70% 集中度</span><b id="cyqConc70">--</b></div>
+          </div>
+          <div id="cyqResonanceBox" class="resonance-box" style="display:none;"></div>
+        </div>
+      </section>
+
+      <!-- (C) 斐波那契關鍵價位雷達 -->
+      <section class="side-sec sec-fib">
+        <div class="sec-head">
+          <span>斐波那契關鍵價位雷達</span>
+          <div style="display:flex;gap:4px;">
+            <button id="radarClearBtn" class="mini-toggle" style="color:#ef5350;">清除線</button>
+            <button id="radarAutoBtn" class="mini-toggle">⚡ Auto-Fib</button>
+          </div>
+        </div>
+        <div id="fibRadarBody" class="sec-body"></div>
+      </section>
+    </aside>
+  </div>
+
+  <!-- ======================================================================
+       MOBILE BOTTOM 4-TAB NAVIGATION BAR (<= 768px)
+       ====================================================================== -->
+  <nav class="mobile-bottom-nav" id="mobileBottomNav">
+    <button class="m-nav-btn active" data-mtab="chart"><span class="ico">📈</span><span>線圖</span></button>
+    <button class="m-nav-btn" data-mtab="heatmap"><span class="ico">🔥</span><span>熱力圖</span></button>
+    <button class="m-nav-btn" data-mtab="watchlist"><span class="ico">📋</span><span>自選股</span></button>
+    <button class="m-nav-btn" data-mtab="radar"><span class="ico">🎯</span><span>籌碼雷達</span></button>
+  </nav>
+</div>
+
+<!-- Heatmap Tooltip -->
+<div id="hmTooltip" class="hm-tooltip"></div>
+
+<!-- API Settings & Cross-Device Sync Modal -->
+<div id="apiModal" class="modal-backdrop">
+  <div class="modal-card">
+    <div class="modal-title">
+      <span>🔑 雙軌 API 設定與跨裝置同步</span>
+      <button class="action-btn" data-close="apiModal" style="height:26px;padding:0 8px;">✕</button>
+    </div>
+    <p style="color:var(--text-secondary);font-size:12px;line-height:1.5;">
+      金鑰僅儲存在本機瀏覽器的 <code style="color:#93b4ff;">localStorage</code>。若要在手機與電腦之間同步金鑰、自選股與畫線，可使用下方「匯出／匯入完整同步檔」。
+    </p>
+    <div class="m-field">
+      <label>FinMind API Token（個股歷史日K、三大法人、融資券）</label>
+      <input id="finmindTokenIn" class="m-input" type="password" placeholder="貼上 FinMind 免費 Token (留空則用離線模擬)" />
+    </div>
+    <div class="m-field">
+      <label>Cloudflare Worker 網址（全市場熱力圖、集保大戶持股）</label>
+      <input id="workerUrlIn" class="m-input" type="text" placeholder="例如: https://tw-stock-proxy.你的帳號.workers.dev" />
+    </div>
+    <div id="apiTestResult" style="font-size:12px;color:var(--text-secondary);min-height:18px;"></div>
+    <div class="modal-actions">
+      <button id="exportSyncBtn" class="action-btn">📤 匯出同步檔(含設定)</button>
+      <button id="importSyncBtn" class="action-btn">📥 匯入同步檔</button>
+      <input id="syncFileInput" type="file" accept=".json" style="display:none" />
+      <button id="clearCacheBtn" class="action-btn">清除快取</button>
+      <button id="testApiBtn" class="action-btn">測試連線</button>
+      <button id="saveApiBtn" class="action-btn primary">儲存並套用</button>
+    </div>
+  </div>
+</div>
+
+<!-- Batch & CSV Modal -->
+<div id="batchModal" class="modal-backdrop">
+  <div class="modal-card">
+    <div class="modal-title">
+      <span>批次加入自選 / 匯入 CSV</span>
+      <button class="action-btn" data-close="batchModal" style="height:26px;padding:0 8px;">✕</button>
+    </div>
+    <div class="modal-tabs">
+      <button class="pill-btn active" data-btab="batch">批次貼上代號</button>
+      <button class="pill-btn" data-btab="csv">匯入歷史 CSV</button>
+    </div>
+    <div id="batchTabPane">
+      <div class="m-field">
+        <label>貼上台股代號（逗號、空白或換行分隔，自動過濾重複）</label>
+        <textarea id="batchCodesIn" class="m-textarea" placeholder="例如：&#10;3406, 2317, 2382&#10;6669 2603 0050"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button id="confirmBatchBtn" class="action-btn primary">批次加入自選清單</button>
+      </div>
+    </div>
+    <div id="csvTabPane" style="display:none;">
+      <p style="color:var(--text-secondary);font-size:12px;margin-bottom:6px;">
+        前 6 欄必填，其餘三大法人、融資券、大戶持股選填：
+      </p>
+      <div class="modal-code" style="margin-bottom:8px;">Date,Open,High,Low,Close,Volume,Foreign,Trust,Dealer,Margin,Short,BigHolder400,BigHolder1000,Retail50</div>
+      <input id="csvFileInput" type="file" accept=".csv,.txt" style="color:var(--text-primary);font-size:12px;margin-bottom:8px;" />
+      <div class="modal-actions">
+        <button id="downloadSampleCsvBtn" class="action-btn">下載範例 CSV</button>
+        <button id="confirmCsvBtn" class="action-btn primary">匯入至目前個股</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ==========================================================================
+     1. CONSTANTS, TWSE TICK RULES & DETERMINISTIC PRNG
+     ========================================================================== */
+  const STORE_KEY = 'twpro_v4_state';
+  const CACHE_PREFIX = 'twpro_v4_cache_';
+  const PAD_RIGHT = 62, PAD_TOP = 28, PAD_BOTTOM = 20;
+
+  const FIB_LEVELS = [
+    { ratio: 0,     label: '0',     color: '#94a3b8', on: true },
+    { ratio: 0.236, label: '0.236', color: '#f59e0b', on: false },
+    { ratio: 0.382, label: '0.382', color: '#f59e0b', on: true },
+    { ratio: 0.5,   label: '0.5',   color: '#10b981', on: true },
+    { ratio: 0.618, label: '0.618', color: '#14b8a6', on: true },
+    { ratio: 0.786, label: '0.786', color: '#60a5fa', on: false },
+    { ratio: 1,     label: '1',     color: '#94a3b8', on: true },
+    { ratio: 1.272, label: '1.272', color: '#818cf8', on: false },
+    { ratio: 1.618, label: '1.618', color: '#3b82f6', on: true }
+  ];
+
+  const SUB_META = {
+    vol:    { label: '成交量',   short: '量',   defH: 74 },
+    kd:     { label: 'KD(9,3,3)', short: 'KD',   defH: 80 },
+    macd:   { label: 'MACD',     short: 'MACD', defH: 80 },
+    inst:   { label: '三大法人', short: '法人', defH: 86 },
+    margin: { label: '融資券',   short: '資券', defH: 80 },
+    whale:  { label: '大戶持股', short: '大戶', defH: 80 }
+  };
+
+  const isMobileViewport = () => window.innerWidth <= 768;
+
+  function getTwTick(p) {
+    if (p < 10) return 0.01;
+    if (p < 50) return 0.05;
+    if (p < 100) return 0.1;
+    if (p < 500) return 0.5;
+    if (p < 1000) return 1;
+    return 5;
+  }
+  function roundTw(p) {
+    if (!Number.isFinite(p)) return 0;
+    const s = p < 0 ? -1 : 1, ap = Math.abs(p), t = getTwTick(ap);
+    const dec = t < 0.1 ? 2 : (t < 1 ? 1 : 0);
+    return Number((s * Math.round(ap / t) * t).toFixed(dec));
+  }
+  function fmtPrice(p) {
+    if (!Number.isFinite(p)) return '--';
+    const t = getTwTick(Math.abs(p)), dec = t < 0.1 ? 2 : (t < 1 ? 1 : 0);
+    return p.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  }
+  function todayStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+  function makeRng(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  /* ==========================================================================
+     2. EXPANDED BUILT-IN 60-STOCK TAIWAN DICTIONARY + SIMULATED GENERATOR
+     ========================================================================== */
+  const BUILTIN_META = [
+    { code: '2330', name: '台積電', sector: '半導體', cap: 272000, turn: 410, base: 1050 },
+    { code: '2454', name: '聯發科', sector: '半導體', cap: 21600, turn: 118, base: 1350 },
+    { code: '8299', name: '群聯', sector: '半導體', cap: 1150, turn: 36, base: 560 },
+    { code: '3711', name: '日月光投控', sector: '半導體', cap: 7100, turn: 46, base: 164 },
+    { code: '3034', name: '聯詠', sector: '半導體', cap: 3250, turn: 28, base: 534 },
+    { code: '2303', name: '聯電', sector: '半導體', cap: 5600, turn: 38, base: 44.5 },
+    { code: '2379', name: '瑞昱', sector: '半導體', cap: 2680, turn: 24, base: 520 },
+    { code: '3661', name: '世芯-KY', sector: '半導體', cap: 2450, turn: 68, base: 3050 },
+    { code: '3443', name: '創意', sector: '半導體', cap: 1820, turn: 54, base: 1360 },
+    { code: '5274', name: '信驊', sector: '半導體', cap: 1580, turn: 32, base: 4180 },
+    { code: '2308', name: '台達電', sector: '電子零組件', cap: 24400, turn: 132, base: 940 },
+    { code: '6449', name: '鈺邦', sector: '電子零組件', cap: 235, turn: 19, base: 135 },
+    { code: '2327', name: '國巨', sector: '電子零組件', cap: 2920, turn: 31, base: 570 },
+    { code: '2383', name: '台光電', sector: '電子零組件', cap: 2140, turn: 52, base: 618 },
+    { code: '3017', name: '奇鋐', sector: '電子零組件', cap: 2680, turn: 74, base: 695 },
+    { code: '3324', name: '雙鴻', sector: '電子零組件', cap: 620, turn: 44, base: 685 },
+    { code: '2313', name: '華通', sector: '電子零組件', cap: 880, turn: 27, base: 74 },
+    { code: '3037', name: '欣興', sector: '電子零組件', cap: 2380, turn: 48, base: 156 },
+    { code: '2368', name: '金像電', sector: '電子零組件', cap: 1120, turn: 38, base: 228 },
+    { code: '2317', name: '鴻海', sector: '電腦及週邊', cap: 27500, turn: 192, base: 198 },
+    { code: '2382', name: '廣達', sector: '電腦及週邊', cap: 11400, turn: 96, base: 295 },
+    { code: '2357', name: '華碩', sector: '電腦及週邊', cap: 5350, turn: 48, base: 720 },
+    { code: '3231', name: '緯創', sector: '電腦及週邊', cap: 3320, turn: 70, base: 114 },
+    { code: '6669', name: '緯穎', sector: '電腦及週邊', cap: 4380, turn: 64, base: 2480 },
+    { code: '2376', name: '技嘉', sector: '電腦及週邊', cap: 2050, turn: 35, base: 318 },
+    { code: '2356', name: '英業達', sector: '電腦及週邊', cap: 1850, turn: 29, base: 51.5 },
+    { code: '2324', name: '仁寶', sector: '電腦及週邊', cap: 1680, turn: 22, base: 38.2 },
+    { code: '2301', name: '光寶科', sector: '電腦及週邊', cap: 2450, turn: 28, base: 105 },
+    { code: '2345', name: '智邦', sector: '光電與網通', cap: 8850, turn: 82, base: 1580 },
+    { code: '3406', name: '玉晶光', sector: '光電與網通', cap: 560, turn: 26, base: 495 },
+    { code: '3008', name: '大立光', sector: '光電與網通', cap: 3450, turn: 42, base: 2580 },
+    { code: '2412', name: '中華電', sector: '光電與網通', cap: 9650, turn: 24, base: 124.5 },
+    { code: '3045', name: '台灣大', sector: '光電與網通', cap: 4180, turn: 14, base: 112 },
+    { code: '4904', name: '遠傳', sector: '光電與網通', cap: 3240, turn: 12, base: 90.2 },
+    { code: '3481', name: '群創', sector: '光電與網通', cap: 1380, turn: 25, base: 15.2 },
+    { code: '2409', name: '友達', sector: '光電與網通', cap: 1250, turn: 21, base: 16.4 },
+    { code: '2881', name: '富邦金', sector: '金融保險', cap: 12400, turn: 38, base: 91.2 },
+    { code: '2882', name: '國泰金', sector: '金融保險', cap: 10100, turn: 34, base: 68.8 },
+    { code: '2891', name: '中信金', sector: '金融保險', cap: 7600, turn: 41, base: 38.9 },
+    { code: '2886', name: '兆豐金', sector: '金融保險', cap: 5900, turn: 19, base: 40.4 },
+    { code: '2884', name: '玉山金', sector: '金融保險', cap: 4450, turn: 18, base: 28.1 },
+    { code: '2885', name: '元大金', sector: '金融保險', cap: 4320, turn: 22, base: 33.8 },
+    { code: '2892', name: '第一金', sector: '金融保險', cap: 3820, turn: 14, base: 27.4 },
+    { code: '5880', name: '合庫金', sector: '金融保險', cap: 3750, turn: 12, base: 24.8 },
+    { code: '2603', name: '長榮', sector: '航運傳產', cap: 4850, turn: 68, base: 224 },
+    { code: '2609', name: '陽明', sector: '航運傳產', cap: 2650, turn: 44, base: 76.2 },
+    { code: '2615', name: '萬海', sector: '航運傳產', cap: 2380, turn: 36, base: 85.4 },
+    { code: '2618', name: '長榮航', sector: '航運傳產', cap: 2420, turn: 34, base: 44.8 },
+    { code: '2610', name: '華航', sector: '航運傳產', cap: 1580, turn: 22, base: 25.6 },
+    { code: '4306', name: '炎洲', sector: '航運傳產', cap: 118, turn: 6, base: 17.8 },
+    { code: '2002', name: '中鋼', sector: '航運傳產', cap: 3420, turn: 18, base: 21.6 },
+    { code: '1301', name: '台塑', sector: '航運傳產', cap: 2560, turn: 15, base: 40.2 },
+    { code: '1216', name: '統一', sector: '航運傳產', cap: 4720, turn: 16, base: 83.2 },
+    { code: '1519', name: '華城', sector: '航運傳產', cap: 1850, turn: 46, base: 645 },
+    { code: '0050', name: '元大台灣50', sector: '熱門ETF', cap: 4300, turn: 62, base: 195 },
+    { code: '0056', name: '元大高股息', sector: '熱門ETF', cap: 3450, turn: 48, base: 38 },
+    { code: '00878', name: '國泰永續高股息', sector: '熱門ETF', cap: 3680, turn: 54, base: 22.5 },
+    { code: '00919', name: '群益台灣精選高息', sector: '熱門ETF', cap: 2950, turn: 58, base: 23.5 },
+    { code: '00929', name: '復華台灣科技優息', sector: '熱門ETF', cap: 2580, turn: 42, base: 18.6 },
+    { code: '006208', name: '富邦台50', sector: '熱門ETF', cap: 1980, turn: 28, base: 114 }
+  ];
+
+  const DEFAULT_WATCHLIST = ['2308', '2345', '2454', '2357', '8299', '6449', '3406', '2330', '0050', '0056', '00878', '00919'];
+
+  function buildTradingDates(n) {
+    const out = [], cur = new Date();
+    while (out.length < n) {
+      const d = cur.getDay();
+      if (d !== 0 && d !== 6) {
+        out.push(`${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}-${String(cur.getDate()).padStart(2, '0')}`);
+      }
+      cur.setDate(cur.getDate() - 1);
+    }
+    return out.reverse();
+  }
+  const DATES_220 = buildTradingDates(220);
+
+  function generateSimBars(code, basePrice, turnVal) {
+    const seed = parseInt(code.replace(/\D/g, ''), 10) || 1000;
+    const rng = makeRng(seed * 65537 + 911);
+    const n = DATES_220.length, raw = [];
+
+    if (code === '2308') {
+      for (let i = 0; i < n; i++) {
+        let v;
+        if (i < 65) v = 690 + Math.sin(i * 0.1) * 28 + i * 0.8;
+        else if (i < 155) {
+          const t = (i - 65) / 90;
+          v = 745 + Math.pow(t, 1.06) * 435 + Math.sin(t * Math.PI * 3.5) * 32;
+        } else {
+          const t = (i - 155) / (n - 155);
+          v = 1170 - t * 230 + Math.sin(t * Math.PI * 2.5) * 36;
+        }
+        raw.push(v + (rng() - 0.5) * 16);
+      }
+      raw[n - 1] = 940;
+    } else {
+      const drift = (rng() - 0.46) * 0.0012;
+      const vol = code.startsWith('00') ? 0.009 : (0.015 + rng() * 0.015);
+      let p = basePrice * (0.78 + rng() * 0.34);
+      for (let i = 0; i < n; i++) {
+        p = Math.max(5, p * (1 + drift + Math.sin(i * 0.045) * vol * 0.3 + (rng() - 0.495) * vol * 2));
+        raw.push(p);
+      }
+      const scale = basePrice / raw[n - 1];
+      for (let i = 0; i < n; i++) raw[i] *= scale;
+    }
+
+    const bars = [];
+    let prev = roundTw(raw[0]);
+    let marginBal = Math.round(6000 + rng() * 24000), shortBal = Math.round(300 + rng() * 2200);
+    let w400 = 56 + rng() * 24, w1000 = w400 - (8 + rng() * 7), r50 = Math.max(8, 34 - (w400 - 55) * 0.55);
+    const baseVol = Math.max(800, Math.round(((turnVal || 25) * 100000) / Math.max(15, basePrice)));
+
+    for (let i = 0; i < n; i++) {
+      const close = roundTw(raw[i]);
+      const open = roundTw(prev * (1 + (rng() - 0.5) * 0.012));
+      const ret = (close - prev) / Math.max(1, prev);
+      const body = Math.abs(close - open);
+      const sp = Math.max(getTwTick(close) * 2, body * 0.55 + close * 0.013 * (0.6 + rng()));
+      let high = roundTw(Math.max(open, close) + sp * (0.3 + rng() * 0.5));
+      let low = roundTw(Math.max(1, Math.min(open, close) - sp * (0.3 + rng() * 0.5)));
+      if (code === '2308' && i === 154) high = 1195;
+      if (code === '2308' && i === 64) low = 710;
+
+      const volume = Math.round(baseVol * (0.55 + rng() * 0.95) * (1 + Math.min(2.2, Math.abs(ret) * 26)));
+      const iScale = Math.max(120, volume * 0.14);
+      const foreign = Math.round((ret * 16 + (rng() - 0.49) * 1.4) * iScale);
+      const trust   = Math.round((ret * 6  + (rng() - 0.47) * 0.7) * iScale * 0.55);
+      const dealer  = Math.round((ret * 4  + (rng() - 0.50) * 0.8) * iScale * 0.35);
+
+      const mChg = Math.round((ret * 8 + (rng() - 0.49) * 0.9) * Math.max(60, volume * 0.04));
+      const sChg = Math.round((-ret * 4 + (rng() - 0.5) * 0.6) * Math.max(20, volume * 0.012));
+      marginBal = Math.max(400, marginBal + mChg);
+      shortBal  = Math.max(30, shortBal + sChg);
+
+      if (i > 0 && i % 5 === 0) {
+        const wRet = (close - bars[i - 5].close) / Math.max(1, bars[i - 5].close);
+        const d = Math.max(-1.6, Math.min(1.6, wRet * 8 + (rng() - 0.49) * 0.6));
+        w400 = Math.max(28, Math.min(92, w400 + d));
+        w1000 = Math.max(18, Math.min(w400 - 3, w1000 + d * 0.85));
+        r50 = Math.max(4, Math.min(48, r50 - d * 0.78));
+      }
+
+      bars.push({
+        date: DATES_220[i], open, high, low, close, volume,
+        foreign, trust, dealer,
+        marginBal, marginChg: mChg, shortBal, shortChg: sChg,
+        whale400: Number(w400.toFixed(2)),
+        whale1000: Number(w1000.toFixed(2)),
+        retail50: Number(r50.toFixed(2))
+      });
+      prev = close;
+    }
+    return bars;
+  }
+
+  const STOCK_DB = {};
+  function ensureStockEntry(code, name = null, sector = '其他', cap = 500, turn = 20, base = 80) {
+    if (!STOCK_DB[code]) {
+      const bars = generateSimBars(code, base, turn);
+      const last = bars[bars.length - 1], prev = bars[bars.length - 2];
+      STOCK_DB[code] = {
+        code, name: name || `台股 ${code}`, sector, cap, turn,
+        floatLots: Math.max(100000, Math.round((cap * 100000) / Math.max(10, base))),
+        bars, lastPrice: last.close,
+        chg1d: prev.close ? ((last.close - prev.close) / prev.close) * 100 : 0,
+        source: 'sim'
+      };
+    } else if (name && STOCK_DB[code].name.startsWith('台股 ')) {
+      STOCK_DB[code].name = name;
+    }
+    return STOCK_DB[code];
+  }
+  BUILTIN_META.forEach(m => ensureStockEntry(m.code, m.name, m.sector, m.cap, m.turn, m.base));
+
+  /* ==========================================================================
+     3. INDICATORS & CYQ ENGINE
+     ========================================================================== */
+  function resampleBars(daily, tf) {
+    if (tf === '1D') return daily;
+    const out = []; let cur = null, key = '';
+    for (const b of daily) {
+      const d = new Date(b.date + 'T00:00:00');
+      const mon = (d.getDay() + 6) % 7;
+      d.setDate(d.getDate() - mon);
+      const k = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+      if (k !== key) { if (cur) out.push(cur); key = k; cur = { ...b }; }
+      else {
+        cur.date = b.date; cur.high = Math.max(cur.high, b.high); cur.low = Math.min(cur.low, b.low);
+        cur.close = b.close; cur.volume += b.volume;
+        cur.foreign += b.foreign; cur.trust += b.trust; cur.dealer += b.dealer;
+        cur.marginBal = b.marginBal; cur.marginChg += b.marginChg;
+        cur.shortBal = b.shortBal; cur.shortChg += b.shortChg;
+        cur.whale400 = b.whale400; cur.whale1000 = b.whale1000; cur.retail50 = b.retail50;
+      }
+    }
+    if (cur) out.push(cur);
+    return out;
+  }
+
+  function calcSMA(bars, p, field = 'close') {
+    const out = new Array(bars.length).fill(null); let s = 0;
+    for (let i = 0; i < bars.length; i++) { s += bars[i][field]; if (i >= p) s -= bars[i - p][field]; if (i >= p - 1) out[i] = s / p; }
+    return out;
+  }
+  function calcEMA(bars, p) {
+    const out = new Array(bars.length).fill(null); if (!bars.length) return out;
+    const k = 2 / (p + 1); let e = bars[0].close;
+    for (let i = 0; i < bars.length; i++) { e = bars[i].close * k + e * (1 - k); out[i] = e; }
+    return out;
+  }
+  function calcBOLL(bars, p = 20, k = 2) {
+    const mid = calcSMA(bars, p), up = new Array(bars.length).fill(null), dn = new Array(bars.length).fill(null);
+    for (let i = p - 1; i < bars.length; i++) {
+      let v = 0; for (let j = i - p + 1; j <= i; j++) { const d = bars[j].close - mid[i]; v += d * d; }
+      const std = Math.sqrt(v / p); up[i] = mid[i] + k * std; dn[i] = mid[i] - k * std;
+    }
+    return { mid, up, dn };
+  }
+  function calcKD(bars, n = 9) {
+    const K = new Array(bars.length).fill(null), D = new Array(bars.length).fill(null);
+    let k = 50, d = 50;
+    for (let i = 0; i < bars.length; i++) {
+      if (i < n - 1) continue;
+      let hi = -Infinity, lo = Infinity;
+      for (let j = i - n + 1; j <= i; j++) { hi = Math.max(hi, bars[j].high); lo = Math.min(lo, bars[j].low); }
+      const rsv = hi === lo ? 50 : ((bars[i].close - lo) / (hi - lo)) * 100;
+      k = (2 / 3) * k + (1 / 3) * rsv; d = (2 / 3) * d + (1 / 3) * k;
+      K[i] = k; D[i] = d;
+    }
+    return { K, D };
+  }
+  function calcMACD(bars, fast = 12, slow = 26, sig = 9) {
+    const ef = calcEMA(bars, fast), es = calcEMA(bars, slow);
+    const dif = bars.map((_, i) => ef[i] - es[i]);
+    const dea = new Array(bars.length).fill(0), osc = new Array(bars.length).fill(0);
+    const ks = 2 / (sig + 1); let d = dif[0] || 0;
+    for (let i = 0; i < bars.length; i++) { d = dif[i] * ks + d * (1 - ks); dea[i] = d; osc[i] = dif[i] - dea[i]; }
+    return { dif, dea, osc };
+  }
+
+  function computeCYQ(bars, endIdx, mode, floatLots) {
+    if (!bars.length || endIdx < 0) return null;
+    const idx = Math.min(bars.length - 1, Math.max(0, endIdx));
+    let start = mode === '60d' ? Math.max(0, idx - 59) : (mode === '120d' ? Math.max(0, idx - 119) : 0);
+
+    let minP = Infinity, maxP = -Infinity;
+    for (let i = start; i <= idx; i++) { if (bars[i].low < minP) minP = bars[i].low; if (bars[i].high > maxP) maxP = bars[i].high; }
+    if (!Number.isFinite(minP) || maxP <= minP) { minP = bars[idx].low * 0.95; maxP = bars[idx].high * 1.05; }
+
+    const BINS = 80, step = (maxP - minP) / BINS, dist = new Float64Array(BINS);
+    const effFloat = Math.max(50000, (floatLots || 500000) * 0.28);
+
+    for (let i = start; i <= idx; i++) {
+      const b = bars[i];
+      if (mode === 'cyq') {
+        const decay = 1 - Math.min(0.45, Math.max(0.004, b.volume / effFloat));
+        for (let k = 0; k < BINS; k++) dist[k] *= decay;
+      }
+      const tp = (b.open + b.high + b.low + b.close * 2) / 5;
+      const bLo = Math.max(0, Math.floor((b.low - minP) / step));
+      const bHi = Math.min(BINS - 1, Math.floor((b.high - minP) / step));
+      let wSum = 0; const ws = [];
+      for (let k = bLo; k <= bHi; k++) {
+        const pMid = minP + (k + 0.5) * step;
+        const w = bHi === bLo ? 1 : Math.max(0.15, 1 - Math.abs(pMid - tp) / Math.max(step, b.high - b.low));
+        ws.push(w); wSum += w;
+      }
+      for (let k = bLo; k <= bHi; k++) dist[k] += b.volume * (ws[k - bLo] / wSum);
+    }
+
+    let total = 0, wPrice = 0, maxBin = 0, profVol = 0, resBin = -1, resVol = -1, supBin = -1, supVol = -1;
+    const curP = bars[idx].close;
+    for (let k = 0; k < BINS; k++) {
+      const v = dist[k], pMid = minP + (k + 0.5) * step;
+      total += v; wPrice += v * pMid;
+      if (v > maxBin) maxBin = v;
+      if (pMid <= curP) { profVol += v; if (v > supVol) { supVol = v; supBin = k; } }
+      else { if (v > resVol) { resVol = v; resBin = k; } }
+    }
+    const quantile = q => {
+      let acc = 0, tgt = total * q;
+      for (let k = 0; k < BINS; k++) { acc += dist[k]; if (acc >= tgt) return minP + (k + 0.5) * step; }
+      return maxP;
+    };
+    const p05 = quantile(0.05), p95 = quantile(0.95), p15 = quantile(0.15), p85 = quantile(0.85);
+    return {
+      date: bars[idx].date, curPrice: curP, minP, maxP, step, bins: BINS, dist, maxBinVal: maxBin,
+      avgCost: total > 0 ? roundTw(wPrice / total) : curP,
+      profitRatio: total > 0 ? (profVol / total) * 100 : 50,
+      resPrice: resBin >= 0 ? roundTw(minP + (resBin + 0.5) * step) : null,
+      supPrice: supBin >= 0 ? roundTw(minP + (supBin + 0.5) * step) : null,
+      conc90: ((p95 - p05) / Math.max(0.01, p95 + p05)) * 100,
+      conc70: ((p85 - p15) / Math.max(0.01, p85 + p15)) * 100
+    };
+  }
+
+  /* ==========================================================================
+     4. APPLICATION STATE & PERSISTENCE
+     ========================================================================== */
+  const state = {
+    code: '2308',
+    tf: '1D',
+    layout: 'tb',
+    mobileTab: 'chart',
+    touchScrubMode: false,
+    isTouchScrubbing: false,
+    colorScheme: 'tw',
+    hmWeight: 'cap',
+    hmSector: null,
+    hmRects: [],
+    hmHoverCode: null,
+
+    overlays: { ma5: true, ma10: true, ma20: true, ma60: true, ema20: false, boll: false, cyq: true },
+    subOrder: ['vol', 'inst', 'kd', 'macd', 'margin', 'whale'],
+    subActive: { vol: true, kd: !isMobileViewport(), macd: false, inst: true, margin: false, whale: false },
+    subHeights: { vol: 70, kd: 78, macd: 78, inst: 82, margin: 78, whale: 78 },
+    instFilter: { foreign: true, trust: true, dealer: true },
+    whaleMode: '400',
+
+    cyqMode: 'cyq',
+    cyqColorMode: 'tw',
+    watchlist: [...DEFAULT_WATCHLIST],
+
+    api: { finmindToken: '', workerUrl: '' },
+    autoRefreshSec: 0,
+    autoTimer: null,
+    isUpdating: false,
+    abortCtrl: null,
+    errStreak: 0,
+
+    tool: 'crosshair',
+    magnet: true,
+    bars: [],
+    ind: {},
+    viewStart: 0,
+    viewCount: isMobileViewport() ? 75 : 130,
+    priceMin: 0,
+    priceMax: 100,
+
+    hoverIdx: -1,
+    mouseX: -1,
+    mouseY: -1,
+    inMainChart: false,
+    isPanning: false,
+    panStartX: 0,
+    panStartView: 0,
+
+    drawings: {},
+    pendingDraw: null,
+    draggingHandle: null,
+    fibVis: Object.fromEntries(FIB_LEVELS.map(l => [l.ratio, l.on])),
+    lastCyq: null
+  };
+
+  function getColors() {
+    return state.colorScheme === 'tw'
+      ? { up: '#ef5350', down: '#26a69a', flat: '#64748b' }
+      : { up: '#26a69a', down: '#ef5350', flat: '#64748b' };
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (raw) {
+        const s = JSON.parse(raw);
+        if (s.drawings) state.drawings = s.drawings;
+        if (Array.isArray(s.watchlist) && s.watchlist.length) state.watchlist = s.watchlist;
+        if (Array.isArray(s.subOrder) && s.subOrder.length === 6) state.subOrder = s.subOrder;
+        if (s.subActive) Object.assign(state.subActive, s.subActive);
+        if (s.subHeights) Object.assign(state.subHeights, s.subHeights);
+        if (s.layout) state.layout = s.layout;
+        if (s.api) Object.assign(state.api, s.api);
+      }
+    } catch (e) {}
+
+    if (!state.drawings['2308'] || !state.drawings['2308'].fibs?.length) {
+      const bars = STOCK_DB['2308'].bars;
+      let hiI = 154, hiV = -Infinity, loI = 64, loV = Infinity;
+      for (let i = 120; i < 180; i++) if (bars[i] && bars[i].high > hiV) { hiV = bars[i].high; hiI = i; }
+      for (let i = 45; i < 95; i++) if (bars[i] && bars[i].low < loV) { loV = bars[i].low; loI = i; }
+      state.drawings['2308'] = {
+        fibs: [{ p1: { date: bars[hiI].date, idx: hiI, price: hiV }, p2: { date: bars[loI].date, idx: loI, price: loV } }],
+        trends: [], hlines: []
+      };
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify({
+        drawings: state.drawings,
+        watchlist: state.watchlist,
+        subOrder: state.subOrder,
+        subActive: state.subActive,
+        subHeights: state.subHeights,
+        layout: state.layout,
+        api: state.api
+      }));
+    } catch (e) {}
+  }
+
+  function getDrawings(code = state.code) {
+    if (!state.drawings[code]) state.drawings[code] = { fibs: [], trends: [], hlines: [] };
+    return state.drawings[code];
+  }
+
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove('show'), 2500);
+  }
+
+  /* ==========================================================================
+     5. DUAL-TRACK LIVE DATA ENGINE (FinMind + Cloudflare Worker)
+     ========================================================================== */
+  function updateSourcePill() {
+    const pill = document.getElementById('dataSourcePill');
+    const st = STOCK_DB[state.code];
+    const hasFm = !!state.api.finmindToken.trim(), hasWk = !!state.api.workerUrl.trim();
+    if (st?.source === 'live') {
+      const label = hasFm && hasWk ? 'FinMind + Worker' : (hasFm ? 'FinMind' : 'Worker');
+      pill.className = 'status-pill live desktop-only';
+      pill.textContent = `🟢 即時: ${label}`;
+    } else if (hasFm || hasWk) {
+      pill.className = 'status-pill live desktop-only';
+      pill.textContent = `🟢 API 已設定`;
+    } else {
+      pill.className = 'status-pill sim desktop-only';
+      pill.textContent = '🟡 離線模擬資料';
+    }
+  }
+
+  function getCachedStock(code) {
+    try {
+      const raw = localStorage.getItem(`${CACHE_PREFIX}${code}_${todayStr()}`);
+      return raw ? JSON.parse(raw) : null;
+    } catch { return null; }
+  }
+  function setCachedStock(code, bars) {
+    try { localStorage.setItem(`${CACHE_PREFIX}${code}_${todayStr()}`, JSON.stringify(bars)); } catch {}
+  }
+
+  async function fetchWorkerMarket(signal) {
+    const base = state.api.workerUrl.trim().replace(/\/+$/, '');
+    if (!base) return false;
+    const res = await fetch(`${base}/market`, { signal });
+    if (!res.ok) throw new Error(`Worker HTTP ${res.status}`);
+    const list = await res.json();
+    if (!Array.isArray(list)) return false;
+    list.forEach(item => {
+      const code = String(item.code || '').trim();
+      const close = Number(item.close);
+      if (!code || !Number.isFinite(close) || close <= 0) return;
+      const st = ensureStockEntry(code, item.name, item.sector || '上市櫃', item.cap || 300, item.turn || 15, close);
+      st.name = item.name || st.name;
+      if (item.sector) st.sector = item.sector;
+      st.lastPrice = close;
+      if (Number.isFinite(Number(item.chg))) st.chg1d = Number(item.chg);
+      if (Number.isFinite(Number(item.turn)) && item.turn > 0) st.turn = Number(item.turn);
+      if (Number.isFinite(Number(item.cap)) && item.cap > 0) st.cap = Number(item.cap);
+    });
+    return true;
+  }
+
+  async function fetchFinMindStock(code, signal) {
+    const token = state.api.finmindToken.trim();
+    if (!token) return null;
+    const start = new Date(); start.setDate(start.getDate() - 320);
+    const startStr = `${start.getFullYear()}-${String(start.getMonth() + 1).padStart(2, '0')}-${String(start.getDate()).padStart(2, '0')}`;
+    const q = ds => `https://api.finmindtrade.com/api/v4/data?dataset=${ds}&data_id=${encodeURIComponent(code)}&start_date=${startStr}&token=${encodeURIComponent(token)}`;
+
+    const [pRes, iRes, mRes] = await Promise.all([
+      fetch(q('TaiwanStockPrice'), { signal }),
+      fetch(q('TaiwanStockInstitutionalInvestorsBuySell'), { signal }),
+      fetch(q('TaiwanStockMarginPurchaseShortSale'), { signal })
+    ]);
+    if (!pRes.ok) throw new Error(`FinMind HTTP ${pRes.status}`);
+    const pJson = await pRes.json();
+    if (!Array.isArray(pJson.data) || !pJson.data.length) throw new Error('FinMind 無該代號報價');
+
+    const instMap = {};
+    if (iRes.ok) {
+      const iJson = await iRes.json();
+      (iJson.data || []).forEach(r => {
+        const d = r.date;
+        if (!instMap[d]) instMap[d] = { foreign: 0, trust: 0, dealer: 0 };
+        const netLots = Math.round(((Number(r.buy) || 0) - (Number(r.sell) || 0)) / 1000);
+        if (r.name === 'Foreign_Investor' || r.name === 'Foreign_Dealer_Self') instMap[d].foreign += netLots;
+        else if (r.name === 'Investment_Trust') instMap[d].trust += netLots;
+        else if (r.name === 'Dealer_self' || r.name === 'Dealer_Hedging') instMap[d].dealer += netLots;
+      });
+    }
+
+    const marginMap = {};
+    if (mRes.ok) {
+      const mJson = await mRes.json();
+      (mJson.data || []).forEach(r => {
+        marginMap[r.date] = { marginBal: Number(r.MarginPurchaseTodayBalance) || 0, shortBal: Number(r.ShortSaleTodayBalance) || 0 };
+      });
+    }
+
+    const tdccMap = {};
+    const wkBase = state.api.workerUrl.trim().replace(/\/+$/, '');
+    if (wkBase) {
+      try {
+        const tRes = await fetch(`${wkBase}/tdcc?stock_id=${encodeURIComponent(code)}`, { signal });
+        if (tRes.ok) {
+          const tData = await tRes.json();
+          (Array.isArray(tData) ? tData : []).forEach(r => {
+            if (r.date) tdccMap[r.date] = { w400: Number(r.w400) || 60, w1000: Number(r.w1000) || 50, r50: Number(r.r50) || 20 };
+          });
+        }
+      } catch {}
+    }
+
+    let lastM = 0, lastS = 0, lastW = { w400: 62, w1000: 52, r50: 22 };
+    return pJson.data.slice(-220).map(r => {
+      const d = r.date, inst = instMap[d] || { foreign: 0, trust: 0, dealer: 0 };
+      const mg = marginMap[d] || { marginBal: lastM, shortBal: lastS };
+      const mChg = mg.marginBal - lastM, sChg = mg.shortBal - lastS;
+      lastM = mg.marginBal; lastS = mg.shortBal;
+      if (tdccMap[d]) lastW = tdccMap[d];
+      return {
+        date: d, open: Number(r.open), high: Number(r.max), low: Number(r.min), close: Number(r.close),
+        volume: Math.round((Number(r.Trading_Volume) || 0) / 1000),
+        foreign: inst.foreign, trust: inst.trust, dealer: inst.dealer,
+        marginBal: mg.marginBal, marginChg: mChg, shortBal: mg.shortBal, shortChg: sChg,
+        whale400: lastW.w400, whale1000: lastW.w1000, retail50: lastW.r50
+      };
+    });
+  }
+
+  async function refreshCurrentData(force = false) {
+    if (state.isUpdating) return;
+    const hasFm = !!state.api.finmindToken.trim(), hasWk = !!state.api.workerUrl.trim();
+    if (!hasFm && !hasWk) {
+      if (force) toast('請先點「🔑 設定」填入 FinMind Token 或 Worker 網址');
+      return;
+    }
+
+    if (state.abortCtrl) state.abortCtrl.abort();
+    state.abortCtrl = new AbortController();
+    const { signal } = state.abortCtrl;
+    state.isUpdating = true;
+
+    try {
+      if (!force) {
+        const cached = getCachedStock(state.code);
+        if (cached && cached.length > 5) {
+          applyLiveBars(state.code, cached);
+          state.isUpdating = false;
+          scheduleNextAutoRefresh();
+          return;
+        }
+      }
+      const tasks = [];
+      if (hasWk) tasks.push(fetchWorkerMarket(signal).catch(() => false));
+      if (hasFm) tasks.push(fetchFinMindStock(state.code, signal));
+      const results = await Promise.all(tasks);
+      const fmBars = hasFm ? results[results.length - 1] : null;
+      if (fmBars && fmBars.length > 5) {
+        setCachedStock(state.code, fmBars);
+        applyLiveBars(state.code, fmBars);
+      }
+      state.errStreak = 0;
+      renderWatchlist(); renderHeatmap(); updateSourcePill();
+      if (force) toast(`已更新 ${state.code} 最新資料`);
+    } catch (err) {
+      if (err.name !== 'AbortError') {
+        state.errStreak++;
+        toast(`更新失敗 (${state.errStreak}/3)：${err.message}`);
+        if (state.errStreak >= 3 && state.autoRefreshSec > 0) {
+          state.autoRefreshSec = 0;
+          document.getElementById('autoRefreshSel').value = '0';
+          toast('⚠️ 連續 3 次失敗，已自動停止自動更新');
+        }
+      }
+    } finally {
+      state.isUpdating = false;
+      scheduleNextAutoRefresh();
+    }
+  }
+
+  function applyLiveBars(code, bars) {
+    const st = ensureStockEntry(code);
+    st.bars = bars; st.source = 'live';
+    const last = bars[bars.length - 1], prev = bars[Math.max(0, bars.length - 2)];
+    st.lastPrice = last.close;
+    st.chg1d = prev.close ? ((last.close - prev.close) / prev.close) * 100 : 0;
+    if (code === state.code) {
+      recomputeCurrentIndicators(); renderAllCharts(); renderFibRadar(); updateSourcePill();
+    }
+  }
+
+  function scheduleNextAutoRefresh() {
+    clearTimeout(state.autoTimer);
+    if (state.autoRefreshSec > 0) state.autoTimer = setTimeout(() => refreshCurrentData(true), state.autoRefreshSec * 1000);
+  }
+
+  /* ==========================================================================
+     6. SQUARIFIED TREEMAP HEATMAP (Mobile-Readable Large Typography)
+     ========================================================================== */
+  function squarify(items, x, y, w, h) {
+    const out = [];
+    if (!items.length || w <= 0 || h <= 0) return out;
+    const total = items.reduce((s, it) => s + Math.max(0.01, it.val), 0);
+    const rem = items.map(it => ({ ...it, area: (Math.max(0.01, it.val) / total) * w * h })).sort((a, b) => b.area - a.area);
+    let cx = x, cy = y, cw = w, ch = h;
+    const worst = (row, side) => {
+      if (!row.length || side <= 0) return Infinity;
+      const sum = row.reduce((s, r) => s + r.area, 0);
+      const maxA = Math.max(...row.map(r => r.area)), minA = Math.min(...row.map(r => r.area));
+      return Math.max((side * side * maxA) / (sum * sum), (sum * sum) / (side * side * minA));
+    };
+    while (rem.length) {
+      const side = Math.min(cw, ch), row = [rem.shift()];
+      while (rem.length && worst([...row, rem[0]], side) <= worst(row, side)) row.push(rem.shift());
+      const sum = row.reduce((s, r) => s + r.area, 0);
+      if (cw >= ch) {
+        const rw = ch > 0 ? sum / ch : 0; let ry = cy;
+        for (const it of row) { const rh = rw > 0 ? it.area / rw : 0; out.push({ it, x: cx, y: ry, w: rw, h: rh }); ry += rh; }
+        cx += rw; cw -= rw;
+      } else {
+        const rh = cw > 0 ? sum / cw : 0; let rx = cx;
+        for (const it of row) { const rw = rh > 0 ? it.area / rh : 0; out.push({ it, x: rx, y: cy, w: rw, h: rh }); rx += rw; }
+        cy += rh; ch -= rh;
+      }
+    }
+    return out;
+  }
+
+  function hmTileColor(pct) {
+    const isTw = state.colorScheme === 'tw';
+    const t = Math.max(-1, Math.min(1, pct / 4.2));
+    if (Math.abs(t) < 0.04) return '#27303f';
+    const red = (t > 0 && isTw) || (t < 0 && !isTw);
+    const k = Math.abs(t);
+    return red
+      ? `rgb(${Math.round(74 + k * 164)},${Math.round(36 + k * 34)},${Math.round(40 + k * 34)})`
+      : `rgb(${Math.round(28 + k * 14)},${Math.round(76 + k * 96)},${Math.round(66 + k * 74)})`;
+  }
+
+  function renderHeatmap() {
+    const canvas = document.getElementById('heatmapCanvas'), wrap = document.getElementById('hmWrap');
+    if (!canvas || !wrap) return;
+    const r = wrap.getBoundingClientRect();
+    if (r.width < 10 || r.height < 10) return;
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#0b0f17'; ctx.fillRect(0, 0, r.width, r.height);
+
+    const mob = isMobileViewport();
+    const limit = mob ? (state.hmSector ? 24 : 36) : 60;
+    const groups = {};
+    const all = Object.values(STOCK_DB)
+      .filter(s => !state.hmSector || s.sector === state.hmSector)
+      .sort((a, b) => (state.hmWeight === 'cap' ? b.cap - a.cap : b.turn - a.turn))
+      .slice(0, limit);
+    all.forEach(s => { if (!groups[s.sector]) groups[s.sector] = []; groups[s.sector].push(s); });
+
+    const secItems = Object.entries(groups).map(([name, list]) => ({
+      name, list, val: list.reduce((a, s) => a + (state.hmWeight === 'cap' ? s.cap : s.turn), 0)
+    }));
+    const sBoxes = squarify(secItems, 3, 3, r.width - 6, r.height - 6);
+    state.hmRects = [];
+
+    for (const sb of sBoxes) {
+      const sx = sb.x + 1.5, sy = sb.y + 1.5, sw = Math.max(0, sb.w - 3), sh = Math.max(0, sb.h - 3);
+      if (sw < 6 || sh < 6) continue;
+      const headH = sh > 34 ? (mob ? 20 : 17) : 0;
+      ctx.fillStyle = '#111827'; ctx.fillRect(sx, sy, sw, sh);
+      if (headH) {
+        ctx.fillStyle = '#1a2234'; ctx.fillRect(sx, sy, sw, headH);
+        ctx.fillStyle = '#cbd5e1'; ctx.font = `700 ${mob ? 11.5 : 10.5}px "Noto Sans TC", sans-serif`;
+        ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.save(); ctx.beginPath(); ctx.rect(sx + 3, sy, sw - 6, headH); ctx.clip();
+        ctx.fillText(sb.it.name + (state.hmSector ? '' : ' ▸'), sx + 5, sy + headH / 2 + 0.5);
+        ctx.restore();
+        state.hmRects.push({ type: 'sector', x: sx, y: sy, w: sw, h: headH, sector: sb.it.name });
+      }
+      const stBoxes = squarify(sb.it.list.map(st => ({ st, val: state.hmWeight === 'cap' ? st.cap : st.turn })), sx + 1, sy + headH + 1, Math.max(0, sw - 2), Math.max(0, sh - headH - 2));
+      for (const tb of stBoxes) {
+        const bx = tb.x + 1, by = tb.y + 1, bw = Math.max(0, tb.w - 2), bh = Math.max(0, tb.h - 2);
+        if (bw < 2 || bh < 2) continue;
+        const st = tb.it.st;
+        ctx.fillStyle = hmTileColor(st.chg1d); ctx.fillRect(bx, by, bw, bh);
+        if (st.code === state.code) {
+          ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.strokeRect(bx + 1, by + 1, bw - 2, bh - 2);
+        } else if (st.code === state.hmHoverCode) {
+          ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 1.2; ctx.strokeRect(bx + 0.6, by + 0.6, bw - 1.2, bh - 1.2);
+        }
+        if (bw >= 32 && bh >= 22) {
+          ctx.save(); ctx.beginPath(); ctx.rect(bx + 2, by + 2, bw - 4, bh - 4); ctx.clip();
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff';
+          const cx = bx + bw / 2, cy = by + bh / 2, sign = st.chg1d > 0 ? '+' : '';
+          if (bw >= 76 && bh >= 42) {
+            ctx.font = `700 ${mob ? 13 : 12}px "Noto Sans TC", sans-serif`; ctx.fillText(`${st.code} ${st.name}`, cx, cy - 8);
+            ctx.font = `600 ${mob ? 12 : 11}px ui-monospace, monospace`; ctx.fillText(`${sign}${st.chg1d.toFixed(2)}%`, cx, cy + 9);
+          } else if (bw >= 44 && bh >= 30) {
+            ctx.font = `700 ${mob ? 11.5 : 10.5}px "Noto Sans TC", sans-serif`; ctx.fillText(st.name, cx, cy - 6);
+            ctx.font = `600 ${mob ? 10.5 : 9.5}px ui-monospace, monospace`; ctx.fillText(`${sign}${st.chg1d.toFixed(1)}%`, cx, cy + 7);
+          } else {
+            ctx.font = '700 10px ui-monospace, monospace'; ctx.fillText(st.code, cx, cy);
+          }
+          ctx.restore();
+        }
+        state.hmRects.push({ type: 'stock', x: bx, y: by, w: bw, h: bh, stock: st });
+      }
+    }
+    document.getElementById('hmSectorCrumb').textContent = state.hmSector ? `/ ${state.hmSector} (點此返回)` : '';
+  }
+
+  /* ==========================================================================
+     7. MAIN K-LINE CHART, MAGNET CROSSHAIR, FIBONACCI & TOUCH LOUPE
+     ========================================================================== */
+  const indexToX = (i, plotW) => (i - state.viewStart + 0.5) * (plotW / state.viewCount);
+  const xToIndex = (x, plotW) => Math.floor(state.viewStart + x / (plotW / state.viewCount));
+  const priceToY = (p, top, h) => top + ((state.priceMax - p) / Math.max(0.0001, state.priceMax - state.priceMin)) * h;
+  const yToPrice = (y, top, h) => state.priceMax - ((y - top) / h) * (state.priceMax - state.priceMin);
+
+  function resolveIdx(dateStr, fb) {
+    if (!dateStr || !state.bars.length) return fb;
+    for (let i = 0; i < state.bars.length; i++) if (state.bars[i].date >= dateStr) return i;
+    return state.bars.length - 1;
+  }
+
+  function computeMagnet(x, y, plotW, top, h) {
+    const idx = Math.max(0, Math.min(state.bars.length - 1, xToIndex(x, plotW)));
+    const b = state.bars[idx];
+    if (!b) return { idx: -1, price: roundTw(yToPrice(y, top, h)), snap: null };
+    if (!state.magnet) return { idx, price: roundTw(yToPrice(y, top, h)), snap: null };
+    const yH = priceToY(b.high, top, h), yL = priceToY(b.low, top, h);
+    return Math.abs(y - yH) <= Math.abs(y - yL)
+      ? { idx, price: b.high, snap: 'high' }
+      : { idx, price: b.low, snap: 'low' };
+  }
+
+  function drawAxisTag(ctx, plotW, y, text, bg, fg) {
+    ctx.fillStyle = bg; ctx.fillRect(plotW + 1, y - 9, PAD_RIGHT - 2, 18);
+    ctx.fillStyle = fg; ctx.font = '700 10.5px ui-monospace, monospace';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(text, plotW + 4, y + 0.5);
+  }
+
+  function renderMainChart() {
+    const canvas = document.getElementById('mainChartCanvas'), wrap = document.getElementById('mainChartWrap');
+    if (!canvas || !wrap) return;
+    const r = wrap.getBoundingClientRect();
+    if (r.width < 30 || r.height < 40) return;
+
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const W = r.width, H = r.height, plotW = Math.max(60, W - PAD_RIGHT);
+    const top = PAD_TOP, bottom = H - PAD_BOTTOM, plotH = Math.max(40, bottom - top);
+    const bars = state.bars, c = getColors();
+
+    const sIdx = Math.max(0, Math.floor(state.viewStart));
+    const eIdx = Math.min(bars.length - 1, Math.ceil(state.viewStart + state.viewCount));
+    let lo = Infinity, hi = -Infinity;
+    for (let i = sIdx; i <= eIdx; i++) { if (bars[i].low < lo) lo = bars[i].low; if (bars[i].high > hi) hi = bars[i].high; }
+    if (!Number.isFinite(lo)) { lo = 0; hi = 100; }
+    const pad = Math.max(getTwTick(hi) * 3, (hi - lo) * 0.1);
+    state.priceMin = lo - pad; state.priceMax = hi + pad;
+
+    ctx.fillStyle = '#0b0f17'; ctx.fillRect(0, 0, W, H);
+
+    // Price Grid
+    const rawStep = (state.priceMax - state.priceMin) / 6;
+    const mag = Math.pow(10, Math.floor(Math.log10(Math.max(0.001, rawStep))));
+    const norm = rawStep / mag;
+    const step = (norm < 1.5 ? 1 : norm < 3 ? 2 : norm < 7 ? 5 : 10) * mag;
+    ctx.strokeStyle = 'rgba(255,255,255,0.05)'; ctx.lineWidth = 1;
+    ctx.font = '10.5px ui-monospace, monospace'; ctx.fillStyle = '#8b949e';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    for (let p = Math.ceil(state.priceMin / step) * step; p <= state.priceMax; p += step) {
+      const y = Math.round(priceToY(p, top, plotH)) + 0.5;
+      if (y < top - 2 || y > bottom + 2) continue;
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(plotW, y); ctx.stroke();
+      ctx.fillText(fmtPrice(p), plotW + 4, y);
+    }
+
+    // Date Grid
+    const barStep = plotW / state.viewCount, every = Math.max(1, Math.ceil(88 / Math.max(1, barStep)));
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    for (let i = sIdx; i <= eIdx; i++) {
+      if (i % every === 0) {
+        const x = Math.round(indexToX(i, plotW)) + 0.5;
+        if (x < 16 || x > plotW - 16) continue;
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, bottom); ctx.stroke();
+        ctx.fillStyle = '#8b949e'; ctx.fillText(bars[i].date.slice(2), x, bottom + 4);
+      }
+    }
+    ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+    ctx.beginPath(); ctx.moveTo(plotW + 0.5, 0); ctx.lineTo(plotW + 0.5, bottom); ctx.moveTo(0, bottom + 0.5); ctx.lineTo(W, bottom + 0.5); ctx.stroke();
+
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, plotW, bottom); ctx.clip();
+
+    // 1. CYQ Overlay
+    const activeIdx = state.hoverIdx >= 0 ? state.hoverIdx : bars.length - 1;
+    const cyq = computeCYQ(bars, activeIdx, state.cyqMode, STOCK_DB[state.code].floatLots);
+    state.lastCyq = cyq;
+
+    if (state.overlays.cyq && cyq && cyq.maxBinVal > 0) {
+      const maxBarW = Math.min(isMobileViewport() ? 86 : 130, plotW * 0.24);
+      const profCol = state.cyqColorMode === 'tw' ? 'rgba(239,83,80,0.28)' : 'rgba(38,166,154,0.28)';
+      const lossCol = state.cyqColorMode === 'tw' ? 'rgba(38,166,154,0.28)' : 'rgba(239,83,80,0.28)';
+      for (let k = 0; k < cyq.bins; k++) {
+        const v = cyq.dist[k]; if (v <= 0) continue;
+        const pMid = cyq.minP + (k + 0.5) * cyq.step;
+        const y1 = priceToY(cyq.minP + (k + 1) * cyq.step, top, plotH);
+        const y2 = priceToY(cyq.minP + k * cyq.step, top, plotH);
+        ctx.fillStyle = pMid <= cyq.curPrice ? profCol : lossCol;
+        ctx.fillRect(plotW - (v / cyq.maxBinVal) * maxBarW, Math.min(y1, y2), (v / cyq.maxBinVal) * maxBarW, Math.max(1, Math.abs(y2 - y1) - 0.4));
+      }
+      [[cyq.resPrice, '#f59e0b'], [cyq.avgCost, '#cbd5e1'], [cyq.supPrice, '#38bdf8']].forEach(([p, col]) => {
+        if (p == null) return;
+        const y = Math.round(priceToY(p, top, plotH)) + 0.5;
+        ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 1.1; ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.moveTo(plotW - maxBarW - 14, y); ctx.lineTo(plotW, y); ctx.stroke(); ctx.restore();
+      });
+    }
+
+    // 2. Bollinger Bands
+    if (state.overlays.boll && state.ind.boll) {
+      drawSeries(ctx, state.ind.boll.up,  sIdx, eIdx, plotW, top, plotH, 'rgba(56,189,248,0.55)', 1);
+      drawSeries(ctx, state.ind.boll.mid, sIdx, eIdx, plotW, top, plotH, 'rgba(56,189,248,0.85)', 1, [3, 3]);
+      drawSeries(ctx, state.ind.boll.dn,  sIdx, eIdx, plotW, top, plotH, 'rgba(56,189,248,0.55)', 1);
+    }
+
+    // 3. Fibonacci Retracements
+    const sd = getDrawings();
+    const fibs = [...sd.fibs];
+    if (state.pendingDraw?.type === 'fib') fibs.push(state.pendingDraw);
+    fibs.forEach((f, i) => drawFib(ctx, f, plotW, top, plotH, i < sd.fibs.length, cyq));
+
+    // 4. Candlesticks
+    const cw = Math.max(1.5, Math.min(20, barStep * 0.68));
+    for (let i = sIdx; i <= eIdx; i++) {
+      const b = bars[i], x = indexToX(i, plotW);
+      const yO = priceToY(b.open, top, plotH), yC = priceToY(b.close, top, plotH);
+      const yH = priceToY(b.high, top, plotH), yL = priceToY(b.low, top, plotH);
+      const col = b.close >= b.open ? c.up : c.down;
+      ctx.strokeStyle = col; ctx.lineWidth = Math.max(1, Math.min(1.4, cw * 0.18));
+      ctx.beginPath(); ctx.moveTo(Math.round(x) + 0.5, yH); ctx.lineTo(Math.round(x) + 0.5, yL); ctx.stroke();
+      ctx.fillStyle = col; ctx.fillRect(x - cw / 2, Math.min(yO, yC), cw, Math.max(1.2, Math.abs(yC - yO)));
+    }
+
+    // 5. Moving Averages
+    if (state.overlays.ma5)   drawSeries(ctx, state.ind.ma5,   sIdx, eIdx, plotW, top, plotH, '#facc15', 1.1);
+    if (state.overlays.ma10)  drawSeries(ctx, state.ind.ma10,  sIdx, eIdx, plotW, top, plotH, '#fb923c', 1.1);
+    if (state.overlays.ma20)  drawSeries(ctx, state.ind.ma20,  sIdx, eIdx, plotW, top, plotH, '#a78bfa', 1.2);
+    if (state.overlays.ma60)  drawSeries(ctx, state.ind.ma60,  sIdx, eIdx, plotW, top, plotH, '#38bdf8', 1.3);
+    if (state.overlays.ema20) drawSeries(ctx, state.ind.ema20, sIdx, eIdx, plotW, top, plotH, '#f472b6', 1.2, [4, 2]);
+
+    // 6. Hlines & Trends
+    sd.hlines.forEach(hl => {
+      const y = Math.round(priceToY(hl.price, top, plotH)) + 0.5;
+      ctx.save(); ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.2; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(plotW, y); ctx.stroke(); ctx.restore();
+    });
+    const trends = [...sd.trends];
+    if (state.pendingDraw?.type === 'trend') trends.push(state.pendingDraw);
+    trends.forEach(tr => {
+      const x1 = indexToX(resolveIdx(tr.p1.date, tr.p1.idx), plotW), y1 = priceToY(tr.p1.price, top, plotH);
+      const x2 = indexToX(resolveIdx(tr.p2.date, tr.p2.idx), plotW), y2 = priceToY(tr.p2.price, top, plotH);
+      ctx.strokeStyle = '#60a5fa'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    });
+
+    ctx.restore();
+
+    if (bars.length) {
+      const lb = bars[bars.length - 1], yL = priceToY(lb.close, top, plotH);
+      if (yL >= top && yL <= bottom) drawAxisTag(ctx, plotW, yL, fmtPrice(lb.close), lb.close >= lb.open ? c.up : c.down, '#fff');
+    }
+
+    // 7. Crosshair, Magnet Snap & Touch Loupe
+    const loupeEl = document.getElementById('touchLoupe');
+    if (state.hoverIdx >= 0 && state.hoverIdx < bars.length) {
+      const cx = Math.round(indexToX(state.hoverIdx, plotW)) + 0.5;
+      ctx.save(); ctx.strokeStyle = 'rgba(226,232,240,0.52)'; ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, bottom); ctx.stroke();
+
+      if (state.inMainChart && state.mouseY >= top && state.mouseY <= bottom) {
+        const snap = computeMagnet(state.mouseX, state.mouseY, plotW, top, plotH);
+        const cy = Math.round(priceToY(snap.price, top, plotH)) + 0.5;
+        ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(plotW, cy); ctx.stroke();
+        ctx.restore();
+        if (state.magnet && snap.snap) {
+          ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(cx, cy, 5.5, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = '#0b0f17'; ctx.beginPath(); ctx.arc(cx, cy, 2, 0, Math.PI * 2); ctx.fill();
+        }
+        drawAxisTag(ctx, plotW, cy, fmtPrice(snap.price), '#e6edf3', '#0b0f17');
+        updateMainHud(state.hoverIdx, snap.snap);
+
+        if (state.isTouchScrubbing) {
+          const b = bars[state.hoverIdx], prev = bars[Math.max(0, state.hoverIdx - 1)] || b;
+          const pct = prev.close ? ((b.close - prev.close) / prev.close) * 100 : 0;
+          const cls = pct >= 0 ? 'txt-up' : 'txt-down';
+          loupeEl.innerHTML = `
+            <div class="tl-head"><span>${b.date}</span><span>${snap.snap === 'high' ? '🧲高 ' : (snap.snap === 'low' ? '🧲低 ' : '')}${fmtPrice(snap.price)}</span></div>
+            <div class="tl-grid">
+              <span>開 <b>${fmtPrice(b.open)}</b></span><span>高 <b>${fmtPrice(b.high)}</b></span>
+              <span>低 <b>${fmtPrice(b.low)}</b></span><span>收 <b class="${cls}">${fmtPrice(b.close)}</b></span>
+              <span>幅 <b class="${cls}">${pct > 0 ? '+' : ''}${pct.toFixed(2)}%</b></span><span>量 <b>${b.volume.toLocaleString()}</b></span>
+            </div>`;
+          loupeEl.classList.add('visible');
+        } else {
+          loupeEl.classList.remove('visible');
+        }
+      } else {
+        ctx.restore();
+        loupeEl.classList.remove('visible');
+        updateMainHud(state.hoverIdx, null);
+      }
+      const dStr = bars[state.hoverIdx].date, tw = 70, tx = Math.max(0, Math.min(plotW - tw, cx - tw / 2));
+      ctx.fillStyle = '#232d42'; ctx.fillRect(tx, bottom + 1, tw, 18);
+      ctx.fillStyle = '#fff'; ctx.font = '600 10px ui-monospace, monospace';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(dStr, tx + tw / 2, bottom + 10);
+    } else {
+      loupeEl.classList.remove('visible');
+      updateMainHud(bars.length - 1, null);
+    }
+  }
+
+  function drawSeries(ctx, arr, sIdx, eIdx, plotW, top, plotH, col, lw, dash = []) {
+    if (!arr) return;
+    ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw;
+    if (dash.length) ctx.setLineDash(dash);
+    ctx.beginPath(); let on = false;
+    for (let i = sIdx; i <= eIdx; i++) {
+      if (arr[i] == null) continue;
+      const x = indexToX(i, plotW), y = priceToY(arr[i], top, plotH);
+      if (!on) { ctx.moveTo(x, y); on = true; } else ctx.lineTo(x, y);
+    }
+    ctx.stroke(); ctx.restore();
+  }
+
+  function drawFib(ctx, fib, plotW, top, plotH, handles, cyq) {
+    const x1 = indexToX(resolveIdx(fib.p1.date, fib.p1.idx), plotW);
+    const x2 = indexToX(resolveIdx(fib.p2.date, fib.p2.idx), plotW);
+    const lx = Math.min(x1, x2), rx = Math.max(x1, x2, lx + 95);
+    const p0 = fib.p1.price, diff = fib.p2.price - p0, lvP = r => roundTw(p0 + diff * r);
+
+    [
+      { a: 0, b: 0.382, f: 'rgba(217,119,6,0.13)' },
+      { a: 0.382, b: 0.618, f: 'rgba(20,184,166,0.13)' },
+      { a: 0.618, b: 1, f: 'rgba(100,116,139,0.13)' },
+      { a: 1, b: 1.618, f: 'rgba(37,99,235,0.15)' }
+    ].forEach(bd => {
+      if (bd.b === 1.618 && !state.fibVis[1.618]) return;
+      const yA = priceToY(lvP(bd.a), top, plotH), yB = priceToY(lvP(bd.b), top, plotH);
+      ctx.fillStyle = bd.f; ctx.fillRect(lx, Math.min(yA, yB), rx - lx, Math.abs(yB - yA));
+    });
+
+    ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,0.32)'; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(x1, priceToY(p0, top, plotH)); ctx.lineTo(x2, priceToY(fib.p2.price, top, plotH)); ctx.stroke();
+    ctx.restore();
+
+    ctx.font = '600 10px ui-monospace, monospace'; ctx.textBaseline = 'middle';
+    for (const lv of FIB_LEVELS) {
+      if (!state.fibVis[lv.ratio]) continue;
+      const lp = lvP(lv.ratio), y = Math.round(priceToY(lp, top, plotH)) + 0.5;
+      const isSync = cyq && ((cyq.resPrice && Math.abs(lp - cyq.resPrice) / cyq.resPrice <= 0.02) || (cyq.supPrice && Math.abs(lp - cyq.supPrice) / cyq.supPrice <= 0.02));
+      ctx.strokeStyle = isSync ? '#fbbf24' : lv.color;
+      ctx.lineWidth = isSync ? 1.8 : ((lv.ratio === 0.382 || lv.ratio === 0.618) ? 1.4 : 1);
+      ctx.beginPath(); ctx.moveTo(lx, y); ctx.lineTo(rx, y); ctx.stroke();
+      ctx.fillStyle = isSync ? '#fbbf24' : lv.color;
+      const lbl = `${isSync ? '⚡' : ''}${lv.label} (${fmtPrice(lp)})`;
+      if (lx > 74) { ctx.textAlign = 'right'; ctx.fillText(lbl, lx - 4, y); }
+      else { ctx.textAlign = 'left'; ctx.fillText(lbl, lx + 4, y - 6); }
+    }
+
+    if (handles) {
+      const rHandle = isMobileViewport() ? 6 : 4;
+      [[x1, priceToY(p0, top, plotH)], [x2, priceToY(fib.p2.price, top, plotH)]].forEach(([hx, hy]) => {
+        ctx.fillStyle = '#fff'; ctx.strokeStyle = '#2962ff'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(hx, hy, rHandle, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      });
+    }
+  }
+
+  function updateMainHud(idx, snap) {
+    const st = STOCK_DB[state.code], b = state.bars[idx] || state.bars[state.bars.length - 1];
+    if (!st || !b) return;
+    const prev = state.bars[Math.max(0, idx - 1)] || b;
+    const diff = roundTw(b.close - prev.close), pct = prev.close ? (diff / prev.close) * 100 : 0;
+    const cls = diff > 0 ? 'txt-up' : (diff < 0 ? 'txt-down' : 'txt-flat'), sign = diff > 0 ? '+' : '';
+    document.getElementById('hudSym').textContent = `${st.code} ${st.name}`;
+    document.getElementById('hudOhlc').innerHTML = `
+      <span>開<b>${fmtPrice(b.open)}</b></span><span>高<b>${fmtPrice(b.high)}</b></span>
+      <span>低<b>${fmtPrice(b.low)}</b></span><span>收<b class="${cls}">${fmtPrice(b.close)}</b></span>
+      <span class="${cls}" style="font-weight:700;">${sign}${pct.toFixed(2)}%</span>
+      <span>量<b>${b.volume.toLocaleString()}</b></span>`;
+    const tag = document.getElementById('hudSnapTag');
+    if (state.magnet && snap) { tag.textContent = snap === 'high' ? '🧲 高' : '🧲 低'; tag.classList.add('visible'); }
+    else tag.classList.remove('visible');
+
+    const ma = [];
+    if (state.overlays.ma5 && state.ind.ma5[idx] != null)     ma.push(`<span style="color:#facc15">MA5 ${fmtPrice(state.ind.ma5[idx])}</span>`);
+    if (state.overlays.ma10 && state.ind.ma10[idx] != null)   ma.push(`<span style="color:#fb923c">MA10 ${fmtPrice(state.ind.ma10[idx])}</span>`);
+    if (state.overlays.ma20 && state.ind.ma20[idx] != null)   ma.push(`<span style="color:#a78bfa">MA20 ${fmtPrice(state.ind.ma20[idx])}</span>`);
+    if (state.overlays.ma60 && state.ind.ma60[idx] != null)   ma.push(`<span style="color:#38bdf8">MA60 ${fmtPrice(state.ind.ma60[idx])}</span>`);
+    if (state.overlays.ema20 && state.ind.ema20[idx] != null) ma.push(`<span style="color:#f472b6">EMA20 ${fmtPrice(state.ind.ema20[idx])}</span>`);
+    document.getElementById('hudMa').innerHTML = ma.join('');
+  }
+
+  /* ==========================================================================
+     8. 6 SYNCHRONIZED SUB-CHARTS (DRAG REORDER + ▲/▼ BUTTONS + RESIZE)
+     ========================================================================== */
+  let dragSubKey = null;
+
+  function reorderSub(fromKey, toKey) {
+    if (!fromKey || !toKey || fromKey === toKey) return;
+    const arr = state.subOrder.filter(k => k !== fromKey);
+    arr.splice(arr.indexOf(toKey), 0, fromKey);
+    state.subOrder = arr;
+    saveState(); renderSubPills(); rebuildSubPanesDom(); renderAllCharts();
+  }
+
+  function moveSubActive(key, dir) {
+    const active = state.subOrder.filter(k => state.subActive[k]);
+    const pos = active.indexOf(key), targetPos = pos + dir;
+    if (targetPos < 0 || targetPos >= active.length) return;
+    const targetKey = active[targetPos];
+    const i1 = state.subOrder.indexOf(key), i2 = state.subOrder.indexOf(targetKey);
+    [state.subOrder[i1], state.subOrder[i2]] = [state.subOrder[i2], state.subOrder[i1]];
+    saveState(); renderSubPills(); rebuildSubPanesDom(); renderAllCharts();
+  }
+
+  function renderSubPills() {
+    // Desktop draggable pills
+    const wrap = document.getElementById('subPillsWrap');
+    wrap.innerHTML = state.subOrder.map(k => `
+      <button class="ind-pill ${state.subActive[k] ? 'sub-active' : ''}" draggable="true" data-sub="${k}">
+        <span style="opacity:0.55;font-size:10px;">⋮⋮</span>${SUB_META[k].label}
+      </button>`).join('');
+
+    wrap.querySelectorAll('.ind-pill').forEach(btn => {
+      const k = btn.dataset.sub;
+      btn.onclick = () => {
+        state.subActive[k] = !state.subActive[k];
+        saveState(); renderSubPills(); rebuildSubPanesDom(); renderAllCharts();
+      };
+      btn.addEventListener('dragstart', () => { dragSubKey = k; btn.classList.add('dragging'); });
+      btn.addEventListener('dragend', () => { dragSubKey = null; btn.classList.remove('dragging'); wrap.querySelectorAll('.ind-pill').forEach(x => x.classList.remove('drag-over')); });
+      btn.addEventListener('dragover', e => { e.preventDefault(); btn.classList.add('drag-over'); });
+      btn.addEventListener('dragleave', () => btn.classList.remove('drag-over'));
+      btn.addEventListener('drop', e => { e.preventDefault(); btn.classList.remove('drag-over'); reorderSub(dragSubKey, k); });
+    });
+
+    // Mobile Row 2 sub-chart chips
+    const mWrap = document.getElementById('mSubChipsWrap');
+    mWrap.innerHTML = state.subOrder.map(k => `
+      <button class="m-chip ${state.subActive[k] ? 'sub-on' : ''}" data-msub="${k}">${SUB_META[k].short}</button>`).join('');
+    mWrap.querySelectorAll('[data-msub]').forEach(btn => {
+      btn.onclick = () => {
+        const k = btn.dataset.msub;
+        state.subActive[k] = !state.subActive[k];
+        saveState(); renderSubPills(); rebuildSubPanesDom(); renderAllCharts();
+      };
+    });
+  }
+
+  function rebuildSubPanesDom() {
+    const container = document.getElementById('subPanesContainer');
+    const activeSubs = state.subOrder.filter(k => state.subActive[k]);
+
+    container.innerHTML = activeSubs.map(k => `
+      <div class="sub-resizer" data-resize="${k}" title="上下拖曳調整高度"></div>
+      <div class="sub-pane" data-subkey="${k}" style="height:${state.subHeights[k] || SUB_META[k].defH}px;">
+        <div class="sub-hud num" id="subHud_${k}"></div>
+        <canvas id="subCanvas_${k}"></canvas>
+      </div>`).join('');
+
+    container.querySelectorAll('.sub-resizer').forEach(rs => {
+      const startResize = startY => {
+        const key = rs.dataset.resize;
+        const pane = container.querySelector(`.sub-pane[data-subkey="${key}"]`);
+        const startH = pane.getBoundingClientRect().height;
+        rs.classList.add('dragging');
+        const onMove = clientY => {
+          const nextH = Math.max(52, Math.min(210, startH - (clientY - startY)));
+          state.subHeights[key] = Math.round(nextH);
+          pane.style.height = `${state.subHeights[key]}px`;
+          renderAllCharts();
+        };
+        const mm = ev => onMove(ev.clientY);
+        const tm = ev => { if (ev.touches[0]) onMove(ev.touches[0].clientY); };
+        const end = () => {
+          rs.classList.remove('dragging'); saveState();
+          window.removeEventListener('mousemove', mm); window.removeEventListener('mouseup', end);
+          window.removeEventListener('touchmove', tm); window.removeEventListener('touchend', end);
+        };
+        window.addEventListener('mousemove', mm); window.addEventListener('mouseup', end);
+        window.addEventListener('touchmove', tm, { passive: true }); window.addEventListener('touchend', end);
+      };
+      rs.addEventListener('mousedown', e => { e.preventDefault(); startResize(e.clientY); });
+      rs.addEventListener('touchstart', e => { if (e.touches[0]) startResize(e.touches[0].clientY); }, { passive: true });
+    });
+
+    activeSubs.forEach(k => {
+      const pane = container.querySelector(`.sub-pane[data-subkey="${k}"]`);
+      const cv = document.getElementById(`subCanvas_${k}`);
+      const onScrub = clientX => {
+        const r = cv.getBoundingClientRect(), plotW = Math.max(60, r.width - PAD_RIGHT);
+        state.inMainChart = false;
+        state.hoverIdx = Math.max(0, Math.min(state.bars.length - 1, xToIndex(clientX - r.left, plotW)));
+        renderAllCharts();
+      };
+      cv.addEventListener('mousemove', e => onScrub(e.clientX));
+      cv.addEventListener('touchmove', e => { if (e.touches[0]) onScrub(e.touches[0].clientX); }, { passive: true });
+      cv.addEventListener('mouseleave', () => { state.hoverIdx = -1; renderAllCharts(); });
+      pane.addEventListener('dragover', e => { e.preventDefault(); pane.classList.add('drag-over-pane'); });
+      pane.addEventListener('dragleave', () => pane.classList.remove('drag-over-pane'));
+      pane.addEventListener('drop', e => { e.preventDefault(); pane.classList.remove('drag-over-pane'); reorderSub(dragSubKey, k); });
+    });
+  }
+
+  function renderSubCharts() {
+    const activeSubs = state.subOrder.filter(k => state.subActive[k]);
+    const bars = state.bars;
+    const sIdx = Math.max(0, Math.floor(state.viewStart));
+    const eIdx = Math.min(bars.length - 1, Math.ceil(state.viewStart + state.viewCount));
+    const curIdx = state.hoverIdx >= 0 ? state.hoverIdx : bars.length - 1;
+    const c = getColors();
+
+    activeSubs.forEach(k => {
+      const cv = document.getElementById(`subCanvas_${k}`);
+      if (!cv) return;
+      const r = cv.getBoundingClientRect();
+      if (r.width < 30 || r.height < 20) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+      const ctx = cv.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const W = r.width, H = r.height, plotW = Math.max(60, W - PAD_RIGHT);
+      const top = 21, bottom = H - 4, plotH = Math.max(20, bottom - top);
+      const barStep = plotW / state.viewCount, cw = Math.max(1.2, Math.min(18, barStep * 0.65));
+
+      ctx.fillStyle = '#0b0f17'; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+      ctx.beginPath(); ctx.moveTo(plotW + 0.5, 0); ctx.lineTo(plotW + 0.5, H); ctx.stroke();
+
+      const hud = document.getElementById(`subHud_${k}`);
+      const handleHtml = `<span class="sub-hud-interactive">
+        <span class="drag-handle desktop-only" draggable="true" data-dragh="${k}" title="拖曳換層">⋮⋮</span>
+        <button class="move-btn" data-mvup="${k}" title="上移一層">▲</button>
+        <button class="move-btn" data-mvdn="${k}" title="下移一層">▼</button>
+      </span>`;
+
+      if (k === 'vol') {
+        let maxV = 1;
+        for (let i = sIdx; i <= eIdx; i++) if (bars[i].volume > maxV) maxV = bars[i].volume;
+        for (let i = sIdx; i <= eIdx; i++) {
+          const b = bars[i], x = indexToX(i, plotW), bh = (b.volume / maxV) * plotH;
+          ctx.fillStyle = (b.close >= b.open ? c.up : c.down) + '88';
+          ctx.fillRect(x - cw / 2, bottom - bh, cw, bh);
+        }
+        drawSubLine(ctx, state.ind.vma5, sIdx, eIdx, plotW, top, plotH, 0, maxV, '#facc15');
+        drawSubLine(ctx, state.ind.vma20, sIdx, eIdx, plotW, top, plotH, 0, maxV, '#38bdf8');
+        const b = bars[curIdx];
+        hud.innerHTML = `${handleHtml}<b style="color:#e6edf3">量</b> <span>${b ? b.volume.toLocaleString() : '--'}</span> <span style="color:#facc15">MV5 ${state.ind.vma5[curIdx] ? Math.round(state.ind.vma5[curIdx]).toLocaleString() : '--'}</span>`;
+        drawSubAxisLabels(ctx, plotW, top, bottom, maxV.toLocaleString(), '0');
+      }
+      else if (k === 'kd') {
+        const { K, D } = state.ind.kd;
+        [20, 80].forEach(lv => {
+          const y = Math.round(top + ((100 - lv) / 100) * plotH) + 0.5;
+          ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,0.14)'; ctx.setLineDash([3, 3]);
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(plotW, y); ctx.stroke(); ctx.restore();
+        });
+        drawSubLine(ctx, K, sIdx, eIdx, plotW, top, plotH, 0, 100, '#f59e0b');
+        drawSubLine(ctx, D, sIdx, eIdx, plotW, top, plotH, 0, 100, '#38bdf8');
+        for (let i = Math.max(1, sIdx); i <= eIdx; i++) {
+          if (K[i] == null || K[i - 1] == null) continue;
+          const up = K[i - 1] <= D[i - 1] && K[i] > D[i], dn = K[i - 1] >= D[i - 1] && K[i] < D[i];
+          if (up || dn) {
+            ctx.fillStyle = up ? c.up : c.down;
+            ctx.beginPath(); ctx.arc(indexToX(i, plotW), top + ((100 - K[i]) / 100) * plotH, 2.6, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+        hud.innerHTML = `${handleHtml}<b style="color:#e6edf3">KD</b> <span style="color:#f59e0b">K ${K[curIdx] != null ? K[curIdx].toFixed(1) : '--'}</span> <span style="color:#38bdf8">D ${D[curIdx] != null ? D[curIdx].toFixed(1) : '--'}</span>`;
+        drawSubAxisLabels(ctx, plotW, top, bottom, '80', '20');
+      }
+      else if (k === 'macd') {
+        const { dif, dea, osc } = state.ind.macd;
+        let maxAbs = 0.01;
+        for (let i = sIdx; i <= eIdx; i++) maxAbs = Math.max(maxAbs, Math.abs(dif[i]), Math.abs(dea[i]), Math.abs(osc[i]));
+        const midY = top + plotH / 2;
+        ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.beginPath(); ctx.moveTo(0, midY); ctx.lineTo(plotW, midY); ctx.stroke();
+        for (let i = sIdx; i <= eIdx; i++) {
+          const v = osc[i], prev = i > 0 ? osc[i - 1] : 0, x = indexToX(i, plotW), bh = (Math.abs(v) / maxAbs) * (plotH / 2);
+          const exp = Math.abs(v) >= Math.abs(prev);
+          ctx.fillStyle = v >= 0 ? (exp ? c.up : c.up + '66') : (exp ? c.down : c.down + '66');
+          ctx.fillRect(x - cw / 2, v >= 0 ? midY - bh : midY, cw, bh);
+        }
+        drawSubLine(ctx, dif, sIdx, eIdx, plotW, top, plotH, -maxAbs, maxAbs, '#f59e0b');
+        drawSubLine(ctx, dea, sIdx, eIdx, plotW, top, plotH, -maxAbs, maxAbs, '#38bdf8');
+        hud.innerHTML = `${handleHtml}<b style="color:#e6edf3">MACD</b> <span style="color:#f59e0b">DIF ${dif[curIdx].toFixed(2)}</span> <span style="color:#38bdf8">DEM ${dea[curIdx].toFixed(2)}</span>`;
+        drawSubAxisLabels(ctx, plotW, top, bottom, maxAbs.toFixed(1), (-maxAbs).toFixed(1));
+      }
+      else if (k === 'inst') {
+        // STRICTLY TAIWAN RED-BUY (UP) / GREEN-SELL (DOWN)
+        const activeList = ['foreign', 'trust', 'dealer'].filter(f => state.instFilter[f]);
+        const isSingle = activeList.length === 1;
+        const buyCols  = { foreign: '#ef5350', trust: isSingle ? '#ef5350' : '#ff7043', dealer: isSingle ? '#ef5350' : '#f48fb1' };
+        const sellCols = { foreign: '#26a69a', trust: isSingle ? '#26a69a' : '#00acc1', dealer: isSingle ? '#26a69a' : '#80cbc4' };
+
+        let maxAbs = 10;
+        for (let i = sIdx; i <= eIdx; i++) activeList.forEach(f => { maxAbs = Math.max(maxAbs, Math.abs(bars[i][f])); });
+        const midY = Math.round(top + plotH / 2) + 0.5;
+        ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.beginPath(); ctx.moveTo(0, midY); ctx.lineTo(plotW, midY); ctx.stroke();
+
+        const cnt = Math.max(1, activeList.length), subW = Math.max(1.2, cw / cnt);
+        for (let i = sIdx; i <= eIdx; i++) {
+          const b = bars[i], x0 = indexToX(i, plotW) - (subW * cnt) / 2;
+          activeList.forEach((f, j) => {
+            const val = b[f], bh = (Math.abs(val) / maxAbs) * (plotH / 2);
+            ctx.fillStyle = val >= 0 ? buyCols[f] : sellCols[f];
+            ctx.fillRect(x0 + j * subW, val >= 0 ? midY - bh : midY, Math.max(1, subW - 0.3), bh);
+          });
+        }
+        const b = bars[curIdx];
+        let cum5 = 0;
+        for (let j = Math.max(0, curIdx - 4); j <= curIdx; j++) activeList.forEach(f => { cum5 += bars[j][f]; });
+        const fmtInst = v => `<span class="${v >= 0 ? 'txt-up' : 'txt-down'}">${v > 0 ? '+' : ''}${v}</span>`;
+        hud.innerHTML = `${handleHtml}<b style="color:#e6edf3">法人</b>
+          <span class="sub-hud-interactive">
+            <button class="mini-toggle ${state.instFilter.foreign ? '' : 'off'}" data-inst="foreign">外 ${fmtInst(b.foreign)}</button>
+            <button class="mini-toggle ${state.instFilter.trust ? '' : 'off'}" data-inst="trust">投 ${fmtInst(b.trust)}</button>
+            <button class="mini-toggle ${state.instFilter.dealer ? '' : 'off'}" data-inst="dealer">自 ${fmtInst(b.dealer)}</button>
+          </span>
+          <span class="desktop-only">5日: <b class="${cum5 >= 0 ? 'txt-up' : 'txt-down'}">${cum5 > 0 ? '+' : ''}${cum5.toLocaleString()}</b></span>`;
+        hud.querySelectorAll('[data-inst]').forEach(btn => {
+          btn.onclick = () => { state.instFilter[btn.dataset.inst] = !state.instFilter[btn.dataset.inst]; renderSubCharts(); };
+        });
+        drawSubAxisLabels(ctx, plotW, top, bottom, `+${Math.round(maxAbs)}`, `-${Math.round(maxAbs)}`);
+      }
+      else if (k === 'margin') {
+        let mMin = Infinity, mMax = -Infinity, sMax = 1;
+        for (let i = sIdx; i <= eIdx; i++) {
+          mMin = Math.min(mMin, bars[i].marginBal); mMax = Math.max(mMax, bars[i].marginBal);
+          sMax = Math.max(sMax, bars[i].shortBal);
+        }
+        drawSubLine(ctx, bars.map(b => b.marginBal), sIdx, eIdx, plotW, top, plotH, mMin * 0.96, mMax * 1.04, '#f59e0b');
+        drawSubLine(ctx, bars.map(b => b.shortBal), sIdx, eIdx, plotW, top, plotH, 0, sMax * 1.15, '#38bdf8');
+        const b = bars[curIdx], ratio = b.marginBal ? (b.shortBal / b.marginBal) * 100 : 0;
+        hud.innerHTML = `${handleHtml}<b style="color:#e6edf3">資券</b> <span style="color:#f59e0b">資 ${b.marginBal.toLocaleString()}</span> <span style="color:#38bdf8">券 ${b.shortBal.toLocaleString()}</span> <span>券資比 <b>${ratio.toFixed(1)}%</b></span>`;
+        drawSubAxisLabels(ctx, plotW, top, bottom, mMax.toLocaleString(), mMin.toLocaleString());
+      }
+      else if (k === 'whale') {
+        const wf = state.whaleMode === '400' ? 'whale400' : 'whale1000';
+        drawStepLine(ctx, bars.map(b => b[wf]), sIdx, eIdx, plotW, top, plotH, 0, 100, '#f59e0b');
+        drawStepLine(ctx, bars.map(b => b.retail50), sIdx, eIdx, plotW, top, plotH, 0, 100, '#26a69a');
+        const b = bars[curIdx];
+        hud.innerHTML = `${handleHtml}<b style="color:#e6edf3">大戶</b>
+          <span class="sub-hud-interactive"><button class="mini-toggle" id="whaleModeToggle">&gt;${state.whaleMode}張: ${b[wf]}%</button></span>
+          <span style="color:#26a69a">&lt;50張: ${b.retail50}%</span>`;
+        const btn = document.getElementById('whaleModeToggle');
+        if (btn) btn.onclick = () => { state.whaleMode = state.whaleMode === '400' ? '1000' : '400'; renderSubCharts(); };
+        drawSubAxisLabels(ctx, plotW, top, bottom, '100%', '0%');
+      }
+
+      const dh = hud.querySelector(`[data-dragh="${k}"]`);
+      if (dh) {
+        dh.addEventListener('dragstart', () => { dragSubKey = k; });
+        dh.addEventListener('dragend', () => { dragSubKey = null; });
+      }
+      const upBtn = hud.querySelector(`[data-mvup="${k}"]`), dnBtn = hud.querySelector(`[data-mvdn="${k}"]`);
+      if (upBtn) upBtn.onclick = () => moveSubActive(k, -1);
+      if (dnBtn) dnBtn.onclick = () => moveSubActive(k, 1);
+
+      if (state.hoverIdx >= 0) {
+        const cx = Math.round(indexToX(state.hoverIdx, plotW)) + 0.5;
+        ctx.save(); ctx.strokeStyle = 'rgba(226,232,240,0.45)'; ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, H); ctx.stroke(); ctx.restore();
+      }
+    });
+  }
+
+  function drawSubLine(ctx, arr, sIdx, eIdx, plotW, top, plotH, minV, maxV, col) {
+    const span = Math.max(0.0001, maxV - minV);
+    ctx.strokeStyle = col; ctx.lineWidth = 1.25; ctx.beginPath(); let on = false;
+    for (let i = sIdx; i <= eIdx; i++) {
+      if (arr[i] == null) continue;
+      const x = indexToX(i, plotW), y = top + ((maxV - arr[i]) / span) * plotH;
+      if (!on) { ctx.moveTo(x, y); on = true; } else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+  function drawStepLine(ctx, arr, sIdx, eIdx, plotW, top, plotH, minV, maxV, col) {
+    const span = Math.max(0.0001, maxV - minV);
+    ctx.strokeStyle = col; ctx.lineWidth = 1.4; ctx.beginPath(); let py = null;
+    for (let i = sIdx; i <= eIdx; i++) {
+      const x = indexToX(i, plotW), y = top + ((maxV - arr[i]) / span) * plotH;
+      if (py === null) ctx.moveTo(x, y); else { ctx.lineTo(x, py); ctx.lineTo(x, y); }
+      py = y;
+    }
+    ctx.stroke();
+  }
+  function drawSubAxisLabels(ctx, plotW, top, bottom, t, b) {
+    ctx.fillStyle = '#64748b'; ctx.font = '9.5px ui-monospace, monospace'; ctx.textAlign = 'left';
+    ctx.textBaseline = 'top'; ctx.fillText(t, plotW + 4, top);
+    ctx.textBaseline = 'bottom'; ctx.fillText(b, plotW + 4, bottom);
+  }
+
+  /* ==========================================================================
+     9. RIGHT SIDEBAR / MOBILE TABS: WATCHLIST, CYQ CARD & FIBONACCI RADAR
+     ========================================================================== */
+  function checkResonance(cyq) {
+    const fib = getDrawings().fibs.slice(-1)[0];
+    if (!cyq || !fib) return [];
+    const p0 = fib.p1.price, diff = fib.p2.price - p0, hits = [];
+    for (const lv of FIB_LEVELS) {
+      if (!state.fibVis[lv.ratio]) continue;
+      const fp = roundTw(p0 + diff * lv.ratio);
+      if (cyq.resPrice && Math.abs(fp - cyq.resPrice) / cyq.resPrice <= 0.02) hits.push({ ratio: lv.label, fp, type: '壓力位', cp: cyq.resPrice });
+      if (cyq.supPrice && Math.abs(fp - cyq.supPrice) / cyq.supPrice <= 0.02) hits.push({ ratio: lv.label, fp, type: '支撐位', cp: cyq.supPrice });
+    }
+    return hits;
+  }
+
+  function renderCyqSidebar() {
+    const cyq = state.lastCyq; if (!cyq) return;
+    document.getElementById('cyqDateLbl').textContent = `(${cyq.date})`;
+    const pEl = document.getElementById('cyqProfitVal');
+    pEl.textContent = `${cyq.profitRatio.toFixed(2)}%`;
+    pEl.className = `cyq-profit-val num ${cyq.profitRatio >= 50 ? 'txt-up' : 'txt-down'}`;
+    document.getElementById('cyqResVal').textContent = cyq.resPrice != null ? fmtPrice(cyq.resPrice) : '--';
+    document.getElementById('cyqAvgVal').textContent = fmtPrice(cyq.avgCost);
+    document.getElementById('cyqSupVal').textContent = cyq.supPrice != null ? fmtPrice(cyq.supPrice) : '--';
+    document.getElementById('cyqConc90').textContent = `${cyq.conc90.toFixed(1)}%`;
+    document.getElementById('cyqConc70').textContent = `${cyq.conc70.toFixed(1)}%`;
+    document.getElementById('cyqDenseBadge').style.display = cyq.conc90 < 12 ? 'inline-block' : 'none';
+
+    const hits = checkResonance(cyq), box = document.getElementById('cyqResonanceBox');
+    if (hits.length) {
+      box.style.display = 'block';
+      box.innerHTML = `<b>⚡ 共振關鍵位 (±2%)</b><br/>` + hits.slice(0, 2).map(h =>
+        `斐波 <b>${h.ratio}</b> (${fmtPrice(h.fp)}) ≈ 籌碼${h.type} (${fmtPrice(h.cp)})`).join('<br/>');
+    } else box.style.display = 'none';
+  }
+
+  function renderFibRadar() {
+    const body = document.getElementById('fibRadarBody');
+    const fib = getDrawings().fibs.slice(-1)[0];
+    const close = state.bars.length ? state.bars[state.bars.length - 1].close : 0;
+    const cyq = state.lastCyq;
+    if (!fib) {
+      body.innerHTML = `<div style="padding:14px 6px;text-align:center;color:var(--text-secondary);">尚未繪製斐波那契，請點上方「☰ 畫斐波」或「⚡ Auto」。</div>`;
+      return;
+    }
+    const p0 = fib.p1.price, diff = fib.p2.price - p0;
+    const rows = FIB_LEVELS.map(lv => {
+      const price = roundTw(p0 + diff * lv.ratio);
+      const dist = close ? ((price - close) / close) * 100 : 0;
+      const sync = cyq && ((cyq.resPrice && Math.abs(price - cyq.resPrice) / cyq.resPrice <= 0.02) || (cyq.supPrice && Math.abs(price - cyq.supPrice) / cyq.supPrice <= 0.02));
+      return { ...lv, price, dist, on: !!state.fibVis[lv.ratio], sync };
+    });
+    let nearR = null, nearS = null;
+    rows.forEach(r => {
+      if (!r.on) return;
+      if (r.price > close && (!nearR || r.price < nearR.price)) nearR = r;
+      if (r.price < close && (!nearS || r.price > nearS.price)) nearS = r;
+    });
+    body.innerHTML = `<table class="fib-table num">
+      <thead><tr><th>比例</th><th class="r">價位</th><th class="r">距現價</th></tr></thead>
+      <tbody>${rows.map(r => {
+        const tag = (nearR && r.ratio === nearR.ratio) ? '<span class="fib-tag res">近壓</span>'
+          : (nearS && r.ratio === nearS.ratio) ? '<span class="fib-tag sup">近撐</span>' : '';
+        const sTag = r.sync ? '<span class="fib-tag sync">⚡共振</span>' : '';
+        return `<tr>
+          <td><label style="cursor:pointer;display:flex;align-items:center;gap:5px;">
+            <input type="checkbox" class="fib-chk" data-r="${r.ratio}" ${r.on ? 'checked' : ''}/>
+            <span style="width:7px;height:7px;border-radius:2px;background:${r.color};"></span>
+            ${r.label}${tag}${sTag}
+          </label></td>
+          <td class="r" style="font-weight:600;">${fmtPrice(r.price)}</td>
+          <td class="r ${r.dist >= 0 ? 'txt-up' : 'txt-down'}">${r.dist > 0 ? '+' : ''}${r.dist.toFixed(1)}%</td>
+        </tr>`;
+      }).join('')}</tbody>
+    </table>`;
+    body.querySelectorAll('.fib-chk').forEach(chk => {
+      chk.onchange = e => { state.fibVis[parseFloat(e.target.dataset.r)] = e.target.checked; renderAllCharts(); renderFibRadar(); };
+    });
+  }
+
+  function renderWatchlist() {
+    document.getElementById('wlCount').textContent = state.watchlist.length;
+    const listEl = document.getElementById('wlList');
+    listEl.innerHTML = state.watchlist.map(c => {
+      const s = ensureStockEntry(c);
+      const cls = s.chg1d > 0 ? 'txt-up' : (s.chg1d < 0 ? 'txt-down' : 'txt-flat');
+      return `<div class="wl-row ${c === state.code ? 'active' : ''}" data-c="${c}">
+        <div>
+          <div><span class="wl-code num">${s.code}</span><span class="wl-name">${s.name}</span></div>
+          <div class="wl-sub">${s.sector}</div>
+        </div>
+        <div class="wl-price num ${cls}">${fmtPrice(s.lastPrice)}</div>
+        <div class="wl-chg num ${cls}">${s.chg1d > 0 ? '+' : ''}${s.chg1d.toFixed(2)}%</div>
+        <button class="wl-del" data-del="${c}" title="移出自選">×</button>
+      </div>`;
+    }).join('');
+    listEl.querySelectorAll('.wl-row').forEach(row => {
+      row.onclick = e => {
+        if (e.target.dataset.del) {
+          state.watchlist = state.watchlist.filter(x => x !== e.target.dataset.del);
+          saveState(); renderWatchlist(); updateStarButton(); return;
+        }
+        selectStock(row.dataset.c);
+        if (isMobileViewport()) setMobileTab('chart');
+      };
+    });
+    updateStarButton();
+  }
+
+  function updateStarButton() {
+    const btn = document.getElementById('starCurrentBtn');
+    const inWl = state.watchlist.includes(state.code);
+    btn.classList.toggle('starred', inWl);
+    btn.textContent = inWl ? '★ 已自選' : '☆ 自選';
+  }
+
+  /* ==========================================================================
+     10. CORE CONTROLLER & MOBILE TAB SWITCHING
+     ========================================================================== */
+  function recomputeCurrentIndicators() {
+    const s = ensureStockEntry(state.code);
+    state.bars = resampleBars(s.bars, state.tf);
+    state.ind = {
+      ma5: calcSMA(state.bars, 5), ma10: calcSMA(state.bars, 10), ma20: calcSMA(state.bars, 20),
+      ma60: calcSMA(state.bars, 60), ema20: calcEMA(state.bars, 20),
+      boll: calcBOLL(state.bars, 20, 2),
+      vma5: calcSMA(state.bars, 5, 'volume'), vma20: calcSMA(state.bars, 20, 'volume'),
+      kd: calcKD(state.bars, 9), macd: calcMACD(state.bars, 12, 26, 9)
+    };
+    const defCount = isMobileViewport() ? 75 : 130;
+    state.viewCount = Math.min(state.bars.length, state.tf === '1D' ? defCount : 55);
+    state.viewStart = Math.max(0, state.bars.length - state.viewCount);
+  }
+
+  function renderAllCharts() {
+    renderMainChart();
+    renderSubCharts();
+    renderCyqSidebar();
+  }
+
+  function selectStock(code) {
+    const clean = String(code || '').trim().toUpperCase();
+    if (!clean) return;
+    const s = ensureStockEntry(clean);
+    state.code = clean;
+    state.pendingDraw = null;
+    state.hoverIdx = -1;
+    updateDrawBanner();
+    document.getElementById('stockSearch').value = `${s.code} ${s.name}`;
+    recomputeCurrentIndicators();
+    renderWatchlist();
+    renderHeatmap();
+    renderAllCharts();
+    renderFibRadar();
+    updateSourcePill();
+    if (state.api.finmindToken.trim() || state.api.workerUrl.trim()) refreshCurrentData(false);
+  }
+
+  function runAutoFib() {
+    const bars = state.bars; if (!bars.length) return;
+    const s = Math.max(0, Math.floor(state.viewStart)), e = Math.min(bars.length - 1, Math.ceil(state.viewStart + state.viewCount));
+    let hiI = s, hiV = -Infinity, loI = s, loV = Infinity;
+    for (let i = s; i <= e; i++) {
+      if (bars[i].high > hiV) { hiV = bars[i].high; hiI = i; }
+      if (bars[i].low < loV)  { loV = bars[i].low;  loI = i; }
+    }
+    getDrawings().fibs = [{ p1: { date: bars[hiI].date, idx: hiI, price: hiV }, p2: { date: bars[loI].date, idx: loI, price: loV } }];
+    saveState(); renderAllCharts(); renderFibRadar();
+    toast(`⚡ Auto-Fib 已鎖定高點 ${fmtPrice(hiV)} / 低點 ${fmtPrice(loV)}`);
+  }
+
+  function setMobileTab(tab) {
+    state.mobileTab = tab;
+    document.body.dataset.mtab = tab;
+    document.querySelectorAll('#mobileBottomNav .m-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.mtab === tab));
+    requestAnimationFrame(() => {
+      if (tab === 'heatmap') renderHeatmap();
+      if (tab === 'chart') renderAllCharts();
+      if (tab === 'radar') { renderCyqSidebar(); renderFibRadar(); }
+    });
+  }
+
+  function applyLayout(mode) {
+    state.layout = mode;
+    const cp = document.getElementById('centerPane'), hm = document.getElementById('heatmapSection');
+    cp.classList.remove('layout-lr', 'layout-chart', 'layout-heatmap');
+    hm.style.flexBasis = '32%';
+    if (mode === 'lr') cp.classList.add('layout-lr');
+    else if (mode === 'chart') cp.classList.add('layout-chart');
+    else if (mode === 'heatmap') cp.classList.add('layout-heatmap');
+    document.querySelectorAll('#layoutGroup .pill-btn').forEach(b => b.classList.toggle('active', b.dataset.layout === mode));
+    saveState();
+    requestAnimationFrame(() => { renderHeatmap(); renderAllCharts(); });
+  }
+
+  function updateDrawBanner() {
+    const ban = document.getElementById('drawBanner'), txt = document.getElementById('drawBannerText');
+    const mFibBtn = document.getElementById('mFibToolBtn');
+    mFibBtn.classList.toggle('amber-on', state.tool === 'fib');
+    if (state.tool === 'fib') {
+      ban.classList.add('visible');
+      txt.textContent = !state.pendingDraw
+        ? '📐 斐波那契模式：請在圖上點選「波段起點」'
+        : '📐 已鎖定起點，請在圖上點選「波段終點」';
+    } else if (state.tool === 'trend') {
+      ban.classList.add('visible');
+      txt.textContent = !state.pendingDraw ? '📈 趨勢線：請點選起點' : '📈 請點選終點';
+    } else if (state.tool === 'hline') {
+      ban.classList.add('visible');
+      txt.textContent = '➖ 水平線：請點選目標價位';
+    } else {
+      ban.classList.remove('visible');
+    }
+  }
+
+  function setTool(t) {
+    state.tool = t; state.pendingDraw = null;
+    document.querySelectorAll('.left-toolbar [data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === t));
+    updateDrawBanner();
+  }
+
+  /* ==========================================================================
+     11. EVENT BINDINGS (DESKTOP MOUSE + MOBILE TOUCH & PINCH ZOOM)
+     ========================================================================== */
+  function bindEvents() {
+    // Mobile Bottom Nav
+    document.querySelectorAll('#mobileBottomNav .m-nav-btn').forEach(b => {
+      b.onclick = () => setMobileTab(b.dataset.mtab);
+    });
+
+    // Search & Arbitrary 4~6 Digit Direct Fetch
+    const searchEl = document.getElementById('stockSearch'), acList = document.getElementById('autocompleteList');
+    const showAc = q => {
+      const term = q.trim().toLowerCase();
+      const hits = Object.values(STOCK_DB)
+        .filter(s => !term || s.code.toLowerCase().includes(term) || s.name.toLowerCase().includes(term) || s.sector.includes(term))
+        .slice(0, 30);
+      const r = searchEl.getBoundingClientRect();
+      acList.style.top = `${r.bottom + 4}px`;
+      let html = hits.map(s => {
+        const cls = s.chg1d >= 0 ? 'txt-up' : 'txt-down';
+        return `<div class="ac-item" data-c="${s.code}">
+          <span><b class="num">${s.code}</b> ${s.name} <span style="color:var(--text-muted);font-size:11px;">${s.sector}</span></span>
+          <span class="num ${cls}">${fmtPrice(s.lastPrice)} (${s.chg1d > 0 ? '+' : ''}${s.chg1d.toFixed(1)}%)</span>
+        </div>`;
+      }).join('');
+      if (/^\d{4,6}[A-Za-z]?$/.test(q.trim()) && !STOCK_DB[q.trim().toUpperCase()]) {
+        html = `<div class="ac-item" data-c="${q.trim().toUpperCase()}">
+          <span>🔍 直接查詢代號 <b class="num">${q.trim().toUpperCase()}</b></span>
+          <span style="color:#6b9bff;font-size:11.5px;">點此載入</span>
+        </div>` + html;
+      }
+      acList.innerHTML = html || `<div style="padding:12px;color:var(--text-muted);text-align:center;">查無符合項目，可輸入 4~6 碼代號查詢</div>`;
+      acList.classList.add('open');
+      acList.querySelectorAll('.ac-item').forEach(it => {
+        it.onclick = () => {
+          selectStock(it.dataset.c);
+          acList.classList.remove('open');
+          if (isMobileViewport()) setMobileTab('chart');
+        };
+      });
+    };
+    searchEl.addEventListener('focus', () => { searchEl.select(); showAc(''); });
+    searchEl.addEventListener('input', e => showAc(e.target.value));
+    searchEl.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        const val = searchEl.value.trim().split(/\s+/)[0];
+        if (/^\d{4,6}[A-Za-z]?$/.test(val)) {
+          selectStock(val); acList.classList.remove('open');
+          if (isMobileViewport()) setMobileTab('chart');
+        }
+      }
+    });
+    document.addEventListener('click', e => { if (!acList.contains(e.target) && e.target !== searchEl) acList.classList.remove('open'); });
+
+    // Watchlist Star Toggle
+    document.getElementById('starCurrentBtn').onclick = () => {
+      if (state.watchlist.includes(state.code)) {
+        state.watchlist = state.watchlist.filter(x => x !== state.code);
+        toast(`已將 ${state.code} 移出自選清單`);
+      } else {
+        state.watchlist.unshift(state.code);
+        toast(`已將 ${state.code} 加入自選清單`);
+      }
+      saveState(); renderWatchlist();
+    };
+
+    // Timeframe (Desktop + Mobile)
+    const setTimeframe = tf => {
+      state.tf = tf;
+      document.querySelectorAll('#tfGroup .pill-btn').forEach(x => x.classList.toggle('active', x.dataset.tf === tf));
+      document.querySelectorAll('[data-mtf]').forEach(x => x.classList.toggle('active', x.dataset.mtf === tf));
+      selectStock(state.code);
+    };
+    document.querySelectorAll('#tfGroup .pill-btn').forEach(b => b.onclick = () => setTimeframe(b.dataset.tf));
+    document.querySelectorAll('[data-mtf]').forEach(b => b.onclick = () => setTimeframe(b.dataset.mtf));
+
+    // Mobile Row 2 Quick Toggles
+    document.getElementById('mScrubBtn').onclick = () => {
+      state.touchScrubMode = !state.touchScrubMode;
+      document.getElementById('mScrubBtn').classList.toggle('amber-on', state.touchScrubMode);
+      toast(state.touchScrubMode ? '✚ 已開啟單指查價十字線模式' : '↔ 已切回單指滑動看盤模式');
+      if (!state.touchScrubMode) { state.hoverIdx = -1; state.isTouchScrubbing = false; renderAllCharts(); }
+    };
+    document.getElementById('mMagnetBtn').onclick = () => {
+      state.magnet = !state.magnet;
+      document.getElementById('mMagnetBtn').classList.toggle('amber-on', state.magnet);
+      document.getElementById('magnetBtn').classList.toggle('magnet-on', state.magnet);
+      renderMainChart();
+    };
+    document.getElementById('mFibToolBtn').onclick = () => {
+      setTool(state.tool === 'fib' ? 'crosshair' : 'fib');
+    };
+    document.getElementById('mAutoFibBtn').onclick = runAutoFib;
+    document.getElementById('cancelDrawBtn').onclick = () => { setTool('crosshair'); renderMainChart(); };
+
+    // Layout, Sidebar, Color Scheme
+    document.querySelectorAll('#layoutGroup .pill-btn').forEach(b => b.onclick = () => applyLayout(b.dataset.layout));
+    document.getElementById('toggleSidebarBtn').onclick = () => {
+      document.getElementById('rightSidebar').classList.toggle('collapsed');
+      setTimeout(() => { renderHeatmap(); renderAllCharts(); }, 180);
+    };
+    document.getElementById('colorToggleBtn').onclick = () => {
+      state.colorScheme = state.colorScheme === 'tw' ? 'us' : 'tw';
+      const root = document.documentElement;
+      if (state.colorScheme === 'tw') {
+        root.style.setProperty('--up', '#ef5350'); root.style.setProperty('--down', '#26a69a');
+        document.getElementById('colorText').textContent = '台股紅漲'; document.getElementById('colorDot').style.background = '#ef5350';
+      } else {
+        root.style.setProperty('--up', '#26a69a'); root.style.setProperty('--down', '#ef5350');
+        document.getElementById('colorText').textContent = '國際綠漲'; document.getElementById('colorDot').style.background = '#26a69a';
+      }
+      renderHeatmap(); renderWatchlist(); renderAllCharts();
+    };
+
+    // Refresh & Auto-Refresh
+    document.getElementById('refreshNowBtn').onclick = () => refreshCurrentData(true);
+    document.getElementById('autoRefreshSel').onchange = e => {
+      state.autoRefreshSec = parseInt(e.target.value, 10) || 0;
+      state.errStreak = 0; clearTimeout(state.autoTimer);
+      if (state.autoRefreshSec > 0) { toast(`已開啟每 ${state.autoRefreshSec} 秒序列自動更新`); scheduleNextAutoRefresh(); }
+      else toast('已關閉自動更新');
+    };
+
+    // Desktop Left Toolbar
+    document.querySelectorAll('.left-toolbar [data-tool]').forEach(b => b.onclick = () => setTool(b.dataset.tool));
+    document.getElementById('magnetBtn').onclick = () => {
+      state.magnet = !state.magnet;
+      document.getElementById('magnetBtn').classList.toggle('magnet-on', state.magnet);
+      document.getElementById('mMagnetBtn').classList.toggle('amber-on', state.magnet);
+      renderMainChart();
+    };
+    document.getElementById('autoFibBtn').onclick = runAutoFib;
+    document.getElementById('radarAutoBtn').onclick = runAutoFib;
+    document.getElementById('cyqOverlayToolBtn').onclick = () => {
+      state.overlays.cyq = !state.overlays.cyq;
+      document.getElementById('cyqOverlayToolBtn').classList.toggle('cyq-on', state.overlays.cyq);
+      document.querySelector('.ind-pill[data-ov="cyq"]').classList.toggle('active', state.overlays.cyq);
+      renderMainChart();
+    };
+    const clearCurDrawings = () => {
+      state.drawings[state.code] = { fibs: [], trends: [], hlines: [] };
+      saveState(); renderAllCharts(); renderFibRadar(); toast(`已清除 ${state.code} 所有畫線`);
+    };
+    document.getElementById('clearDrawBtn').onclick = clearCurDrawings;
+    document.getElementById('radarClearBtn').onclick = clearCurDrawings;
+    window.addEventListener('keydown', e => { if (e.key === 'Escape') { setTool('crosshair'); renderMainChart(); } });
+
+    // Overlay Pills
+    document.querySelectorAll('.ind-pill[data-ov]').forEach(b => b.onclick = () => {
+      const k = b.dataset.ov; state.overlays[k] = !state.overlays[k];
+      b.classList.toggle('active', state.overlays[k]);
+      if (k === 'cyq') document.getElementById('cyqOverlayToolBtn').classList.toggle('cyq-on', state.overlays.cyq);
+      renderMainChart();
+    });
+
+    // CYQ Controls
+    document.querySelectorAll('#cyqModeGroup .pill-btn').forEach(b => b.onclick = () => {
+      document.querySelectorAll('#cyqModeGroup .pill-btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active'); state.cyqMode = b.dataset.cmode; renderAllCharts();
+    });
+    document.getElementById('cyqColorBtn').onclick = () => {
+      state.cyqColorMode = state.cyqColorMode === 'tw' ? 'futu' : 'tw';
+      document.getElementById('cyqColorBtn').textContent = state.cyqColorMode === 'tw' ? '紅賺綠套' : '綠賺紅套';
+      renderAllCharts();
+    };
+
+    // Heatmap Controls & Interactions
+    document.querySelectorAll('#hmWeightGroup .pill-btn').forEach(b => b.onclick = () => {
+      document.querySelectorAll('#hmWeightGroup .pill-btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active'); state.hmWeight = b.dataset.w; renderHeatmap();
+    });
+    document.getElementById('hmResetSectorBtn').onclick = () => { state.hmSector = null; renderHeatmap(); };
+    document.getElementById('hmSectorCrumb').onclick = () => { state.hmSector = null; renderHeatmap(); };
+
+    const hmCv = document.getElementById('heatmapCanvas'), hmTt = document.getElementById('hmTooltip');
+    hmCv.addEventListener('mousemove', e => {
+      if (isMobileViewport()) return;
+      const r = hmCv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      let hit = null;
+      for (const it of state.hmRects) if (it.type === 'stock' && x >= it.x && x <= it.x + it.w && y >= it.y && y <= it.y + it.h) { hit = it.stock; break; }
+      if (hit) {
+        if (state.hmHoverCode !== hit.code) { state.hmHoverCode = hit.code; renderHeatmap(); }
+        const cls = hit.chg1d >= 0 ? 'txt-up' : 'txt-down';
+        hmTt.innerHTML = `<div style="display:flex;justify-content:space-between;font-weight:700;margin-bottom:3px;">
+            <span class="num">${hit.code} ${hit.name}</span><span style="color:var(--text-muted);font-size:10.5px;">${hit.sector}</span></div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;" class="num">
+            <b class="${cls}" style="font-size:14px;">${fmtPrice(hit.lastPrice)}</b>
+            <b class="${cls}">${hit.chg1d > 0 ? '+' : ''}${hit.chg1d.toFixed(2)}%</b></div>
+          <div style="font-size:11px;color:var(--text-secondary);display:flex;justify-content:space-between;" class="num">
+            <span>市值: <b style="color:#e6edf3">${hit.cap}億</b></span><span>成交: <b style="color:#e6edf3">${hit.turn}億</b></span>
+          </div>`;
+        hmTt.classList.add('visible');
+        hmTt.style.left = `${Math.min(window.innerWidth - 230, e.clientX + 12)}px`;
+        hmTt.style.top = `${Math.min(window.innerHeight - 100, e.clientY + 12)}px`;
+      } else {
+        if (state.hmHoverCode) { state.hmHoverCode = null; renderHeatmap(); }
+        hmTt.classList.remove('visible');
+      }
+    });
+    hmCv.addEventListener('mouseleave', () => { state.hmHoverCode = null; hmTt.classList.remove('visible'); renderHeatmap(); });
+    hmCv.addEventListener('click', e => {
+      const r = hmCv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      for (const it of state.hmRects) {
+        if (x >= it.x && x <= it.x + it.w && y >= it.y && y <= it.y + it.h) {
+          if (it.type === 'sector') { state.hmSector = state.hmSector === it.sector ? null : it.sector; renderHeatmap(); return; }
+          if (it.type === 'stock') {
+            selectStock(it.stock.code);
+            if (isMobileViewport()) setMobileTab('chart');
+            else if (state.layout === 'heatmap') applyLayout('tb');
+            return;
+          }
+        }
+      }
+    });
+
+    // Desktop Splitter
+    const splitter = document.getElementById('splitResizer'), hmSec = document.getElementById('heatmapSection'), cp = document.getElementById('centerPane');
+    let dragSplit = false;
+    splitter.addEventListener('mousedown', e => { dragSplit = true; splitter.classList.add('dragging'); e.preventDefault(); });
+    window.addEventListener('mousemove', e => {
+      if (!dragSplit) return;
+      const r = cp.getBoundingClientRect();
+      const pct = state.layout === 'lr'
+        ? Math.max(18, Math.min(60, ((e.clientX - r.left) / r.width) * 100))
+        : Math.max(16, Math.min(65, ((e.clientY - r.top) / r.height) * 100));
+      hmSec.style.flexBasis = `${pct}%`;
+      renderHeatmap(); renderAllCharts();
+    });
+    window.addEventListener('mouseup', () => { if (dragSplit) { dragSplit = false; splitter.classList.remove('dragging'); } });
+
+    // Main Chart Mouse + Touch (Pan, Pinch-to-Zoom, Long-Press Scrub & Two-Tap Fibonacci)
+    const mCv = document.getElementById('mainChartCanvas');
+
+    const handlePointDown = (x, y, plotW, top, plotH, isTouch = false) => {
+      const sd = getDrawings();
+      const hitRadius = isTouch ? 18 : 10;
+      if (state.tool === 'crosshair') {
+        for (let fi = sd.fibs.length - 1; fi >= 0; fi--) {
+          const f = sd.fibs[fi];
+          if (Math.hypot(x - indexToX(resolveIdx(f.p1.date, f.p1.idx), plotW), y - priceToY(f.p1.price, top, plotH)) < hitRadius) { state.draggingHandle = { fi, pt: 'p1' }; return true; }
+          if (Math.hypot(x - indexToX(resolveIdx(f.p2.date, f.p2.idx), plotW), y - priceToY(f.p2.price, top, plotH)) < hitRadius) { state.draggingHandle = { fi, pt: 'p2' }; return true; }
+        }
+        return false;
+      }
+      const snap = computeMagnet(x, y, plotW, top, plotH), b = state.bars[snap.idx]; if (!b) return true;
+      if (state.tool === 'hline') { sd.hlines.push({ price: snap.price }); saveState(); setTool('crosshair'); renderMainChart(); return true; }
+      if (!state.pendingDraw) {
+        state.pendingDraw = { type: state.tool, p1: { date: b.date, idx: snap.idx, price: snap.price }, p2: { date: b.date, idx: snap.idx, price: snap.price } };
+        updateDrawBanner();
+      } else {
+        state.pendingDraw.p2 = { date: b.date, idx: snap.idx, price: snap.price };
+        if (state.tool === 'fib') sd.fibs.push({ p1: state.pendingDraw.p1, p2: state.pendingDraw.p2 });
+        else sd.trends.push({ p1: state.pendingDraw.p1, p2: state.pendingDraw.p2 });
+        state.pendingDraw = null; saveState(); setTool('crosshair'); renderAllCharts(); renderFibRadar();
+        toast('已鎖定斐波那契回撤區間');
+      }
+      return true;
+    };
+
+    mCv.addEventListener('mousedown', e => {
+      const r = mCv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      const plotW = Math.max(60, r.width - PAD_RIGHT), top = PAD_TOP, plotH = Math.max(40, r.height - PAD_BOTTOM - top);
+      if (x > plotW || y > r.height - PAD_BOTTOM) return;
+      if (!handlePointDown(x, y, plotW, top, plotH, false)) {
+        state.isPanning = true; state.panStartX = x; state.panStartView = state.viewStart;
+      }
+    });
+
+    mCv.addEventListener('mousemove', e => {
+      const r = mCv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      const plotW = Math.max(60, r.width - PAD_RIGHT), top = PAD_TOP, plotH = Math.max(40, r.height - PAD_BOTTOM - top);
+      state.mouseX = x; state.mouseY = y; state.inMainChart = true; state.isTouchScrubbing = false;
+      state.hoverIdx = Math.max(0, Math.min(state.bars.length - 1, xToIndex(x, plotW)));
+      if (state.draggingHandle) {
+        const snap = computeMagnet(x, y, plotW, top, plotH), b = state.bars[snap.idx];
+        if (b) getDrawings().fibs[state.draggingHandle.fi][state.draggingHandle.pt] = { date: b.date, idx: snap.idx, price: snap.price };
+        renderAllCharts(); renderFibRadar(); return;
+      }
+      if (state.isPanning) {
+        state.viewStart = Math.max(-10, Math.min(state.bars.length - state.viewCount * 0.4, state.panStartView - (x - state.panStartX) * (state.viewCount / plotW)));
+        renderAllCharts(); return;
+      }
+      if (state.pendingDraw) {
+        const snap = computeMagnet(x, y, plotW, top, plotH), b = state.bars[snap.idx];
+        if (b) state.pendingDraw.p2 = { date: b.date, idx: snap.idx, price: snap.price };
+      }
+      renderAllCharts();
+    });
+    window.addEventListener('mouseup', () => { if (state.draggingHandle) { state.draggingHandle = null; saveState(); } state.isPanning = false; });
+    mCv.addEventListener('mouseleave', () => { state.inMainChart = false; state.hoverIdx = -1; renderAllCharts(); });
+
+    // Touch Events for Mobile Portrait
+    let touchPinchDist = 0, touchPinchViewCount = 0, touchPinchAnchor = 0, longPressTimer = null;
+    mCv.addEventListener('touchstart', e => {
+      clearTimeout(longPressTimer);
+      const r = mCv.getBoundingClientRect(), plotW = Math.max(60, r.width - PAD_RIGHT), top = PAD_TOP, plotH = Math.max(40, r.height - PAD_BOTTOM - top);
+      if (e.touches.length === 2) {
+        state.isPanning = false; state.isTouchScrubbing = false;
+        const t1 = e.touches[0], t2 = e.touches[1];
+        touchPinchDist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+        touchPinchViewCount = state.viewCount;
+        const midX = ((t1.clientX + t2.clientX) / 2) - r.left;
+        const ratio = Math.max(0, Math.min(1, midX / plotW));
+        touchPinchAnchor = state.viewStart + ratio * state.viewCount;
+        return;
+      }
+      const t = e.touches[0], x = t.clientX - r.left, y = t.clientY - r.top;
+      if (x > plotW || y > r.height - PAD_BOTTOM) return;
+      state.mouseX = x; state.mouseY = y; state.inMainChart = true;
+      state.hoverIdx = Math.max(0, Math.min(state.bars.length - 1, xToIndex(x, plotW)));
+
+      if (handlePointDown(x, y, plotW, top, plotH, true)) { renderAllCharts(); return; }
+
+      if (state.touchScrubMode) {
+        state.isTouchScrubbing = true;
+        renderAllCharts();
+      } else {
+        state.isPanning = true; state.panStartX = x; state.panStartView = state.viewStart;
+        longPressTimer = setTimeout(() => {
+          state.isPanning = false;
+          state.isTouchScrubbing = true;
+          renderAllCharts();
+        }, 320);
+      }
+    }, { passive: true });
+
+    mCv.addEventListener('touchmove', e => {
+      const r = mCv.getBoundingClientRect(), plotW = Math.max(60, r.width - PAD_RIGHT), top = PAD_TOP, plotH = Math.max(40, r.height - PAD_BOTTOM - top);
+      if (e.touches.length === 2 && touchPinchDist > 0) {
+        clearTimeout(longPressTimer);
+        const t1 = e.touches[0], t2 = e.touches[1];
+        const dist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+        const scale = touchPinchDist / Math.max(10, dist);
+        const nextCount = Math.max(20, Math.min(state.bars.length, touchPinchViewCount * scale));
+        const midX = ((t1.clientX + t2.clientX) / 2) - r.left;
+        const ratio = Math.max(0, Math.min(1, midX / plotW));
+        state.viewStart = Math.max(0, Math.min(state.bars.length - nextCount * 0.5, touchPinchAnchor - ratio * nextCount));
+        state.viewCount = nextCount;
+        renderAllCharts();
+        return;
+      }
+      const t = e.touches[0], x = t.clientX - r.left, y = t.clientY - r.top;
+      if (Math.abs(x - state.panStartX) > 6) clearTimeout(longPressTimer);
+      state.mouseX = x; state.mouseY = y; state.inMainChart = true;
+      state.hoverIdx = Math.max(0, Math.min(state.bars.length - 1, xToIndex(x, plotW)));
+
+      if (state.draggingHandle) {
+        const snap = computeMagnet(x, y, plotW, top, plotH), b = state.bars[snap.idx];
+        if (b) getDrawings().fibs[state.draggingHandle.fi][state.draggingHandle.pt] = { date: b.date, idx: snap.idx, price: snap.price };
+        renderAllCharts(); renderFibRadar(); return;
+      }
+      if (state.isTouchScrubbing) {
+        renderAllCharts(); return;
+      }
+      if (state.isPanning) {
+        state.viewStart = Math.max(-10, Math.min(state.bars.length - state.viewCount * 0.4, state.panStartView - (x - state.panStartX) * (state.viewCount / plotW)));
+        renderAllCharts();
+      }
+    }, { passive: true });
+
+    mCv.addEventListener('touchend', () => {
+      clearTimeout(longPressTimer);
+      if (state.draggingHandle) { state.draggingHandle = null; saveState(); }
+      state.isPanning = false;
+      touchPinchDist = 0;
+      if (!state.touchScrubMode) {
+        state.isTouchScrubbing = false;
+        state.hoverIdx = -1;
+        renderAllCharts();
+      }
+    });
+
+    mCv.addEventListener('wheel', e => {
+      e.preventDefault();
+      const r = mCv.getBoundingClientRect(), plotW = Math.max(60, r.width - PAD_RIGHT);
+      const ratio = Math.max(0, Math.min(1, (e.clientX - r.left) / plotW)), anchor = state.viewStart + ratio * state.viewCount;
+      const nextCount = Math.max(24, Math.min(state.bars.length, state.viewCount * (e.deltaY > 0 ? 1.13 : 0.88)));
+      state.viewStart = Math.max(0, Math.min(state.bars.length - nextCount * 0.5, anchor - ratio * nextCount));
+      state.viewCount = nextCount; renderAllCharts();
+    }, { passive: false });
+
+    // Modals & Cross-Device Full Sync
+    document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => document.getElementById(b.dataset.close).classList.remove('open'));
+    const openApi = () => {
+      document.getElementById('finmindTokenIn').value = state.api.finmindToken;
+      document.getElementById('workerUrlIn').value = state.api.workerUrl;
+      document.getElementById('apiTestResult').textContent = '';
+      document.getElementById('apiModal').classList.add('open');
+    };
+    document.getElementById('openApiModalBtn').onclick = openApi;
+    document.getElementById('dataSourcePill').onclick = openApi;
+
+    document.getElementById('saveApiBtn').onclick = () => {
+      state.api.finmindToken = document.getElementById('finmindTokenIn').value.trim();
+      state.api.workerUrl = document.getElementById('workerUrlIn').value.trim();
+      saveState(); updateSourcePill();
+      document.getElementById('apiModal').classList.remove('open');
+      toast('API 設定已儲存至本機瀏覽器');
+      if (state.api.finmindToken || state.api.workerUrl) refreshCurrentData(true);
+    };
+    document.getElementById('clearCacheBtn').onclick = () => {
+      Object.keys(localStorage).forEach(k => { if (k.startsWith(CACHE_PREFIX)) localStorage.removeItem(k); });
+      toast('已清除本日個股快取');
+    };
+    document.getElementById('testApiBtn').onclick = async () => {
+      const resEl = document.getElementById('apiTestResult');
+      const tk = document.getElementById('finmindTokenIn').value.trim();
+      const wk = document.getElementById('workerUrlIn').value.trim().replace(/\/+$/, '');
+      resEl.textContent = '測試連線中...';
+      const msgs = [];
+      if (tk) {
+        try {
+          const r = await fetch(`https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=2330&start_date=2026-12-01&token=${encodeURIComponent(tk)}`);
+          msgs.push(r.ok ? '✅ FinMind 連線正常' : `❌ FinMind HTTP ${r.status}`);
+        } catch { msgs.push('❌ FinMind 連線失敗'); }
+      } else msgs.push('⚪ FinMind 未填寫');
+      if (wk) {
+        try {
+          const r = await fetch(`${wk}/market`);
+          msgs.push(r.ok ? '✅ Worker 連線正常' : `❌ Worker HTTP ${r.status}`);
+        } catch { msgs.push('❌ Worker 連線失敗'); }
+      } else msgs.push('⚪ Worker 未填寫');
+      resEl.textContent = msgs.join(' ｜ ');
+    };
+
+    // Full Sync Export/Import (PC <-> Mobile)
+    document.getElementById('exportSyncBtn').onclick = () => {
+      const payload = { api: state.api, watchlist: state.watchlist, drawings: state.drawings, subOrder: state.subOrder, subActive: state.subActive };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `twpro_v4_sync_${todayStr()}.json`; a.click();
+      toast('已匯出完整同步檔 (含 API、自選與畫線)');
+    };
+    const syncIn = document.getElementById('syncFileInput');
+    document.getElementById('importSyncBtn').onclick = () => syncIn.click();
+    syncIn.onchange = e => {
+      const f = e.target.files[0]; if (!f) return;
+      const rd = new FileReader();
+      rd.onload = ev => {
+        try {
+          const obj = JSON.parse(ev.target.result);
+          if (obj.api) Object.assign(state.api, obj.api);
+          if (Array.isArray(obj.watchlist)) state.watchlist = obj.watchlist;
+          if (obj.drawings) state.drawings = obj.drawings;
+          if (Array.isArray(obj.subOrder)) state.subOrder = obj.subOrder;
+          if (obj.subActive) Object.assign(state.subActive, obj.subActive);
+          saveState(); updateSourcePill(); renderSubPills(); rebuildSubPanesDom(); renderWatchlist(); renderAllCharts(); renderFibRadar();
+          document.getElementById('apiModal').classList.remove('open');
+          toast('已成功匯入同步檔！');
+        } catch { toast('同步檔格式錯誤'); }
+      };
+      rd.readAsText(f); syncIn.value = '';
+    };
+
+    // Batch / CSV Modal
+    const openBatch = () => document.getElementById('batchModal').classList.add('open');
+    document.getElementById('openBatchModalBtn').onclick = openBatch;
+    document.getElementById('wlBatchBtn').onclick = openBatch;
+    document.querySelectorAll('[data-btab]').forEach(b => b.onclick = () => {
+      document.querySelectorAll('[data-btab]').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      document.getElementById('batchTabPane').style.display = b.dataset.btab === 'batch' ? 'block' : 'none';
+      document.getElementById('csvTabPane').style.display = b.dataset.btab === 'csv' ? 'block' : 'none';
+    });
+    document.getElementById('confirmBatchBtn').onclick = () => {
+      const tokens = document.getElementById('batchCodesIn').value.split(/[\s,，;；\n]+/).map(s => s.trim().toUpperCase()).filter(s => /^\d{4,6}[A-Za-z]?$/.test(s));
+      let added = 0;
+      tokens.forEach(c => { ensureStockEntry(c); if (!state.watchlist.includes(c)) { state.watchlist.push(c); added++; } });
+      saveState(); renderWatchlist();
+      document.getElementById('batchModal').classList.remove('open');
+      toast(`已批次加入 ${added} 檔股票至自選清單`);
+    };
+    document.getElementById('downloadSampleCsvBtn').onclick = () => {
+      const h = 'Date,Open,High,Low,Close,Volume,Foreign,Trust,Dealer,Margin,Short,BigHolder400,BigHolder1000,Retail50';
+      const rows = STOCK_DB[state.code].bars.slice(-60).map(b => `${b.date},${b.open},${b.high},${b.low},${b.close},${b.volume},${b.foreign},${b.trust},${b.dealer},${b.marginBal},${b.shortBal},${b.whale400},${b.whale1000},${b.retail50}`);
+      const blob = new Blob(['\uFEFF' + [h, ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${state.code}_sample.csv`; a.click();
+    };
+    document.getElementById('confirmCsvBtn').onclick = () => {
+      const file = document.getElementById('csvFileInput').files[0]; if (!file) { toast('請先選擇 CSV'); return; }
+      const rd = new FileReader();
+      rd.onload = ev => {
+        const lines = ev.target.result.trim().split(/\r?\n/), parsed = [];
+        for (let i = 1; i < lines.length; i++) {
+          const c = lines[i].split(',').map(s => s.trim());
+          if (c.length < 5 || !Number.isFinite(+c[4])) continue;
+          parsed.push({
+            date: c[0], open: +c[1], high: +c[2], low: +c[3], close: +c[4], volume: +(c[5] || 1000),
+            foreign: +(c[6] || 0), trust: +(c[7] || 0), dealer: +(c[8] || 0),
+            marginBal: +(c[9] || 10000), marginChg: 0, shortBal: +(c[10] || 500), shortChg: 0,
+            whale400: +(c[11] || 62), whale1000: +(c[12] || 52), retail50: +(c[13] || 22)
+          });
+        }
+        if (parsed.length < 5) { toast('CSV 有效筆數不足'); return; }
+        applyLiveBars(state.code, parsed);
+        document.getElementById('batchModal').classList.remove('open');
+        toast(`已匯入 ${parsed.length} 筆資料至 ${state.code}`);
+      };
+      rd.readAsText(file);
+    };
+
+    new ResizeObserver(() => { renderHeatmap(); renderAllCharts(); }).observe(document.getElementById('app'));
+  }
+
+  /* ==========================================================================
+     12. BOOTSTRAP
+     ========================================================================== */
+  window.addEventListener('DOMContentLoaded', () => {
+    loadState();
+    bindEvents();
+    renderSubPills();
+    rebuildSubPanesDom();
+    if (isMobileViewport()) setMobileTab('chart');
+    else applyLayout(state.layout);
+    selectStock('2308');
+  });
+})();
+</script>
+</body>
+</html>
