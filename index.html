@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>TW-Pro v6.2 台股專業看盤工作站</title>
+<title>TW-Pro v6.4 台股專業看盤與基本面聯動工作站</title>
 <style>
   :root {
     --bg-canvas: #0b0f17;
@@ -346,6 +346,18 @@
   .fill-badge.ing  { background: rgba(245,158,11,0.18); color: #fbbf24; border: 1px solid rgba(245,158,11,0.4); }
   .fill-badge.fail { background: rgba(38,166,154,0.18); color: var(--down); border: 1px solid rgba(38,166,154,0.4); }
 
+  .ext-link-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .ext-link-btn {
+    height: 26px; padding: 0 9px; border-radius: 5px; border: 1px solid rgba(41,98,255,0.45);
+    background: rgba(41,98,255,0.14); color: #93b4ff; font-size: 12px; font-weight: 700;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 4px; cursor: pointer;
+  }
+  .ext-link-btn:hover { background: rgba(41,98,255,0.28); color: #fff; }
+  .ytd-eps-badge {
+    font-size: 11.5px; font-weight: 700; padding: 2px 7px; border-radius: 5px;
+    background: rgba(239,83,80,0.18); color: #fca5a5; border: 1px solid rgba(239,83,80,0.4);
+  }
+
   .manual-sec h4 { color: #93b4ff; font-size: 14px; margin: 8px 0 4px; }
   .manual-sec p, .manual-sec li { color: var(--text-secondary); font-size: 13px; margin-bottom: 4px; }
   .manual-sec ul { padding-left: 18px; }
@@ -516,7 +528,7 @@
 <div id="app">
   <!-- Top Header Bar -->
   <header class="topbar">
-    <span class="brand-badge">TW-Pro v6.2</span>
+    <span class="brand-badge">TW-Pro v6.4</span>
     <div class="search-wrap">
       <input id="stockSearch" class="search-input num" type="text" value="2308 台達電" placeholder="代號(如3406)或股名..." autocomplete="off" />
       <svg class="search-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -1083,21 +1095,27 @@
     const rng = makeRng(seed * 31337 + 42);
     const months = [];
     const baseRev = Math.round(35 + rng() * 380);
-    for (let i = 11; i >= 0; i--) {
+    for (let i = 13; i >= 0; i--) {
       const d = new Date(); d.setMonth(d.getMonth() - i);
       const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-      const rev = Number((baseRev * (1 + (11 - i) * 0.015 + (rng() - 0.45) * 0.14)).toFixed(2));
+      const rev = Number((baseRev * (1 + (13 - i) * 0.015 + (rng() - 0.45) * 0.14)).toFixed(2));
       const mom = Number(((rng() - 0.45) * 18).toFixed(2));
       const yoy = Number(((rng() - 0.35) * 32).toFixed(2));
       months.push({ ym, rev, mom, yoy });
     }
-    const quarters = ['2026 Q3', '2026 Q2', '2026 Q1', '2025 Q4'].map((q, idx) => {
+    const rawQuarters = [
+      { q: '2026 Q3', yr: '2026' },
+      { q: '2026 Q2', yr: '2026' },
+      { q: '2026 Q1', yr: '2026' },
+      { q: '2025 Q4', yr: '2025' }
+    ].map((item, idx) => {
       const gm = Number((28 + rng() * 24).toFixed(2));
       const opm = Number((gm - (10 + rng() * 6)).toFixed(2));
       const eps = Number(((2.2 + rng() * 8.5) * (1 - idx * 0.06)).toFixed(2));
       const rev = Number((baseRev * 3 * (1 - idx * 0.04)).toFixed(1));
-      return { q, rev, gm, opm, eps };
+      return { ...item, rev, gm, opm, eps };
     });
+    const quarters = attachCumEps(rawQuarters);
 
     const lastPrice = bars[bars.length - 1]?.close || 100;
     const dividends = ['2026', '2025', '2024', '2023', '2022'].map((yr, idx) => {
@@ -1108,28 +1126,34 @@
       const cashDiv = Number(Math.max(0.1, totalDiv - stockDiv).toFixed(2));
       const refPrice = Math.max(10, lastPrice * (0.85 + rng() * 0.25));
       const divYield = Number(((cashDiv / refPrice) * 100).toFixed(2));
+      const exMonth = String(6 + (idx % 3)).padStart(2, '0');
+      const exDay = String(10 + ((seed + idx * 7) % 18)).padStart(2, '0');
+      const payMonth = String(Math.min(12, Number(exMonth) + 1)).padStart(2, '0');
+      const payDay = String(12 + ((seed + idx * 5) % 16)).padStart(2, '0');
       const rRoll = rng();
       let fillStatus = 'done', fillDays = Math.max(1, Math.round(2 + rng() * 35)), fillPct = 100;
       if (idx === 0 && rRoll < 0.28) { fillStatus = 'ing'; fillPct = Math.round(35 + rng() * 55); }
       else if (rRoll < 0.14) { fillStatus = 'fail'; fillPct = Math.round(-15 - rng() * 25); }
-      return { yr, annualEps, cashDiv, stockDiv, payoutRatio, divYield, fillStatus, fillDays, fillPct };
+      return {
+        yr, annualEps, cashDiv, stockDiv,
+        exDate: `${yr}-${exMonth}-${exDay}`,
+        payDate: `${yr}-${payMonth}-${payDay}`,
+        payoutRatio, divYield, fillStatus, fillDays, fillPct
+      };
     });
 
-    const d1 = bars[Math.max(10, bars.length - 68)]?.date || DATES_220[150];
-    const d2 = bars[Math.max(5, bars.length - 16)]?.date || DATES_220[204];
-    const calls = [
-      {
-        date: d2,
-        title: `${name} (${code}) 最新季度法人說明會`,
-        content: `1. AI 伺服器電源與液冷散熱解決方案出貨占比持續提升，預期下季營收維持季增雙位數動能。\n2. 產品組合優化帶動整體毛利率維持高檔區間，高階新品認證進度符合預期。\n3. 資本支出持續聚焦東南亞與北美產能擴充，管理層對全年展望審慎樂觀，惟須留意匯率波動與原物料交期變數。`
-      },
-      {
-        date: d1,
-        title: `${name} (${code}) 前次法人說明會紀要`,
-        content: `1. 車用電子與自動化事業群庫存調整接近尾聲，訂單能見度逐步回溫。\n2. 持續投入研發費用以鞏固高階市場市占率。`
-      }
-    ];
-    return { months, quarters, dividends, calls };
+    return { months, quarters, dividends, calls: [] };
+  }
+
+  function attachCumEps(quarters) {
+    const revChrono = [...quarters].reverse();
+    const yrAcc = {};
+    revChrono.forEach(q => {
+      const yr = String(q.yr || q.q.slice(0, 4));
+      yrAcc[yr] = Number(((yrAcc[yr] || 0) + (Number(q.eps) || 0)).toFixed(2));
+      q.cumEps = yrAcc[yr];
+    });
+    return revChrono.reverse();
   }
 
   const STOCK_DB = {};
@@ -1312,7 +1336,16 @@
       if (raw) {
         const s = JSON.parse(raw);
         if (s.drawings) state.drawings = s.drawings;
-        if (s.earningsCalls) state.earningsCalls = s.earningsCalls;
+        if (s.earningsCalls) {
+          Object.keys(s.earningsCalls).forEach(code => {
+            if (Array.isArray(s.earningsCalls[code])) {
+              s.earningsCalls[code] = s.earningsCalls[code].filter(c =>
+                c && typeof c.content === 'string' && !c.content.includes('車用電子與自動化事業群庫存調整接近尾聲')
+              );
+            }
+          });
+          state.earningsCalls = s.earningsCalls;
+        }
         if (Array.isArray(s.watchlist) && s.watchlist.length) state.watchlist = s.watchlist;
         if (Array.isArray(s.subOrder) && s.subOrder.length === 6) state.subOrder = s.subOrder;
         if (s.subActive) Object.assign(state.subActive, s.subActive);
@@ -1351,9 +1384,8 @@
     return state.drawings[code];
   }
   function getCallsForStock(code = state.code) {
-    if (!state.earningsCalls[code]) {
-      const st = ensureStockEntry(code);
-      state.earningsCalls[code] = JSON.parse(JSON.stringify(st.defaultCalls || []));
+    if (!Array.isArray(state.earningsCalls[code])) {
+      state.earningsCalls[code] = [];
     }
     return state.earningsCalls[code];
   }
@@ -1427,17 +1459,22 @@
   async function fetchFinMindBundle(code, signal) {
     const token = state.api.finmindToken.trim();
     if (!token) return null;
-    const start = new Date(); start.setDate(start.getDate() - 365);
+    const now = new Date();
+    const start = new Date(); start.setDate(start.getDate() - 400);
     const startStr = `${start.getFullYear()}-${String(start.getMonth() + 1).padStart(2, '0')}-${String(start.getDate()).padStart(2, '0')}`;
-    const revStart = `${start.getFullYear() - 1}-${String(start.getMonth() + 1).padStart(2, '0')}-01`;
+    const revStartD = new Date(now.getFullYear(), now.getMonth() - 27, 1);
+    const revStart = `${revStartD.getFullYear()}-${String(revStartD.getMonth() + 1).padStart(2, '0')}-01`;
+    const finStart = `${now.getFullYear() - 2}-01-01`;
+    const divStart = `${now.getFullYear() - 5}-01-01`;
     const q = (ds, sd = startStr) => `https://api.finmindtrade.com/api/v4/data?dataset=${ds}&data_id=${encodeURIComponent(code)}&start_date=${sd}&token=${encodeURIComponent(token)}`;
 
-    const [pRes, iRes, mRes, rRes, dRes] = await Promise.all([
+    const [pRes, iRes, mRes, rRes, dRes, fRes] = await Promise.all([
       fetchWithTimeout(q('TaiwanStockPrice'), { signal }, 12000),
       fetchWithTimeout(q('TaiwanStockInstitutionalInvestorsBuySell'), { signal }, 12000).catch(() => null),
       fetchWithTimeout(q('TaiwanStockMarginPurchaseShortSale'), { signal }, 12000).catch(() => null),
       fetchWithTimeout(q('TaiwanStockMonthRevenue', revStart), { signal }, 12000).catch(() => null),
-      fetchWithTimeout(q('TaiwanStockDividend', '2021-01-01'), { signal }, 12000).catch(() => null)
+      fetchWithTimeout(q('TaiwanStockDividend', divStart), { signal }, 12000).catch(() => null),
+      fetchWithTimeout(q('TaiwanStockFinancialStatements', finStart), { signal }, 12000).catch(() => null)
     ]);
 
     if (!pRes || !pRes.ok) throw new Error(`FinMind HTTP ${pRes ? pRes.status : 'Timeout'}`);
@@ -1479,41 +1516,8 @@
       } catch {}
     }
 
-    let months = null;
-    if (rRes && rRes.ok) {
-      const rJson = await rRes.json();
-      if (Array.isArray(rJson.data) && rJson.data.length) {
-        const sorted = rJson.data.slice(-13);
-        months = sorted.slice(-12).map((r, i) => {
-          const rev = Number(((Number(r.revenue) || 0) / 1e8).toFixed(2));
-          const prevM = i > 0 ? Number(((Number(sorted[i - 1].revenue) || 0) / 1e8).toFixed(2)) : rev;
-          const mom = prevM > 0 ? Number((((rev - prevM) / prevM) * 100).toFixed(2)) : 0;
-          const yoy = Number((Number(r.revenue_year_growth_rate) || 0).toFixed(2));
-          return { ym: `${r.revenue_year}-${String(r.revenue_month).padStart(2, '0')}`, rev, mom, yoy };
-        });
-      }
-    }
-
-    let dividends = null;
-    if (dRes && dRes.ok) {
-      const dJson = await dRes.json();
-      if (Array.isArray(dJson.data) && dJson.data.length) {
-        dividends = dJson.data.slice(-5).reverse().map((r, idx) => {
-          const cashDiv = Number((Number(r.CashEarningsDistribution) || 0).toFixed(2));
-          const stockDiv = Number((Number(r.StockEarningsDistribution) || 0).toFixed(2));
-          const totalDiv = cashDiv + stockDiv;
-          const estEps = Number((totalDiv > 0 ? totalDiv / 0.65 : 0).toFixed(2));
-          return {
-            yr: String(r.year || (2026 - idx)), annualEps: estEps, cashDiv, stockDiv,
-            payoutRatio: estEps > 0 ? Number(((totalDiv / estEps) * 100).toFixed(1)) : 0,
-            divYield: 0, fillStatus: 'done', fillDays: 14, fillPct: 100
-          };
-        });
-      }
-    }
-
     let lastM = 0, lastS = 0, lastW = { w400: 62, w1000: 52, r50: 22 };
-    const bars = pJson.data.slice(-220).map(r => {
+    const bars = pJson.data.slice(-260).map(r => {
       const d = r.date, inst = instMap[d] || { foreign: 0, trust: 0, dealer: 0 };
       const mg = marginMap[d] || { marginBal: lastM, shortBal: lastS };
       const mChg = mg.marginBal - lastM, sChg = mg.shortBal - lastS;
@@ -1528,7 +1532,131 @@
         whale400: lastW.w400, whale1000: lastW.w1000, retail50: lastW.r50
       };
     });
-    return { bars, months, dividends };
+
+    // Monthly Revenue with true 12-month prior YoY%
+    let months = null;
+    if (rRes && rRes.ok) {
+      const rJson = await rRes.json();
+      if (Array.isArray(rJson.data) && rJson.data.length) {
+        const revByYm = {};
+        const sortedAll = [...rJson.data].sort((a, b) => {
+          const ka = `${a.revenue_year}-${String(a.revenue_month).padStart(2, '0')}`;
+          const kb = `${b.revenue_year}-${String(b.revenue_month).padStart(2, '0')}`;
+          return ka.localeCompare(kb);
+        });
+        sortedAll.forEach(r => {
+          const ym = `${r.revenue_year}-${String(r.revenue_month).padStart(2, '0')}`;
+          revByYm[ym] = (Number(r.revenue) || 0) / 1e8;
+        });
+        const recent = sortedAll.slice(-14);
+        months = recent.map((r, i) => {
+          const y = Number(r.revenue_year), m = Number(r.revenue_month);
+          const ym = `${y}-${String(m).padStart(2, '0')}`;
+          const rev = Number(((Number(r.revenue) || 0) / 1e8).toFixed(2));
+          const prevM = i > 0 ? Number(((Number(recent[i - 1].revenue) || 0) / 1e8).toFixed(2)) : rev;
+          const mom = prevM > 0 ? Number((((rev - prevM) / prevM) * 100).toFixed(2)) : 0;
+          const lastYearYm = `${y - 1}-${String(m).padStart(2, '0')}`;
+          const lyRev = revByYm[lastYearYm];
+          let yoy = Number(r.revenue_year_growth_rate);
+          if (!Number.isFinite(yoy) || (yoy === 0 && Number.isFinite(lyRev) && lyRev > 0 && Math.abs(rev - lyRev) > 0.001)) {
+            yoy = (Number.isFinite(lyRev) && lyRev > 0) ? ((rev - lyRev) / lyRev) * 100 : 0;
+          }
+          return { ym, rev, mom, yoy: Number(yoy.toFixed(2)) };
+        });
+      }
+    }
+
+    // Quarterly Financial Statements & Annual EPS map
+    let quarters = null;
+    const annualEpsMap = {};
+    if (fRes && fRes.ok) {
+      const fJson = await fRes.json();
+      if (Array.isArray(fJson.data) && fJson.data.length) {
+        const byDate = {};
+        fJson.data.forEach(r => {
+          if (!byDate[r.date]) byDate[r.date] = {};
+          byDate[r.date][r.type] = Number(r.value) || 0;
+        });
+        const qList = Object.entries(byDate)
+          .sort((a, b) => a[0].localeCompare(b[0]))
+          .map(([dt, m]) => {
+            const yr = dt.slice(0, 4);
+            const mo = Number(dt.slice(5, 7));
+            const qNum = mo <= 3 ? 1 : (mo <= 6 ? 2 : (mo <= 9 ? 3 : 4));
+            const revVal = (m.Revenue || 0) / 1e8;
+            const gpVal = (m.GrossProfit || 0) / 1e8;
+            const opVal = (m.OperatingIncome || 0) / 1e8;
+            const epsVal = Number((m.EPS || 0).toFixed(2));
+            annualEpsMap[yr] = Number(((annualEpsMap[yr] || 0) + epsVal).toFixed(2));
+            return {
+              q: `${yr} Q${qNum}`, yr,
+              rev: Number(revVal.toFixed(1)),
+              gm: revVal > 0 ? Number(((gpVal / revVal) * 100).toFixed(1)) : 0,
+              opm: revVal > 0 ? Number(((opVal / revVal) * 100).toFixed(1)) : 0,
+              eps: epsVal
+            };
+          });
+        if (qList.length) {
+          quarters = attachCumEps(qList.reverse().slice(0, 6));
+        }
+      }
+    }
+
+    // Real Dividend Policy with Ex-Dividend Date, Payment Date & Fill-Dividend Status
+    let dividends = null;
+    if (dRes && dRes.ok) {
+      const dJson = await dRes.json();
+      if (Array.isArray(dJson.data) && dJson.data.length) {
+        const latestClose = bars.length ? bars[bars.length - 1].close : 0;
+        dividends = dJson.data
+          .slice()
+          .sort((a, b) => String(b.date || b.year || '').localeCompare(String(a.date || a.year || '')))
+          .slice(0, 6)
+          .map(r => {
+            const cashDiv = Number(((Number(r.CashEarningsDistribution) || 0) + (Number(r.CashStatutorySurplus) || 0)).toFixed(2));
+            const stockDiv = Number(((Number(r.StockEarningsDistribution) || 0) + (Number(r.StockStatutorySurplus) || 0)).toFixed(2));
+            const totalDiv = Number((cashDiv + stockDiv).toFixed(2));
+            const exDate = String(r.ExDividendTradingDate || r.StockExDividendTradingDate || r.date || '--');
+            const payDate = String(r.CashDividendPaymentDate || '--');
+            const divYear = String(r.year || (exDate.length >= 4 ? exDate.slice(0, 4) : '--'));
+            const prevYr = /^\d{4}$/.test(divYear) ? String(Number(divYear) - 1) : '';
+            const annualEps = annualEpsMap[prevYr] || annualEpsMap[divYear] || 0;
+            const payoutRatio = annualEps > 0 ? Number(((totalDiv / annualEps) * 100).toFixed(1)) : 0;
+
+            let refClose = latestClose;
+            let fillStatus = 'ing', fillDays = 0, fillPct = 0;
+            if (/^\d{4}-\d{2}-\d{2}$/.test(exDate) && bars.length) {
+              const exIdx = bars.findIndex(b => b.date >= exDate);
+              if (exIdx > 0) {
+                refClose = bars[exIdx - 1].close;
+                const exRef = Math.max(0.01, refClose - cashDiv);
+                let filledAt = -1, maxAfter = exRef;
+                for (let j = exIdx; j < bars.length; j++) {
+                  if (bars[j].high > maxAfter) maxAfter = bars[j].high;
+                  if (bars[j].high >= refClose) { filledAt = j; break; }
+                }
+                if (filledAt >= 0) {
+                  fillStatus = 'done';
+                  fillDays = Math.max(1, filledAt - exIdx + 1);
+                  fillPct = 100;
+                } else {
+                  const curC = bars[bars.length - 1].close;
+                  const diffFromEx = curC - exRef;
+                  fillPct = cashDiv > 0 ? Math.round((diffFromEx / cashDiv) * 100) : 0;
+                  fillStatus = fillPct < 0 ? 'fail' : 'ing';
+                }
+              }
+            }
+            const divYield = refClose > 0 ? Number(((cashDiv / refClose) * 100).toFixed(2)) : 0;
+            return {
+              yr: divYear, annualEps, cashDiv, stockDiv,
+              exDate, payDate, payoutRatio, divYield, fillStatus, fillDays, fillPct
+            };
+          });
+      }
+    }
+
+    return { bars: bars.slice(-220), months, quarters, dividends };
   }
 
   async function refreshStock(code, force = false, silent = false) {
@@ -1597,6 +1725,7 @@
     st.bars = bundle.bars;
     st.source = 'live';
     if (Array.isArray(bundle.months) && bundle.months.length) st.months = bundle.months;
+    if (Array.isArray(bundle.quarters) && bundle.quarters.length) st.quarters = bundle.quarters;
     if (Array.isArray(bundle.dividends) && bundle.dividends.length) st.dividends = bundle.dividends;
     const last = st.bars[st.bars.length - 1], prev = st.bars[Math.max(0, st.bars.length - 2)];
     st.lastPrice = last.close;
@@ -1610,6 +1739,69 @@
       updateSourcePill();
     }
     renderWatchlist();
+  }
+
+  async function fetchWorkerEarningsCalls(code, force = false, silent = true) {
+    const base = state.api.workerUrl.trim().replace(/\/+$/, '');
+    if (!base) {
+      if (!silent) toast('請先在「🔑 設定」填入 Cloudflare Worker 網址');
+      return [];
+    }
+    const cacheKey = `${CACHE_PREFIX}ec_${code}_${todayStr()}`;
+    if (!force) {
+      try {
+        const raw = localStorage.getItem(cacheKey);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            mergeAutoCalls(code, parsed);
+            return parsed;
+          }
+        }
+      } catch {}
+    }
+    const st = ensureStockEntry(code);
+    const qName = st.name && !st.name.startsWith('台股 ') ? st.name : '';
+    try {
+      const res = await fetchWithTimeout(`${base}/ec?stock_id=${encodeURIComponent(code)}&name=${encodeURIComponent(qName)}`, {}, 10000);
+      if (!res.ok) throw new Error(`Worker HTTP ${res.status}`);
+      const list = await res.json();
+      if (Array.isArray(list)) {
+        try { localStorage.setItem(cacheKey, JSON.stringify(list)); } catch {}
+        mergeAutoCalls(code, list);
+        if (!silent) toast(list.length ? `✅ 已自動抓取 ${list.length} 筆法說會資訊` : '目前查無近期公開法說會公告');
+        return list;
+      }
+    } catch (e) {
+      if (!silent) toast(`法說自動抓取失敗：${e.message}`);
+    }
+    return [];
+  }
+
+  function mergeAutoCalls(code, autoList) {
+    if (!Array.isArray(autoList) || !autoList.length) return;
+    const existing = getCallsForStock(code);
+    const manualOnly = existing.filter(x => !x.auto);
+    const merged = [...manualOnly];
+    autoList.forEach(item => {
+      if (!item || !/^\d{4}-\d{2}-\d{2}$/.test(item.date)) return;
+      const idx = merged.findIndex(m => m.date === item.date);
+      const entry = {
+        date: item.date,
+        title: item.title || `${code} 法人說明會`,
+        slideUrl: item.slideUrl || item.irUrl || '',
+        content: item.content || '',
+        auto: true
+      };
+      if (idx === -1) merged.push(entry);
+      else if (merged[idx].auto) merged[idx] = entry;
+    });
+    merged.sort((a, b) => b.date.localeCompare(a.date));
+    state.earningsCalls[code] = merged;
+    if (code === state.code) {
+      scheduleRender();
+      if (state.drawerOpen && state.drawerTab === 'ec') renderDrawerBody();
+    }
   }
 
   /* Quote Header Card */
@@ -2432,48 +2624,84 @@
 
     if (state.drawerTab === 'ec') {
       const calls = getCallsForStock();
-      const latest = calls[0] || { date: todayStr(), title: `${st.name} (${st.code}) 法說會`, content: '' };
+      const latest = calls[0] || { date: todayStr(), title: `${st.name} (${st.code}) 法人說明會`, slideUrl: '', content: '' };
+      const alphaUrl = `https://www.alphamemo.ai/free-transcripts?q=${encodeURIComponent(st.name && !st.name.startsWith('台股 ') ? st.name : st.code)}`;
+      const mopsUrl = `https://mops.twse.com.tw/mops/web/t100sb07_1`;
+      const sdUrl = `https://statementdog.com/analysis/${encodeURIComponent(st.code)}`;
+
       body.innerHTML = `
         <div class="ec-grid">
           <div class="ec-card">
-            <b>📅 法說會日期與紀要（自動打上 K 線 🚩法 旗標）</b>
-            <div style="display:flex;gap:6px;">
-              <input id="ecDateIn" class="m-input" style="width:130px;padding:6px 8px;" value="${latest.date}" placeholder="YYYY-MM-DD" />
-              <input id="ecTitleIn" class="m-input" style="flex:1;padding:6px 8px;font-family:var(--font-sans);" value="${latest.title}" placeholder="法說會標題" />
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+              <b>📅 法說會逐字稿 / 簡報引用（自動打上 K 線 🚩法 旗標）</b>
+              <div class="ext-link-bar">
+                <button id="ecAutoFetchBtn" class="ext-link-btn" style="background:rgba(245,158,11,0.18);border-color:rgba(245,158,11,0.55);color:#fbbf24;">🔄 自動抓取最新法說</button>
+                <a class="ext-link-btn" href="${alphaUrl}" target="_blank" rel="noopener noreferrer">🎙 AlphaMemo</a>
+                <a class="ext-link-btn" href="${mopsUrl}" target="_blank" rel="noopener noreferrer">🏛 MOPS</a>
+                <a class="ext-link-btn" href="${sdUrl}" target="_blank" rel="noopener noreferrer">🐕 財報狗</a>
+              </div>
             </div>
-            <textarea id="ecContentIn" class="m-textarea" style="min-height:92px;" placeholder="貼上法說會新聞稿、逐字稿或重點摘要...">${latest.content}</textarea>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <input id="ecDateIn" class="m-input" style="width:124px;padding:6px 8px;" value="${latest.date}" placeholder="YYYY-MM-DD" />
+              <input id="ecTitleIn" class="m-input" style="flex:1;min-width:140px;padding:6px 8px;font-family:var(--font-sans);" value="${latest.title}" placeholder="法說會場次標題" />
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <input id="ecSlideUrlIn" class="m-input" style="flex:1;padding:6px 8px;font-size:12px;" value="${latest.slideUrl || ''}" placeholder="選填：貼上法說會簡報 PDF 或 AlphaMemo 單場連結" />
+              <button id="ecOpenSlideBtn" class="action-btn" style="height:30px;padding:0 9px;">🔗 開啟簡報</button>
+            </div>
+            <textarea id="ecContentIn" class="m-textarea" style="min-height:84px;" placeholder="切換個股時會自動透過 Worker 嘗試抓取 MOPS 公告與 AlphaMemo 亮點；您也可手動補充貼上逐字稿並點「一鍵複製 AI 彙整 Prompt」...">${latest.content || ''}</textarea>
             <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+              <button id="ecClearNoteBtn" class="action-btn" style="color:#94a3b8;">清空欄位</button>
               <button id="ecSaveFlagBtn" class="action-btn">💾 儲存並更新 K 線旗標</button>
               <button id="ecCopyPromptBtn" class="action-btn primary">📋 一鍵複製 AI 彙整 Prompt</button>
             </div>
           </div>
           <div class="ec-card">
-            <b>🕒 歷史法說會紀錄（點擊切換檢視）</b>
+            <b>🕒 法說會場次與自動抓取紀錄</b>
             <div style="display:flex;flex-direction:column;gap:6px;">
-              ${calls.map((c, idx) => `
+              ${calls.length ? calls.map((c, idx) => `
                 <div style="padding:7px 9px;border-radius:6px;background:var(--bg-surface);border:1px solid var(--border);cursor:pointer;" data-ecidx="${idx}">
-                  <div style="display:flex;justify-content:space-between;font-weight:700;">
-                    <span style="color:#fbbf24;">🚩 ${c.date}</span>
-                    <span style="font-size:12px;color:var(--text-secondary);">點擊帶入編輯</span>
+                  <div style="display:flex;justify-content:space-between;font-weight:700;gap:6px;">
+                    <span style="color:#fbbf24;">🚩 ${c.date} ${c.auto ? '<span style="font-size:10.5px;padding:1px 5px;border-radius:3px;background:rgba(41,98,255,0.25);color:#93b4ff;margin-left:4px;">自動抓取</span>' : ''}</span>
+                    <div style="display:flex;gap:8px;align-items:center;">
+                      ${c.slideUrl ? `<a href="${c.slideUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" style="color:#60a5fa;font-size:12px;text-decoration:none;">📄 簡報連結</a>` : ''}
+                      <span style="font-size:11.5px;color:var(--text-secondary);">帶入編輯</span>
+                    </div>
                   </div>
                   <div style="font-size:13px;margin-top:2px;">${c.title}</div>
-                </div>`).join('')}
+                </div>`).join('') : `<div style="padding:14px 10px;border-radius:6px;background:var(--bg-surface);border:1px dashed var(--border-strong);color:var(--text-secondary);font-size:12.5px;line-height:1.6;">
+                  目前 <b>${st.code} ${st.name}</b> 尚無已載入的法說會紀錄。<br/>
+                  1. 若已設定 Cloudflare Worker，可點上方 <b>「🔄 自動抓取最新法說」</b> 自動查詢 MOPS 場次與簡報 PDF。<br/>
+                  2. 或點 <b>「🎙 AlphaMemo」</b> / <b>「🐕 財報狗」</b> 查閱逐字稿並貼入左側儲存。
+                </div>`}
             </div>
-            <p style="font-size:12px;color:var(--text-secondary);margin-top:4px;">
-              點「📋 一鍵複製 AI 彙整 Prompt」後，系統會自動組合現價、籌碼位置與法說內容，貼到 Gemini 或慣用 AI 即可分析與追問。
-            </p>
           </div>
         </div>`;
+
+      document.getElementById('ecAutoFetchBtn').onclick = () => fetchWorkerEarningsCalls(state.code, true, false);
+      document.getElementById('ecOpenSlideBtn').onclick = () => {
+        const u = document.getElementById('ecSlideUrlIn').value.trim();
+        if (!u) { toast('請先貼上簡報 PDF 或逐字稿網址'); return; }
+        window.open(/^https?:\/\//i.test(u) ? u : `https://${u}`, '_blank', 'noopener,noreferrer');
+      };
+
+      document.getElementById('ecClearNoteBtn').onclick = () => {
+        document.getElementById('ecDateIn').value = todayStr();
+        document.getElementById('ecTitleIn').value = `${st.name} (${st.code}) 法人說明會`;
+        document.getElementById('ecSlideUrlIn').value = '';
+        document.getElementById('ecContentIn').value = '';
+      };
 
       document.getElementById('ecSaveFlagBtn').onclick = () => {
         const d = document.getElementById('ecDateIn').value.trim();
         const t = document.getElementById('ecTitleIn').value.trim() || `${st.name} 法說會`;
+        const slideUrl = document.getElementById('ecSlideUrlIn').value.trim();
         const c = document.getElementById('ecContentIn').value.trim();
         if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) { toast('請輸入正確日期格式 YYYY-MM-DD'); return; }
         const list = getCallsForStock();
         const exist = list.findIndex(x => x.date === d);
-        if (exist >= 0) list[exist] = { date: d, title: t, content: c };
-        else list.unshift({ date: d, title: t, content: c });
+        if (exist >= 0) list[exist] = { date: d, title: t, slideUrl, content: c };
+        else list.unshift({ date: d, title: t, slideUrl, content: c });
         list.sort((a, b) => b.date.localeCompare(a.date));
         saveState(); scheduleRender(); renderDrawerBody();
         toast(`已儲存 ${d} 法說會並更新 K 線 🚩法 旗標`);
@@ -2482,9 +2710,21 @@
       document.getElementById('ecCopyPromptBtn').onclick = () => {
         const d = document.getElementById('ecDateIn').value.trim();
         const t = document.getElementById('ecTitleIn').value.trim();
-        const c = document.getElementById('ecContentIn').value.trim() || '（尚未貼入法說會內文，請依公開資訊與產業趨勢協助彙整）';
+        const slideUrl = document.getElementById('ecSlideUrlIn').value.trim();
+        const c = document.getElementById('ecContentIn').value.trim();
         const cyq = state.lastCyq;
-        const prompt = `請幫我以台股專業買方分析師角度，結構化彙整以下法說會重點：\n\n【標的】${st.code} ${st.name}（現價：${fmtPrice(st.lastPrice)}，CYQ平均成本：${cyq ? fmtPrice(cyq.avgCost) : '--'}，獲利比例：${cyq ? cyq.profitRatio.toFixed(1) + '%' : '--'}）\n【法說日期與標題】${d} ${t}\n【法說會內容】\n${c}\n\n請依下列 4 點條列整理：\n1. 核心營運亮點與成長動能（主要產品線/訂單能見度）\n2. 毛利率、獲利與下季/全年財測展望\n3. 潛在風險與逆風提醒（匯率/原物料/競爭/遞延）\n4. 結合目前股價與籌碼成本的盤面觀察焦點`;
+        const latestM = st.months?.length ? st.months[st.months.length - 1] : null;
+        const latestQ = st.quarters?.length ? st.quarters[0] : null;
+        const fundSummary = [
+          latestM ? `最新月營收(${latestM.ym})：${latestM.rev.toFixed(2)}億 (YoY ${latestM.yoy > 0 ? '+' : ''}${latestM.yoy.toFixed(2)}%)` : '',
+          latestQ ? `今年累計EPS(${latestQ.q})：${(latestQ.cumEps ?? latestQ.eps).toFixed(2)}元` : ''
+        ].filter(Boolean).join('，');
+
+        const bodySection = c
+          ? `【法說會逐字稿 / Memo / 簡報摘錄】\n${c}`
+          : `【參考情報來源】\n- AlphaMemo 逐字稿搜尋：${alphaUrl}\n- 公開資訊觀測站 MOPS：${mopsUrl}\n（尚未貼入逐字稿內文，請結合上述來源與最新公開法說會資訊進行整理）`;
+
+        const prompt = `請幫我以台股專業買方分析師（Buy-side Analyst）角度，結構化彙整以下公司法說會重點：\n\n【標的】${st.code} ${st.name}（現價：${fmtPrice(st.lastPrice)}，CYQ平均成本：${cyq ? fmtPrice(cyq.avgCost) : '--'}，獲利比例：${cyq ? cyq.profitRatio.toFixed(1) + '%' : '--'}${fundSummary ? '，' + fundSummary : ''}）\n【法說日期與標題】${d} ${t}${slideUrl ? `\n【簡報/逐字稿連結】${slideUrl}` : ''}\n${bodySection}\n\n請依下列 4 點條列整理：\n1. 核心營運亮點與成長動能（主要產品線出貨、市占變化與訂單能見度）\n2. 毛利率、營益率與下季／全年財測展望（含資本支出與產能規劃）\n3. 潛在風險與逆風提醒（存貨水位、匯率波動、原物料成本或遞延變數）\n4. 結合目前股價位階、基本面數字與籌碼成本的盤面觀察焦點`;
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(prompt).then(() => toast('✅ 已複製完整 AI 彙整 Prompt！')).catch(() => fallbackCopy(prompt));
         } else fallbackCopy(prompt);
@@ -2496,12 +2736,18 @@
           if (!item) return;
           document.getElementById('ecDateIn').value = item.date;
           document.getElementById('ecTitleIn').value = item.title;
-          document.getElementById('ecContentIn').value = item.content;
+          document.getElementById('ecSlideUrlIn').value = item.slideUrl || '';
+          document.getElementById('ecContentIn').value = item.content || '';
         };
       });
     }
     else if (state.drawerTab === 'fin') {
-      const months = st.months || [], quarters = st.quarters || [], dividends = st.dividends || [];
+      const months = st.months || [], quarters = attachCumEps(st.quarters || []), dividends = st.dividends || [];
+      const latestQ = quarters[0];
+      const ytdBadge = latestQ
+        ? `<span class="ytd-eps-badge num">${latestQ.yr || latestQ.q.slice(0, 4)} 累計 EPS: ${(latestQ.cumEps ?? latestQ.eps).toFixed(2)} 元</span>`
+        : '';
+
       body.innerHTML = `
         <div class="fin-grid-3">
           <div class="ec-card">
@@ -2509,7 +2755,7 @@
             <div style="overflow-x:auto;">
               <table class="fin-table num">
                 <thead><tr><th>月份</th><th>營收</th><th>月增 MoM</th><th>年增 YoY</th></tr></thead>
-                <tbody>${months.slice().reverse().map(m => `
+                <tbody>${months.slice(-12).reverse().map(m => `
                   <tr>
                     <td>${m.ym}</td>
                     <td><b>${m.rev.toFixed(2)}</b></td>
@@ -2521,10 +2767,13 @@
             </div>
           </div>
           <div class="ec-card">
-            <b>💰 單季獲利與三率</b>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+              <b>💰 單季獲利與三率</b>
+              ${ytdBadge}
+            </div>
             <div style="overflow-x:auto;">
               <table class="fin-table num">
-                <thead><tr><th>季度</th><th>營收(億)</th><th>毛利率</th><th>營益率</th><th>單季EPS</th></tr></thead>
+                <thead><tr><th>季度</th><th>營收(億)</th><th>毛利率</th><th>營益率</th><th>單季EPS</th><th>累計EPS</th></tr></thead>
                 <tbody>${quarters.map(q => `
                   <tr>
                     <td><b>${q.q}</b></td>
@@ -2532,6 +2781,7 @@
                     <td>${q.gm.toFixed(1)}%</td>
                     <td>${q.opm.toFixed(1)}%</td>
                     <td class="${q.eps >= 0 ? 'txt-up' : 'txt-down'}"><b>${q.eps.toFixed(2)}</b></td>
+                    <td class="${(q.cumEps ?? q.eps) >= 0 ? 'txt-up' : 'txt-down'}"><b>${(q.cumEps ?? q.eps).toFixed(2)}</b></td>
                   </tr>`).join('')}
                 </tbody>
               </table>
@@ -2541,18 +2791,22 @@
             <b>🎁 歷年股利與填貼息表現</b>
             <div style="overflow-x:auto;">
               <table class="fin-table num">
-                <thead><tr><th>年度</th><th>EPS</th><th>股息(現/股)</th><th>配息率</th><th>殖利率</th><th>填貼息否</th></tr></thead>
+                <thead><tr><th>年度</th><th>EPS</th><th>股息(現/股)</th><th>除息日</th><th>配息日</th><th>配息率</th><th>殖利率</th><th>填貼息否</th></tr></thead>
                 <tbody>${dividends.map(d => {
                   const divStr = d.stockDiv > 0 ? `${d.cashDiv.toFixed(2)} / ${d.stockDiv.toFixed(2)}` : `${d.cashDiv.toFixed(2)}`;
                   const yieldStr = d.divYield > 0 ? `${d.divYield.toFixed(2)}%` : (st.lastPrice > 0 ? `${((d.cashDiv / st.lastPrice) * 100).toFixed(2)}%` : '--');
+                  const epsStr = d.annualEps > 0 ? d.annualEps.toFixed(2) : '--';
+                  const payRatioStr = d.payoutRatio > 0 ? `${d.payoutRatio.toFixed(1)}%` : '--';
                   let fillHtml = `<span class="fill-badge done">✅ 已填息 (${d.fillDays}日)</span>`;
                   if (d.fillStatus === 'ing') fillHtml = `<span class="fill-badge ing">⏳ 填息中 (${d.fillPct}%)</span>`;
                   else if (d.fillStatus === 'fail') fillHtml = `<span class="fill-badge fail">❌ 貼息 (${d.fillPct}%)</span>`;
                   return `<tr>
                     <td><b>${d.yr}</b></td>
-                    <td>${d.annualEps.toFixed(2)}</td>
+                    <td>${epsStr}</td>
                     <td style="font-weight:700;color:#f1f5f9;">${divStr}</td>
-                    <td>${d.payoutRatio.toFixed(1)}%</td>
+                    <td style="color:var(--text-secondary);">${d.exDate || '--'}</td>
+                    <td style="color:var(--text-secondary);">${d.payDate || '--'}</td>
+                    <td>${payRatioStr}</td>
                     <td class="txt-up" style="font-weight:700;">${yieldStr}</td>
                     <td>${fillHtml}</td>
                   </tr>`;
@@ -2760,6 +3014,7 @@
     updateSourcePill();
 
     if (state.api.finmindToken.trim() || state.api.workerUrl.trim()) refreshStock(clean, false, true);
+    if (state.api.workerUrl.trim()) fetchWorkerEarningsCalls(clean, false, true);
   }
 
   function runAutoFib() {
