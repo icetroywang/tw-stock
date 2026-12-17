@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>TW-Pro v6.5 台股專業看盤與雙軌法說直達工作站</title>
+<title>TW-Pro v6.6 台股專業看盤與 KV 全自動雲端同步工作站</title>
 <style>
   :root {
     --bg-canvas: #0b0f17;
@@ -183,6 +183,21 @@
   }
   .hm-crumb-btn { background: transparent; border: none; color: var(--text-primary); font-weight: 700; font-size: 13px; cursor: pointer; font-family: inherit; }
   .hm-crumb-btn:hover { color: #6b9bff; }
+  .hm-date-badge {
+    font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 5px;
+    background: rgba(148,163,184,0.14); color: var(--text-secondary); border: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .hm-date-badge.live {
+    background: rgba(38,166,154,0.16); color: #5eead4; border-color: rgba(38,166,154,0.42);
+  }
+  .sync-badge {
+    font-size: 11.5px; font-weight: 700; padding: 3px 8px; border-radius: 5px;
+    background: rgba(148,163,184,0.14); color: var(--text-secondary); border: 1px solid var(--border);
+  }
+  .sync-badge.ok { background: rgba(38,166,154,0.16); color: #5eead4; border-color: rgba(38,166,154,0.45); }
+  .sync-badge.busy { background: rgba(245,158,11,0.18); color: #fbbf24; border-color: rgba(245,158,11,0.45); }
+  .sync-badge.err { background: rgba(239,83,80,0.18); color: #fca5a5; border-color: rgba(239,83,80,0.45); }
   .hm-canvas-wrap { flex: 1; position: relative; min-height: 0; overflow: hidden; }
   #heatmapCanvas { display: block; width: 100%; height: 100%; cursor: pointer; }
 
@@ -528,7 +543,7 @@
 <div id="app">
   <!-- Top Header Bar -->
   <header class="topbar">
-    <span class="brand-badge">TW-Pro v6.5</span>
+    <span class="brand-badge">TW-Pro v6.6</span>
     <div class="search-wrap">
       <input id="stockSearch" class="search-input num" type="text" value="2308 台達電" placeholder="代號(如3406)或股名..." autocomplete="off" />
       <svg class="search-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -627,6 +642,7 @@
         <div class="hm-bar">
           <button id="hmResetSectorBtn" class="hm-crumb-btn">全市場熱力圖</button>
           <span id="hmSectorCrumb" style="color:var(--text-secondary);cursor:pointer;"></span>
+          <span id="hmDataDateBadge" class="hm-date-badge num">快照: 模擬</span>
           <div class="pill-group" id="hmWeightGroup" style="margin-left:auto;">
             <button class="pill-btn active" data-w="cap">總市值面積</button>
             <button class="pill-btn" data-w="turn">當日成交值面積</button>
@@ -814,10 +830,17 @@
       <input id="finmindTokenIn" class="m-input" type="password" placeholder="貼上 FinMind 免費 Token (留空則用離線模擬)" />
     </div>
     <div class="m-field">
-      <label>Cloudflare Worker 網址（全市場熱力圖、集保大戶持股）</label>
+      <label>Cloudflare Worker 網址（全市場熱力圖、集保大戶持股、KV 雲端同步）</label>
       <input id="workerUrlIn" class="m-input" type="text" placeholder="例如: https://tw-stock-proxy.你的帳號.workers.dev" />
     </div>
-    <div id="apiTestResult" style="font-size:12.5px;color:var(--text-secondary);min-height:18px;"></div>
+    <div class="m-field">
+      <label>☁️ 雲端同步密碼 Sync Key（電腦與手機填同一組即可自動同步自選／法說／畫線）</label>
+      <input id="syncKeyIn" class="m-input" type="password" placeholder="例如: my-twpro-sync-2026（留空則僅存本機）" />
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <div id="apiTestResult" style="font-size:12.5px;color:var(--text-secondary);min-height:18px;"></div>
+      <span id="cloudSyncStatusBadge" class="sync-badge">☁️ 雲端同步: 未啟用</span>
+    </div>
     <div class="modal-actions">
       <button id="exportSyncBtn" class="action-btn">📤 匯出同步檔</button>
       <button id="importSyncBtn" class="action-btn">📥 匯入同步檔</button>
@@ -1308,7 +1331,7 @@
   const state = {
     code: '2308', tf: '1D', adjusted: true, showDeduction: true, layout: 'tb',
     mobileTab: 'chart', mobileSubKey: 'vol', touchScrubMode: false, isTouchScrubbing: false,
-    colorScheme: 'tw', hmWeight: 'cap', hmSector: null, hmRects: [], hmHoverCode: null,
+    colorScheme: 'tw', hmWeight: 'cap', hmSector: null, hmRects: [], hmHoverCode: null, hmDate: '',
     overlays: { ma5: true, ma10: true, ma20: true, ma60: true, ema20: false, boll: false, cyq: true },
     subOrder: ['vol', 'inst', 'kd', 'macd', 'margin', 'whale'],
     subActive: { vol: true, inst: true, kd: true, macd: false, margin: false, whale: false },
@@ -1316,7 +1339,8 @@
     instFilter: { foreign: true, trust: true, dealer: true },
     whaleMode: '400', cyqMode: 'cyq', cyqColorMode: 'tw',
     watchlist: [...DEFAULT_WATCHLIST],
-    api: { finmindToken: '', workerUrl: '' },
+    api: { finmindToken: '', workerUrl: '', syncKey: '' },
+    lastSyncedAt: 0, syncTimer: null, isApplyingCloud: false,
     isUpdating: false, activeFetchCode: null, abortCtrl: null,
     tool: 'crosshair', magnet: true, bars: [], ind: {},
     viewStart: 0, viewCount: isMobile() ? 65 : 130, priceMin: 0, priceMax: 100,
@@ -1372,7 +1396,14 @@
     }
   }
 
-  function saveState() {
+  function setSyncBadge(mode, text) {
+    const el = document.getElementById('cloudSyncStatusBadge');
+    if (!el) return;
+    el.className = `sync-badge ${mode || ''}`;
+    el.textContent = text;
+  }
+
+  function saveState(skipCloud = false) {
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify({
         drawings: state.drawings, earningsCalls: state.earningsCalls, watchlist: state.watchlist,
@@ -1380,6 +1411,9 @@
         layout: state.layout, adjusted: state.adjusted, showDeduction: state.showDeduction, api: state.api
       }));
     } catch {}
+    if (!skipCloud && !state.isApplyingCloud) {
+      scheduleCloudPush();
+    }
   }
 
   function getDrawings(code = state.code) {
@@ -1443,7 +1477,10 @@
     if (!base) return false;
     const res = await fetchWithTimeout(`${base}/market`, { signal }, 10000);
     if (!res.ok) throw new Error(`Worker HTTP ${res.status}`);
-    const list = await res.json();
+    const raw = await res.json();
+    const list = Array.isArray(raw) ? raw : (Array.isArray(raw?.items) ? raw.items : []);
+    const dt = (!Array.isArray(raw) && raw?.date) ? String(raw.date) : todayStr();
+    state.hmDate = dt;
     if (!Array.isArray(list)) return false;
     list.forEach(item => {
       const code = String(item.code || '').trim(), close = Number(item.close);
@@ -1751,6 +1788,118 @@
     renderWatchlist();
   }
 
+  function hasCloudSync() {
+    return !!(state.api.workerUrl && state.api.workerUrl.trim() && state.api.syncKey && state.api.syncKey.trim());
+  }
+
+  function scheduleCloudPush() {
+    if (!hasCloudSync()) {
+      setSyncBadge('', '☁️ 雲端同步: 未啟用');
+      return;
+    }
+    setSyncBadge('busy', '☁️ 準備同步至雲端...');
+    clearTimeout(state.syncTimer);
+    state.syncTimer = setTimeout(() => { pushToCloud(true); }, 1200);
+  }
+
+  async function pushToCloud(silent = true) {
+    if (!hasCloudSync()) {
+      if (!silent) toast('請先在「🔑 設定」填入 Worker 網址與同步密碼 Sync Key');
+      return false;
+    }
+    const base = state.api.workerUrl.trim().replace(/\/+$ /, '');
+    const key = state.api.syncKey.trim();
+    const updatedAt = Date.now();
+    const payload = {
+      updatedAt,
+      watchlist: state.watchlist,
+      drawings: state.drawings,
+      earningsCalls: state.earningsCalls,
+      subOrder: state.subOrder,
+      subActive: state.subActive
+    };
+    setSyncBadge('busy', '☁️ 正在上傳至 KV...');
+    try {
+      const res = await fetchWithTimeout(`${base}/sync?key=${encodeURIComponent(key)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      }, 10000);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      state.lastSyncedAt = updatedAt;
+      const hm = new Date(updatedAt).toTimeString().slice(0, 5);
+      setSyncBadge('ok', `☁️ 已同步 ${hm}`);
+      if (!silent) toast(`✅ 已同步至雲端 (${hm})`);
+      return true;
+    } catch (e) {
+      setSyncBadge('err', '☁️ 同步失敗');
+      if (!silent) toast(`雲端同步失敗：${e.message}`);
+      return false;
+    }
+  }
+
+  async function pullFromCloud(silent = true) {
+    if (!hasCloudSync()) {
+      setSyncBadge('', '☁️ 雲端同步: 未啟用');
+      return false;
+    }
+    const base = state.api.workerUrl.trim().replace(/\/+$ /, '');
+    const key = state.api.syncKey.trim();
+    setSyncBadge('busy', '☁️ 正在拉取雲端資料...');
+    try {
+      const res = await fetchWithTimeout(`${base}/sync?key=${encodeURIComponent(key)}`, {}, 10000);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (data && data.ok && data.payload && typeof data.payload === 'object') {
+        const p = data.payload;
+        const remoteTs = Number(p.updatedAt || data.updatedAt || 0);
+        if (remoteTs && remoteTs <= state.lastSyncedAt) {
+          const hm = new Date(state.lastSyncedAt).toTimeString().slice(0, 5);
+          setSyncBadge('ok', `☁️ 已同步 ${hm}`);
+          return true;
+        }
+        state.isApplyingCloud = true;
+        try {
+          if (Array.isArray(p.watchlist) && p.watchlist.length) state.watchlist = p.watchlist;
+          if (p.drawings && typeof p.drawings === 'object') state.drawings = p.drawings;
+          if (p.earningsCalls && typeof p.earningsCalls === 'object') {
+            Object.keys(p.earningsCalls).forEach(code => {
+              if (Array.isArray(p.earningsCalls[code])) {
+                p.earningsCalls[code] = p.earningsCalls[code].filter(c =>
+                  c && typeof c.content === 'string' && !c.content.includes('車用電子與自動化事業群庫存調整接近尾聲')
+                );
+              }
+            });
+            state.earningsCalls = p.earningsCalls;
+          }
+          if (Array.isArray(p.subOrder) && p.subOrder.length === 6) state.subOrder = p.subOrder;
+          if (p.subActive && typeof p.subActive === 'object') Object.assign(state.subActive, p.subActive);
+          state.lastSyncedAt = remoteTs || Date.now();
+          saveState(true);
+        } finally {
+          state.isApplyingCloud = false;
+        }
+        renderSubPills();
+        rebuildSubPanesDom();
+        renderWatchlist();
+        scheduleRender();
+        renderFibRadar();
+        if (state.drawerOpen) renderDrawerBody();
+        const hm = new Date(state.lastSyncedAt).toTimeString().slice(0, 5);
+        setSyncBadge('ok', `☁️ 已同步 ${hm}`);
+        if (!silent) toast(`☁️ 已從雲端載入最新資料 (${hm})`);
+        return true;
+      } else {
+        setSyncBadge('ok', '☁️ 雲端已連線 (尚無遠端紀錄)');
+        return false;
+      }
+    } catch (e) {
+      setSyncBadge('err', '☁️ 雲端離線或未綁定 KV');
+      if (!silent) toast(`雲端拉取失敗：${e.message}`);
+      return false;
+    }
+  }
+
   async function fetchWorkerEarningsCalls(code, force = false, silent = true) {
     const base = state.api.workerUrl.trim().replace(/\/+$/, '');
     if (!base) {
@@ -1966,6 +2115,18 @@
       }
       const crumb = document.getElementById('hmSectorCrumb');
       if (crumb) crumb.textContent = state.hmSector ? `/ ${state.hmSector} (點此返回)` : '';
+      const dtBadge = document.getElementById('hmDataDateBadge');
+      if (dtBadge) {
+        const hasWk = !!(state.api.workerUrl && state.api.workerUrl.trim());
+        const dStr = state.hmDate || (hasWk ? todayStr() : '');
+        if (dStr) {
+          dtBadge.textContent = `${dStr} 收盤`;
+          dtBadge.className = 'hm-date-badge num live';
+        } else {
+          dtBadge.textContent = '快照: 離線模擬';
+          dtBadge.className = 'hm-date-badge num';
+        }
+      }
     } catch (e) { console.warn('Heatmap render skipped:', e); }
   }
 
@@ -3566,18 +3727,25 @@
     function openApi() {
       document.getElementById('finmindTokenIn').value = state.api.finmindToken;
       document.getElementById('workerUrlIn').value = state.api.workerUrl;
+      document.getElementById('syncKeyIn').value = state.api.syncKey || '';
       document.getElementById('apiTestResult').textContent = '';
+      setSyncBadge(hasCloudSync() ? 'ok' : '', hasCloudSync() ? '☁️ 雲端同步: 已啟用' : '☁️ 雲端同步: 未啟用');
       document.getElementById('apiModal').classList.add('open');
     }
     document.getElementById('openApiModalBtn').onclick = openApi;
     document.getElementById('dataSourcePill').onclick = openApi;
 
-    document.getElementById('saveApiBtn').onclick = () => {
+    document.getElementById('saveApiBtn').onclick = async () => {
       state.api.finmindToken = document.getElementById('finmindTokenIn').value.trim();
       state.api.workerUrl = document.getElementById('workerUrlIn').value.trim();
-      saveState(); updateSourcePill();
+      state.api.syncKey = document.getElementById('syncKeyIn').value.trim();
+      saveState(true); updateSourcePill(); renderHeatmap();
       document.getElementById('apiModal').classList.remove('open');
-      toast('API 設定已儲存至本機瀏覽器');
+      toast('API 與雲端同步設定已儲存');
+      if (hasCloudSync()) {
+        const pulled = await pullFromCloud(false);
+        if (!pulled) await pushToCloud(true);
+      }
       if (state.api.finmindToken || state.api.workerUrl) refreshStock(state.code, true, false);
     };
     document.getElementById('clearCacheBtn').onclick = () => {
@@ -3608,7 +3776,7 @@
     document.getElementById('exportSyncBtn').onclick = () => {
       const payload = { api: state.api, watchlist: state.watchlist, drawings: state.drawings, earningsCalls: state.earningsCalls, subOrder: state.subOrder, subActive: state.subActive };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `twpro_v65_sync_${todayStr()}.json`; a.click();
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `twpro_v66_sync_${todayStr()}.json`; a.click();
       toast('已匯出完整同步檔 (含 API、自選、法說與畫線)');
     };
     const syncIn = document.getElementById('syncFileInput');
@@ -3704,6 +3872,11 @@
     if (isMobile()) setMobileTab('chart');
     else applyLayout(state.layout);
     selectStock('2308');
+    if (hasCloudSync()) {
+      pullFromCloud(true).then(() => {
+        if (state.api.finmindToken.trim() || state.api.workerUrl.trim()) refreshStock(state.code, false, true);
+      });
+    }
   });
 })();
 </script>
