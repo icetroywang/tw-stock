@@ -1807,7 +1807,7 @@
       if (!silent) toast('請先在「🔑 設定」填入 Worker 網址與同步密碼 Sync Key');
       return false;
     }
-    const base = state.api.workerUrl.trim().replace(/\/+$ /, '');
+    const base = state.api.workerUrl.trim().replace(/\/+$/, '');
     const key = state.api.syncKey.trim();
     const updatedAt = Date.now();
     const payload = {
@@ -1843,7 +1843,7 @@
       setSyncBadge('', '☁️ 雲端同步: 未啟用');
       return false;
     }
-    const base = state.api.workerUrl.trim().replace(/\/+$ /, '');
+    const base = state.api.workerUrl.trim().replace(/\/+$/, '');
     const key = state.api.syncKey.trim();
     setSyncBadge('busy', '☁️ 正在拉取雲端資料...');
     try {
