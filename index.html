@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>TW-Pro v6.6 台股專業看盤與 KV 全自動雲端同步工作站</title>
+<title>TW-Pro v6.7 台股專業看盤與法說旗標三向管理工作站</title>
 <style>
   :root {
     --bg-canvas: #0b0f17;
@@ -533,6 +533,32 @@
     opacity: 0; pointer-events: none; transition: all 0.2s ease; z-index: 280; max-width: 92vw; text-align: center;
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .flag-ctx-menu {
+    position: fixed; z-index: 260; min-width: 196px;
+    background: var(--bg-surface); border: 1px solid var(--border-strong);
+    border-radius: 8px; padding: 5px; box-shadow: 0 12px 32px rgba(0,0,0,0.82);
+    display: none; flex-direction: column; gap: 2px;
+  }
+  .flag-ctx-menu.open { display: flex; }
+  .flag-ctx-head {
+    padding: 4px 8px; font-size: 11.5px; color: #fbbf24; font-weight: 700;
+    border-bottom: 1px solid var(--border); margin-bottom: 2px;
+  }
+  .flag-ctx-btn {
+    background: transparent; border: none; color: var(--text-primary);
+    text-align: left; padding: 6px 9px; border-radius: 5px; font-size: 12.5px;
+    font-family: inherit; cursor: pointer; display: flex; align-items: center; gap: 6px;
+  }
+  .flag-ctx-btn:hover { background: var(--bg-hover); }
+  .flag-ctx-btn.danger { color: #fca5a5; }
+  .flag-ctx-btn.danger:hover { background: rgba(239,83,80,0.18); }
+  .ec-mini-btn {
+    background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text-secondary);
+    border-radius: 4px; padding: 2px 6px; font-size: 11.5px; font-family: inherit; cursor: pointer;
+  }
+  .ec-mini-btn:hover { color: var(--text-primary); border-color: var(--border-strong); }
+  .ec-mini-btn.danger { color: #fca5a5; border-color: rgba(239,83,80,0.35); }
+  .ec-mini-btn.danger:hover { background: rgba(239,83,80,0.18); }
 
   ::-webkit-scrollbar { width: 5px; height: 5px; }
   ::-webkit-scrollbar-track { background: transparent; }
@@ -543,7 +569,7 @@
 <div id="app">
   <!-- Top Header Bar -->
   <header class="topbar">
-    <span class="brand-badge">TW-Pro v6.6</span>
+    <span class="brand-badge">TW-Pro v6.7</span>
     <div class="search-wrap">
       <input id="stockSearch" class="search-input num" type="text" value="2308 台達電" placeholder="代號(如3406)或股名..." autocomplete="off" />
       <svg class="search-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -814,6 +840,7 @@
 </div>
 
 <div id="hmTooltip" class="hm-tooltip"></div>
+<div id="flagCtxMenu" class="flag-ctx-menu"></div>
 
 <!-- API Settings Modal -->
 <div id="apiModal" class="modal-backdrop">
@@ -1348,6 +1375,7 @@
     isPanning: false, panStartX: 0, panStartView: 0,
     drawings: {}, earningsCalls: {}, flagHitboxes: [],
     drawerOpen: false, drawerTab: 'ec',
+    editingEcDate: '', replaceEcMode: false, flagMenu: null,
     pendingDraw: null, draggingHandle: null,
     fibVis: Object.fromEntries(FIB_LEVELS.map(l => [l.ratio, l.on])),
     lastCyq: null
@@ -1425,6 +1453,46 @@
       state.earningsCalls[code] = [];
     }
     return state.earningsCalls[code];
+  }
+
+  function hideFlagMenu() {
+    state.flagMenu = null;
+    const m = document.getElementById('flagCtxMenu');
+    if (m) m.classList.remove('open');
+  }
+
+  function deleteCallRecord(code, dateStr, silent = false) {
+    const list = getCallsForStock(code);
+    const next = list.filter(x => x.date !== dateStr);
+    if (next.length === list.length) return false;
+    state.earningsCalls[code] = next;
+    if (state.editingEcDate === dateStr) state.editingEcDate = '';
+    saveState();
+    scheduleRender();
+    if (state.drawerOpen && state.drawerTab === 'ec') renderDrawerBody();
+    if (!silent) toast(`已刪除 ${dateStr} 法說會紀錄與 K 線 🚩法 旗標`);
+    return true;
+  }
+
+  function loadCallIntoEditor(item, replaceMode = false) {
+    if (!item) return;
+    state.editingEcDate = item.date || '';
+    state.replaceEcMode = !!replaceMode;
+    openDrawer('ec');
+    setTimeout(() => {
+      const dEl = document.getElementById('ecDateIn');
+      const tEl = document.getElementById('ecTitleIn');
+      const sEl = document.getElementById('ecSlideUrlIn');
+      const cEl = document.getElementById('ecContentIn');
+      if (dEl) dEl.value = item.date || '';
+      if (tEl) tEl.value = item.title || '';
+      if (sEl) sEl.value = item.slideUrl || '';
+      if (cEl) cEl.value = item.content || '';
+      if (replaceMode && dEl) {
+        dEl.focus();
+        toast('請修改日期或內容後按「💾 儲存並更新 K 線旗標」完成更換');
+      }
+    }, 25);
   }
 
   function toast(msg) {
@@ -1807,7 +1875,7 @@
       if (!silent) toast('請先在「🔑 設定」填入 Worker 網址與同步密碼 Sync Key');
       return false;
     }
-    const base = state.api.workerUrl.trim().replace(/\/+$/, '');
+    const base = state.api.workerUrl.trim().replace(/\/+$ /, '');
     const key = state.api.syncKey.trim();
     const updatedAt = Date.now();
     const payload = {
@@ -1843,7 +1911,7 @@
       setSyncBadge('', '☁️ 雲端同步: 未啟用');
       return false;
     }
-    const base = state.api.workerUrl.trim().replace(/\/+$/, '');
+    const base = state.api.workerUrl.trim().replace(/\/+$ /, '');
     const key = state.api.syncKey.trim();
     setSyncBadge('busy', '☁️ 正在拉取雲端資料...');
     try {
@@ -2837,23 +2905,26 @@
             </div>
             <textarea id="ecContentIn" class="m-textarea" style="min-height:84px;" placeholder="切換個股時會透過 Worker 自動查詢上市／上櫃 MOPS 法說日期與簡報 PDF；亦可點「🐕 財報狗法說頁」或「🎙 AlphaMemo」複製重點貼入儲存並一鍵複製 AI 彙整 Prompt...">${escHtml(latest.content || '')}</textarea>
             <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+              <button id="ecDeleteCurBtn" class="action-btn" style="color:#fca5a5;border-color:rgba(239,83,80,0.4);">🗑 刪除此場</button>
               <button id="ecClearNoteBtn" class="action-btn" style="color:#94a3b8;">清空欄位</button>
               <button id="ecSaveFlagBtn" class="action-btn">💾 儲存並更新 K 線旗標</button>
               <button id="ecCopyPromptBtn" class="action-btn primary">📋 一鍵複製 AI 彙整 Prompt</button>
             </div>
           </div>
           <div class="ec-card">
-            <b>🕒 法說會場次與自動抓取紀錄</b>
+            <b>🕒 法說會場次紀錄（可編輯／更換日期／刪除）</b>
             <div style="display:flex;flex-direction:column;gap:6px;">
               ${calls.length ? calls.map((c, idx) => `
-                <div style="padding:7px 9px;border-radius:6px;background:var(--bg-surface);border:1px solid var(--border);cursor:pointer;" data-ecidx="${idx}">
+                <div style="padding:7px 9px;border-radius:6px;background:var(--bg-surface);border:1px solid ${state.editingEcDate === c.date ? 'var(--accent)' : 'var(--border)'};cursor:pointer;" data-ecidx="${idx}">
                   <div style="display:flex;justify-content:space-between;font-weight:700;gap:6px;flex-wrap:wrap;">
                     <span style="color:#fbbf24;">🚩 ${escHtml(c.date)} ${c.auto ? '<span style="font-size:10.5px;padding:1px 5px;border-radius:3px;background:rgba(41,98,255,0.25);color:#93b4ff;margin-left:4px;">自動抓取</span>' : ''}</span>
-                    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                    <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
                       ${c.slideUrl ? `<a href="${escHtml(c.slideUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" style="color:#5eead4;font-size:12px;text-decoration:none;">📄 簡報PDF</a>` : ''}
-                      ${c.engSlideUrl ? `<a href="${escHtml(c.engSlideUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" style="color:#93b4ff;font-size:12px;text-decoration:none;">📑 英文簡報</a>` : ''}
-                      ${c.irUrl ? `<a href="${escHtml(c.irUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" style="color:#cbd5e1;font-size:12px;text-decoration:none;">🌐 公司IR</a>` : ''}
-                      <span style="font-size:11.5px;color:var(--text-secondary);">帶入編輯</span>
+                      ${c.engSlideUrl ? `<a href="${escHtml(c.engSlideUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" style="color:#93b4ff;font-size:12px;text-decoration:none;">📑 英文</a>` : ''}
+                      ${c.irUrl ? `<a href="${escHtml(c.irUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" style="color:#cbd5e1;font-size:12px;text-decoration:none;">🌐 IR</a>` : ''}
+                      <button class="ec-mini-btn" data-ecedit="${idx}">編輯</button>
+                      <button class="ec-mini-btn" data-ecreplace="${idx}">更換日期</button>
+                      <button class="ec-mini-btn danger" data-ecdel="${idx}">刪除</button>
                     </div>
                   </div>
                   <div style="font-size:13px;margin-top:2px;">${escHtml(c.title)}</div>
@@ -2875,7 +2946,15 @@
         window.open(/^https?:\/\//i.test(u) ? u : `https://${u}`, '_blank', 'noopener,noreferrer');
       };
 
+      document.getElementById('ecDeleteCurBtn').onclick = () => {
+        const d = document.getElementById('ecDateIn').value.trim() || state.editingEcDate;
+        if (!d) { toast('沒有可刪除的法說日期'); return; }
+        if (!deleteCallRecord(state.code, d, false)) toast(`找不到 ${d} 的法說紀錄`);
+      };
+
       document.getElementById('ecClearNoteBtn').onclick = () => {
+        state.editingEcDate = '';
+        state.replaceEcMode = false;
         document.getElementById('ecDateIn').value = todayStr();
         document.getElementById('ecTitleIn').value = `${st.name} (${st.code}) 法人說明會`;
         document.getElementById('ecSlideUrlIn').value = '';
@@ -2889,11 +2968,24 @@
         const c = document.getElementById('ecContentIn').value.trim();
         if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) { toast('請輸入正確日期格式 YYYY-MM-DD'); return; }
         const list = getCallsForStock();
-        const exist = list.findIndex(x => x.date === d);
         const rec = { date: d, title: t, slideUrl, content: c, auto: false };
-        if (exist >= 0) list[exist] = { ...list[exist], ...rec };
-        else list.unshift(rec);
-        list.sort((a, b) => b.date.localeCompare(a.date));
+        if (state.replaceEcMode && state.editingEcDate && state.editingEcDate !== d) {
+          const oldIdx = list.findIndex(x => x.date === state.editingEcDate);
+          if (oldIdx >= 0) list[oldIdx] = { ...list[oldIdx], ...rec };
+          else list.unshift(rec);
+        } else {
+          const exist = list.findIndex(x => x.date === d);
+          if (exist >= 0) list[exist] = { ...list[exist], ...rec };
+          else list.unshift(rec);
+        }
+        const dedup = [];
+        const seen = new Set();
+        list.sort((a, b) => b.date.localeCompare(a.date)).forEach(item => {
+          if (!seen.has(item.date)) { seen.add(item.date); dedup.push(item); }
+        });
+        state.earningsCalls[state.code] = dedup;
+        state.editingEcDate = d;
+        state.replaceEcMode = false;
         saveState(); scheduleRender(); renderDrawerBody();
         toast(`已儲存 ${d} 法說會並更新 K 線 🚩法 旗標`);
       };
@@ -2921,14 +3013,31 @@
         } else fallbackCopy(prompt);
       };
 
+      body.querySelectorAll('[data-ecedit]').forEach(btn => {
+        btn.onclick = e => {
+          e.stopPropagation();
+          const item = calls[parseInt(btn.dataset.ecedit, 10)];
+          if (item) loadCallIntoEditor(item, false);
+        };
+      });
+      body.querySelectorAll('[data-ecreplace]').forEach(btn => {
+        btn.onclick = e => {
+          e.stopPropagation();
+          const item = calls[parseInt(btn.dataset.ecreplace, 10)];
+          if (item) loadCallIntoEditor(item, true);
+        };
+      });
+      body.querySelectorAll('[data-ecdel]').forEach(btn => {
+        btn.onclick = e => {
+          e.stopPropagation();
+          const item = calls[parseInt(btn.dataset.ecdel, 10)];
+          if (item) deleteCallRecord(state.code, item.date, false);
+        };
+      });
       body.querySelectorAll('[data-ecidx]').forEach(el => {
         el.onclick = () => {
           const item = calls[parseInt(el.dataset.ecidx, 10)];
-          if (!item) return;
-          document.getElementById('ecDateIn').value = item.date;
-          document.getElementById('ecTitleIn').value = item.title;
-          document.getElementById('ecSlideUrlIn').value = item.slideUrl || '';
-          document.getElementById('ecContentIn').value = item.content || '';
+          if (item) loadCallIntoEditor(item, false);
         };
       });
     }
@@ -3561,17 +3670,34 @@
     // Main Chart Mouse & Touch Interactions
     const mCv = document.getElementById('mainChartCanvas');
 
-    const checkFlagHit = (x, y) => {
+    const showFlagContextMenu = (clientX, clientY, call) => {
+      const menu = document.getElementById('flagCtxMenu');
+      if (!menu || !call) return;
+      state.flagMenu = call;
+      menu.innerHTML = `
+        <div class="flag-ctx-head">🚩 ${escHtml(call.date)} 法說旗標</div>
+        <button class="flag-ctx-btn" id="fcmEdit">✏️ 編輯內容／簡報</button>
+        <button class="flag-ctx-btn" id="fcmReplace">🔄 更換旗標日期</button>
+        ${call.slideUrl ? `<button class="flag-ctx-btn" id="fcmOpen">📄 開啟簡報 PDF</button>` : ''}
+        <button class="flag-ctx-btn danger" id="fcmDel">🗑 刪除旗標與紀錄</button>
+      `;
+      const left = Math.min(window.innerWidth - 210, Math.max(8, clientX));
+      const top = Math.min(window.innerHeight - 160, Math.max(8, clientY));
+      menu.style.left = `${left}px`;
+      menu.style.top = `${top}px`;
+      menu.classList.add('open');
+
+      document.getElementById('fcmEdit').onclick = () => { hideFlagMenu(); loadCallIntoEditor(call, false); };
+      document.getElementById('fcmReplace').onclick = () => { hideFlagMenu(); loadCallIntoEditor(call, true); };
+      const openB = document.getElementById('fcmOpen');
+      if (openB) openB.onclick = () => { hideFlagMenu(); window.open(call.slideUrl, '_blank', 'noopener,noreferrer'); };
+      document.getElementById('fcmDel').onclick = () => { hideFlagMenu(); deleteCallRecord(state.code, call.date, false); };
+    };
+
+    const checkFlagHit = (x, y, clientX = 0, clientY = 0) => {
       for (const hb of state.flagHitboxes) {
         if (x >= hb.x && x <= hb.x + hb.w && y >= hb.y && y <= hb.y + hb.h) {
-          openDrawer('ec');
-          setTimeout(() => {
-            const dEl = document.getElementById('ecDateIn'), tEl = document.getElementById('ecTitleIn'), sEl = document.getElementById('ecSlideUrlIn'), cEl = document.getElementById('ecContentIn');
-            if (dEl) dEl.value = hb.call.date || '';
-            if (tEl) tEl.value = hb.call.title || '';
-            if (sEl) sEl.value = hb.call.slideUrl || '';
-            if (cEl) cEl.value = hb.call.content || '';
-          }, 20);
+          showFlagContextMenu(clientX || (mCv.getBoundingClientRect().left + x), clientY || (mCv.getBoundingClientRect().top + y), hb.call);
           return true;
         }
       }
@@ -3579,7 +3705,10 @@
     };
 
     const handlePointDown = (x, y, plotW, top, plotH, isTouch = false) => {
-      if (state.tool === 'crosshair' && checkFlagHit(x, y)) return true;
+      if (state.tool === 'crosshair') {
+        const rect = mCv.getBoundingClientRect();
+        if (checkFlagHit(x, y, rect.left + x, rect.top + y)) return true;
+      }
       const sd = getDrawings();
       const hitRadius = isTouch ? 20 : 10;
       if (state.tool === 'crosshair') {
@@ -3638,6 +3767,20 @@
       scheduleRender();
     });
     window.addEventListener('mouseup', () => { if (state.draggingHandle) { state.draggingHandle = null; saveState(); } state.isPanning = false; });
+    mCv.addEventListener('contextmenu', e => {
+      const r = mCv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      const hb = state.flagHitboxes.find(h => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h);
+      if (hb) {
+        e.preventDefault();
+        deleteCallRecord(state.code, hb.call.date, false);
+      }
+    });
+    document.addEventListener('click', e => {
+      const menu = document.getElementById('flagCtxMenu');
+      if (menu && menu.classList.contains('open') && !menu.contains(e.target) && e.target !== mCv) {
+        hideFlagMenu();
+      }
+    });
     mCv.addEventListener('mouseleave', () => { state.inMainChart = false; state.hoverIdx = -1; scheduleRender(); });
 
     let touchPinchDist = 0, touchPinchViewCount = 0, touchPinchAnchor = 0, longPressTimer = null;
@@ -3776,7 +3919,7 @@
     document.getElementById('exportSyncBtn').onclick = () => {
       const payload = { api: state.api, watchlist: state.watchlist, drawings: state.drawings, earningsCalls: state.earningsCalls, subOrder: state.subOrder, subActive: state.subActive };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `twpro_v66_sync_${todayStr()}.json`; a.click();
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `twpro_v67_sync_${todayStr()}.json`; a.click();
       toast('已匯出完整同步檔 (含 API、自選、法說與畫線)');
     };
     const syncIn = document.getElementById('syncFileInput');
