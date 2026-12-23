@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>TW-Pro v6.7 台股專業看盤與法說旗標三向管理工作站</title>
+<title>TW-Pro v6.8 台股專業看盤與手機版面防重疊工作站</title>
 <style>
   :root {
     --bg-canvas: #0b0f17;
@@ -23,6 +23,7 @@
     --flat: #94a3b8;
     --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --safe-top: env(safe-area-inset-top, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);
   }
 
@@ -491,8 +492,38 @@
     .fib-table { font-size: 14.5px; }
     .fib-table td { padding: 8px 4px; }
 
+    .topbar { height: calc(48px + var(--safe-top)); padding-top: var(--safe-top); }
+    .m-stock-trigger { font-size: 15.5px; }
+    .m-sub-badge { display: none; }
+    .yuanta-quote-card { padding: 6px 10px 7px; gap: 4px; }
+    .yq-price { font-size: 22px; }
+    .yq-chg-pill { font-size: 12.5px; padding: 2px 6px; }
+    .yq-grid { font-size: 11.5px; gap: 2px 6px; }
+    .yq-cell b { font-size: 12px; }
+
+    .mobile-float-bar { bottom: 10px; gap: 4px; max-width: calc(100% - 82px); }
+    .m-float-btn { height: 28px; padding: 0 8px; font-size: 11.5px; }
+
+    .drawer-head { height: auto; min-height: 40px; padding: 5px 8px; flex-wrap: wrap; gap: 4px; }
+    .drawer-tabs { flex-wrap: wrap; gap: 4px; }
+    .drawer-tab { height: 26px; padding: 0 8px; font-size: 11.5px; }
+    .drawer-body { padding: 8px; gap: 8px; }
+    .ec-card { padding: 8px; gap: 6px; }
+    .ext-link-bar { gap: 4px; }
+    .ext-link-btn { height: 24px; padding: 0 7px; font-size: 11px; }
+    .ec-card .action-btn { height: 28px; padding: 0 8px; font-size: 11.5px; }
+    .draw-banner { padding: 4px 8px; font-size: 11.5px; flex-wrap: wrap; gap: 4px; }
+
+    .toast {
+      bottom: calc(66px + var(--safe-bottom));
+      padding: 7px 12px; font-size: 12px; max-width: 94vw;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .flag-ctx-menu { min-width: 168px; max-width: calc(100vw - 16px); }
+    .flag-ctx-btn { padding: 8px 10px; font-size: 13px; }
+
     .mobile-bottom-nav { display: grid; }
-    .bottom-drawer { flex: 0 0 38dvh; height: 38dvh; max-height: 75dvh; }
+    .bottom-drawer { flex: 0 0 42dvh; height: 42dvh; max-height: 75dvh; }
     .ec-grid, .fin-grid-3 { grid-template-columns: 1fr; }
   }
 
@@ -569,7 +600,7 @@
 <div id="app">
   <!-- Top Header Bar -->
   <header class="topbar">
-    <span class="brand-badge">TW-Pro v6.7</span>
+    <span class="brand-badge">TW-Pro v6.8</span>
     <div class="search-wrap">
       <input id="stockSearch" class="search-input num" type="text" value="2308 台達電" placeholder="代號(如3406)或股名..." autocomplete="off" />
       <svg class="search-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -3919,7 +3950,7 @@
     document.getElementById('exportSyncBtn').onclick = () => {
       const payload = { api: state.api, watchlist: state.watchlist, drawings: state.drawings, earningsCalls: state.earningsCalls, subOrder: state.subOrder, subActive: state.subActive };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `twpro_v67_sync_${todayStr()}.json`; a.click();
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `twpro_v68_sync_${todayStr()}.json`; a.click();
       toast('已匯出完整同步檔 (含 API、自選、法說與畫線)');
     };
     const syncIn = document.getElementById('syncFileInput');
