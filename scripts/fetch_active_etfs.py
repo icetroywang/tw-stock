@@ -63,7 +63,10 @@ DEFAULT_HEADERS = {
     "Accept-Language": "zh-TW,zh;q=0.9,en;q=0.8",
 }
 
-US_NAME_HINTS = ("美國", "全球", "海外", "ARK", "AI新經濟", "龍頭成長", "大美國", "美股", "日本", "歐洲")
+US_NAME_HINTS = (
+    "美國", "全球", "海外", "ARK", "AI新經濟", "龍頭成長", "大美國", "美股",
+    "日本", "歐洲", "亞洲", "亞半導體", "未來龍頭",
+)
 
 
 def now_tst_iso() -> str:
@@ -89,7 +92,34 @@ def clean_num(val: Any) -> float | None:
 def normalize_stock_code(raw: str) -> str:
     s = str(raw or "").strip().upper()
     s = re.sub(r"\.(TW|TWO|TT)$", "", s)
-    return s.strip()
+    s = re.sub(r"\s+(TT|US)$", "", s)
+    # Keep non-TW/US suffixes such as JP, HK, KS, LN so 4-digit JP/HK codes stay classified as overseas!
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def split_name_code(raw: str) -> tuple[str, str]:
+    """
+    Split combined cells such as '台積電(2330.TW)', 'NVDA(NVDA.US)', or '2330 台積電'.
+    Returns (code, name).
+    """
+    s = str(raw or "").strip()
+    if not s:
+        return "", ""
+    # Pattern: Name(CODE) or Name（CODE）
+    m = re.match(r"^(.+?)\s*[(（]\s*([A-Za-z0-9._\-\s]+?)\s*[)）]\s*$", s)
+    if m:
+        name_part = m.group(1).strip()
+        code_part = normalize_stock_code(m.group(2))
+        if code_part and any(ch.isalnum() for ch in code_part):
+            return code_part, (name_part or code_part)
+    # Pattern: CODE Name
+    m2 = re.match(r"^([A-Za-z0-9._-]+)\s+(.+)$", s)
+    if m2:
+        code_part = normalize_stock_code(m2.group(1))
+        name_part = m2.group(2).strip()
+        if code_part:
+            return code_part, (name_part or code_part)
+    return normalize_stock_code(s), s
 
 
 def extract_date_from_text(text: str) -> str | None:
@@ -115,9 +145,19 @@ def holdings_hash(holdings: list[dict[str, Any]]) -> str:
     return hashlib.sha256(json.dumps(canonical, ensure_ascii=False).encode("utf-8")).hexdigest()[:16]
 
 
-def infer_market_from_holdings(holdings: list[dict[str, Any]], fallback: str = "TW") -> str:
+def infer_market_from_holdings(
+    holdings: list[dict[str, Any]],
+    fallback: str = "TW",
+    tw_price_map: dict[str, float] | None = None,
+) -> str:
+    # Never let bare 4-digit JP/HK/KR tickers override a known overseas ETF.
+    if fallback == "US":
+        return "US"
     if not holdings:
         return fallback
+    if tw_price_map:
+        tw_cnt = sum(1 for h in holdings if str(h.get("code", "")) in tw_price_map)
+        return "TW" if (tw_cnt / len(holdings)) >= 0.4 else "US"
     tw_cnt = sum(1 for h in holdings if TW_STOCK_CODE_RE.match(str(h.get("code", ""))))
     return "TW" if (tw_cnt / len(holdings)) >= 0.5 else "US"
 
@@ -217,6 +257,134 @@ def _match_header_indices(header_row: list[str]) -> dict[str, int] | None:
     return None
 
 
+def decode_nuxt_value(nd: list[Any], idx: Any, depth: int = 0) -> Any:
+    """
+    Decode Nuxt 3 __NUXT_DATA__ (devalue format).
+    CRITICAL: Only dereference integer indices when traversing container slots (list/dict).
+    Once nd[idx] resolves to a primitive literal (int/float/str/bool/None), STOP and return it
+    directly so small integers like shares=500 are NEVER double-dereferenced.
+    """
+    if depth > 10 or not isinstance(idx, int) or idx < 0 or idx >= len(nd):
+        return idx
+    val = nd[idx]
+    if isinstance(val, list):
+        if len(val) == 2 and val[0] in ("ShallowReactive", "Reactive", "Ref", "ShallowRef", "Set"):
+            return decode_nuxt_value(nd, val[1], depth + 1)
+        return [decode_nuxt_value(nd, x, depth + 1) for x in val]
+    if isinstance(val, dict):
+        return {k: decode_nuxt_value(nd, v, depth + 1) for k, v in val.items()}
+    return val
+
+
+def parse_etfinfo_holdings_html(html_text: str, default_market: str = "TW") -> tuple[str | None, list[dict[str, Any]], str]:
+    """
+    Parse https://etfinfo.tw/etf/{code}/holdings.
+    Primary: Nuxt 3 __NUXT_DATA__ JSON (full daily holdings with snapshotDate).
+    Fallback: <tr class="holding-row"> HTML table + 快照 YYYY-MM-DD text.
+    """
+    as_of_date: str | None = None
+    holdings_by_code: dict[str, dict[str, Any]] = {}
+
+    # 1) Primary: __NUXT_DATA__
+    m_nd = re.search(r'id="__NUXT_DATA__"[^>]*>(.*?)</script>', html_text, re.S)
+    if m_nd:
+        try:
+            nd = json.loads(m_nd.group(1))
+            if isinstance(nd, list):
+                h_idx = next(
+                    (i for i, x in enumerate(nd) if isinstance(x, dict) and "snapshotDate" in x and "holdings" in x),
+                    None,
+                )
+                if h_idx is not None:
+                    h_obj = decode_nuxt_value(nd, h_idx)
+                    if isinstance(h_obj, dict):
+                        raw_dt = h_obj.get("snapshotDate")
+                        if isinstance(raw_dt, str) and raw_dt:
+                            as_of_date = extract_date_from_text(raw_dt) or raw_dt[:10]
+                        raw_list = h_obj.get("holdings") or []
+                        if isinstance(raw_list, list):
+                            for item in raw_list:
+                                if not isinstance(item, dict):
+                                    continue
+                                asset_type = str(item.get("assetType") or "stock").lower()
+                                unit = str(item.get("unit") or "").strip()
+                                if asset_type not in ("stock", "etf", "equity", ""):
+                                    continue
+                                if unit == "口":
+                                    continue
+                                raw_code = str(item.get("code") or "").strip()
+                                raw_name = str(item.get("name") or raw_code).strip()
+                                if not raw_code or raw_code.startswith("TX:"):
+                                    continue
+                                code = normalize_stock_code(raw_code)
+                                shares_val = item.get("shares")
+                                if not isinstance(shares_val, (int, float)):
+                                    shares_val = clean_num(shares_val)
+                                weight_val = item.get("weight")
+                                if not isinstance(weight_val, (int, float)):
+                                    weight_val = clean_num(weight_val)
+                                if (shares_val is None or shares_val <= 0) and (weight_val is None or weight_val <= 0):
+                                    continue
+                                holdings_by_code[code] = {
+                                    "code": code,
+                                    "name": raw_name or code,
+                                    "shares": int(round(float(shares_val or 0))),
+                                    "weight": round(float(weight_val or 0.0), 4),
+                                }
+        except Exception:
+            pass
+
+    # 2) Fallback: HTML <tr class="holding-row">
+    if not holdings_by_code:
+        if not as_of_date:
+            plain = re.sub(r"<script[^>]*>.*?</script>", " ", html_text, flags=re.S)
+            plain = re.sub(r"<[^>]+>", " ", plain)
+            m_snap = re.search(r"快照[^\d]{0,8}((?:20\d{2})\s*[-/]\s*\d{1,2}\s*[-/]\s*\d{1,2})", plain)
+            if m_snap:
+                as_of_date = extract_date_from_text(m_snap.group(1))
+        for tr_m in re.finditer(r'<tr class="holding-row"[^>]*>(.*?)</tr>', html_text, re.S):
+            tr_html = tr_m.group(1)
+            code_m = re.search(r'class="stock-code-link[^"]*"[^>]*>(?:<!--\[-->)?([^<]+)(?:<!--\]-->)?', tr_html)
+            name_m = re.search(r'class="stock-name-sub"[^>]*>([^<]+)', tr_html)
+            if not code_m:
+                continue
+            code = normalize_stock_code(code_m.group(1))
+            name = (name_m.group(1).strip() if name_m else code) or code
+            if not code or code.startswith("TX:"):
+                continue
+            # Extract desktop numeric cells (first weight%, next shares)
+            cells = [re.sub(r"<[^>]+>", "", c).strip() for c in re.findall(r"<td[^>]*>(.*?)</td>", tr_html, re.S)]
+            weight_val: float | None = None
+            shares_val: float | None = None
+            for cell in cells:
+                if weight_val is None and re.fullmatch(r"[\d.,]+\s*%", cell):
+                    weight_val = clean_num(cell)
+                elif weight_val is not None and shares_val is None and re.fullmatch(r"[\d,]+(?:\.\d+)?", cell):
+                    shares_val = clean_num(cell)
+                    break
+            if (shares_val is None or shares_val <= 0) and (weight_val is None or weight_val <= 0):
+                continue
+            holdings_by_code[code] = {
+                "code": code,
+                "name": name,
+                "shares": int(round(float(shares_val or 0))),
+                "weight": round(float(weight_val or 0.0), 4),
+            }
+
+    holdings = list(holdings_by_code.values())
+    market = infer_market_from_holdings(holdings, fallback=default_market)
+    return as_of_date, holdings, market
+
+
+def fetch_etf_holdings_etfinfo(session: Any, code: str, default_market: str) -> tuple[str | None, list[dict[str, Any]], str]:
+    url = f"https://etfinfo.tw/etf/{code}/holdings"
+    html_text = fetch_text_with_retry(session, url, timeout=20, retries=2, delay=0.8)
+    as_of_date, holdings, market = parse_etfinfo_holdings_html(html_text, default_market=default_market)
+    if not holdings:
+        raise RuntimeError(f"etfinfo.tw returned empty holdings for {code}")
+    return as_of_date, holdings, market
+
+
 def parse_moneydj_holdings_html(html_text: str, default_market: str = "TW") -> tuple[str | None, list[dict[str, Any]], str]:
     """
     Parse MoneyDJ Basic0007a.xdjhtm / Basic0007.xdjhtm holdings HTML.
@@ -259,12 +427,18 @@ def parse_moneydj_holdings_html(html_text: str, default_market: str = "TW") -> t
             code = normalize_stock_code(raw_code)
             name = raw_name.strip()
 
-            # Sometimes MoneyDJ combines "2330 台積電" into the name cell with no code cell
+            # MoneyDJ often puts "台積電(2330.TW)" into the name/code cell!
+            if "(" in raw_code or "（" in raw_code:
+                parsed_c, parsed_n = split_name_code(raw_code)
+                code = parsed_c
+                if not name or name == raw_code.strip():
+                    name = parsed_n
             if not code and name:
-                m_pair = re.match(r"^([A-Za-z0-9._-]+)\s+(.+)$", name)
-                if m_pair:
-                    code = normalize_stock_code(m_pair.group(1))
-                    name = m_pair.group(2).strip()
+                code, name = split_name_code(name)
+            elif ("(" in name or "（" in name) and (not raw_code or code == normalize_stock_code(name)):
+                code, name = split_name_code(name)
+            elif not TW_STOCK_CODE_RE.match(code) and ("(" in code or "（" in code):
+                code, name = split_name_code(code)
             if not code and name:
                 code = name
             if not code or code in ("合計", "總計", "TOTAL", "CASH", "現金"):
@@ -483,6 +657,8 @@ def compute_etf_diff(
 
         if not prev_snapshot:
             action = "hold"
+            diff_shares = 0
+            diff_w = 0.0
             shares_chg_pct: float | None = 0.0
         elif prev_shares == 0 and curr_shares > 0:
             action = "new"
@@ -521,7 +697,9 @@ def compute_etf_diff(
                     price = round(raw_p, 2)
 
         est_yi: float | None = None
-        if price is not None and diff_shares != 0:
+        if not prev_snapshot:
+            est_yi = 0.0
+        elif price is not None and diff_shares != 0:
             if market == "TW":
                 est_yi = round((diff_shares * price) / 1e8, 4)
             else:
@@ -941,7 +1119,7 @@ def build_demo_payload() -> dict[str, Any]:
     }
 
 
-def run_live(out_dir: Path) -> int:
+def run_live(out_dir: Path, limit: int = 0, only_codes: list[str] | None = None) -> int:
     import requests  # type: ignore
 
     session = requests.Session()
@@ -951,6 +1129,11 @@ def run_live(out_dir: Path) -> int:
     prev_snapshots = load_all_snapshots(snap_dir)
 
     registry, tw_price_map, tw_name_map = discover_active_etfs_and_prices(session)
+    if only_codes:
+        want = {c.strip().upper() for c in only_codes if c.strip()}
+        registry = {k: v for k, v in registry.items() if k in want}
+    elif limit and limit > 0:
+        registry = dict(list(registry.items())[:limit])
     print(f"[INFO] Discovered {len(registry)} active ETFs ({sum(1 for v in registry.values() if v['market']=='TW')} TW, {sum(1 for v in registry.values() if v['market']=='US')} US)")
 
     etfs_out: list[dict[str, Any]] = []
@@ -961,13 +1144,22 @@ def run_live(out_dir: Path) -> int:
 
     for code, meta in registry.items():
         try:
+            default_mkt = meta.get("market", "TW")
             fetched = fetch_etf_holdings_finmind(session, code, token) if token else None
             if fetched is None:
-                fetched = fetch_etf_holdings_moneydj(session, code, meta.get("market", "TW"))
+                try:
+                    fetched = fetch_etf_holdings_etfinfo(session, code, default_mkt)
+                except Exception as e_info:
+                    print(f"[WARN] {code} etfinfo.tw fallback to MoneyDJ: {e_info}", file=sys.stderr)
+                    fetched = fetch_etf_holdings_moneydj(session, code, default_mkt)
             as_of_date, holdings, inferred_market = fetched
             curr_date = as_of_date or today
             meta = dict(meta)
-            meta["market"] = inferred_market
+            meta["market"] = (
+                infer_market_from_holdings(holdings, fallback=default_mkt, tw_price_map=tw_price_map)
+                if holdings
+                else default_mkt
+            )
 
             prev_snap = find_prev_etf_snapshot(prev_snapshots, code, curr_date, holdings)
             diff_obj = compute_etf_diff(
@@ -1153,7 +1345,69 @@ def run_self_test() -> int:
         idx_obj = json.loads((tmp_out / "index.json").read_text(encoding="utf-8"))
         assert idx_obj["latestDate"] == demo["date"]
     print("  [PASS] Demo payload & JSON schema roundtrip (12 TW + 5 US ETFs)")
-    print("[SELF-TEST] All 5 test suites passed!")
+    # 6. MoneyDJ combined cell "台積電(2330.TW)" parsing
+    mdj_bracket = """
+    <html><body>
+      <div>資料日期: 2026/12/30</div>
+      <table>
+        <tr><th>股票名稱</th><th>比例(%)</th><th>股數</th></tr>
+        <tr><td>台積電(2330.TW)</td><td>17.58%</td><td>20,216,000</td></tr>
+        <tr><td>奇鋐(3017.TW)</td><td>7.88%</td><td>7,732,000</td></tr>
+      </table>
+    </body></html>
+    """
+    dt_b, h_b, m_b = parse_moneydj_holdings_html(mdj_bracket, default_market="TW")
+    assert m_b == "TW" and h_b[0]["code"] == "2330" and h_b[0]["name"] == "台積電", f"Bracket parse failed: {m_b}, {h_b}"
+    print("  [PASS] MoneyDJ combined Name(CODE.TW) parser classifies TW accurately")
+
+    # 7. etfinfo.tw __NUXT_DATA__ parser (guards against double-deref on small int shares!) & JP overseas code
+    fake_nd = [
+        {"snapshotDate": 1, "holdings": 2},
+        "2026-12-30",
+        [3, 4, 5],
+        {"code": 6, "name": 7, "weight": 8, "shares": 9, "unit": 10, "assetType": 11},
+        {"code": 12, "name": 13, "weight": 14, "shares": 15, "unit": 10, "assetType": 11},
+        {"code": 16, "name": 17, "weight": 18, "shares": 19, "unit": 20, "assetType": 21},
+        "2330", "台積電", 17.86, 5, "股", "stock",  # shares=5 (< len(fake_nd)) MUST stay 5!
+        "3017", "奇鋐", 7.67, 7732000,
+        "TX:2027-01:B", "台指期貨", 4.88, 12, "口", "future",
+    ]
+    nuxt_html = f'<script type="application/json" id="__NUXT_DATA__">{json.dumps(fake_nd, ensure_ascii=False)}</script>'
+    dt_n, h_n, m_n = parse_etfinfo_holdings_html(nuxt_html, default_market="TW")
+    assert dt_n == "2026-12-30" and m_n == "TW" and len(h_n) == 2, f"Nuxt parse failed: {dt_n}, {m_n}, {h_n}"
+    assert h_n[0]["code"] == "2330" and h_n[0]["shares"] == 5, f"Double-deref bug! got shares={h_n[0]['shares']}"
+    print("  [PASS] etfinfo.tw __NUXT_DATA__ parser (skips futures, no small-int double-deref)")
+
+    # 8. Japanese 4-digit ticker "7203 JP" must stay US (overseas), NOT TW!
+    jp_nd = [
+        {"snapshotDate": 1, "holdings": 2},
+        "2026-12-29",
+        [3],
+        {"code": 4, "name": 5, "weight": 6, "shares": 7, "unit": 8, "assetType": 9},
+        "7203 JP", "Toyota", 8.5, 10000, "股", "stock",
+    ]
+    dt_j, h_j, m_j = parse_etfinfo_holdings_html(
+        f'<script type="application/json" id="__NUXT_DATA__">{json.dumps(jp_nd, ensure_ascii=False)}</script>',
+        default_market="US",
+    )
+    assert m_j == "US" and h_j[0]["code"] == "7203 JP", f"Expected JP ticker as US, got {m_j}, {h_j}"
+    print("  [PASS] Overseas 4-digit code (7203 JP) stays classified as US/overseas")
+
+    # 9. Baseline snapshot must report diffShares=0, diffWeight=0, estValueYi=0
+    base_diff = compute_etf_diff(
+        meta=KNOWN_ACTIVE_ETFS["00981A"],
+        code="00981A",
+        curr_date="2026-12-30",
+        curr_holdings=curr_h,
+        prev_snapshot=None,
+        tw_price_map={"2330": 1050.0},
+        tw_name_map={},
+    )
+    assert base_diff["status"] == "baseline" and base_diff["netEstValueYi"] == 0.0
+    assert all(r["diffShares"] == 0 and r["diffWeight"] == 0.0 and r["action"] == "hold" for r in base_diff["holdings"])
+    print("  [PASS] Baseline snapshot keeps diffShares=0 / diffWeight=0 / status=baseline")
+
+    print("[SELF-TEST] All 9 test suites passed!")
     return 0
 
 
@@ -1162,6 +1416,8 @@ def main() -> int:
     parser.add_argument("--out-dir", default="data/aetf", help="Output directory for JSON files")
     parser.add_argument("--self-test", action="store_true", help="Run offline unit tests")
     parser.add_argument("--seed-demo", action="store_true", help="Generate initial demo latest.json & index.json")
+    parser.add_argument("--limit", type=int, default=0, help="Limit number of ETFs to fetch (for smoke testing)")
+    parser.add_argument("--codes", default="", help="Comma-separated ETF codes to fetch (for smoke testing)")
     args = parser.parse_args()
 
     if args.self_test:
@@ -1174,7 +1430,8 @@ def main() -> int:
         print(f"[SEED] Wrote demo {out_dir / 'latest.json'} & {out_dir / 'index.json'} ({demo['meta']['totalEtfs']} ETFs)")
         return 0
 
-    return run_live(out_dir)
+    only_codes = [c for c in args.codes.split(",") if c.strip()] if args.codes else None
+    return run_live(out_dir, limit=args.limit, only_codes=only_codes)
 
 
 if __name__ == "__main__":
