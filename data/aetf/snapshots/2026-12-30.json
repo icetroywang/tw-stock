@@ -5,7 +5,16 @@
       "code": "00980A",
       "name": "主動野村臺灣優選",
       "market": "TW",
+      "source": "etfinfo",
       "asOfDate": "2026-12-30",
+      "marketInfo": {
+        "aumYi": 146.47,
+        "nav": 16.98,
+        "etfPrice": 16.95,
+        "premiumPct": -0.18,
+        "beneficiaries": 74090,
+        "units": 862603062.43
+      },
       "holdings": [
         {
           "code": "2330",
@@ -295,7 +304,16 @@
       "code": "00981A",
       "name": "主動統一台股增長",
       "market": "TW",
+      "source": "etfinfo",
       "asOfDate": "2026-12-30",
+      "marketInfo": {
+        "aumYi": 2461.43,
+        "nav": 20.4,
+        "etfPrice": 20.33,
+        "premiumPct": -0.34,
+        "beneficiaries": 1037371,
+        "units": 12065833333.33
+      },
       "holdings": [
         {
           "code": "2330",
@@ -603,7 +621,16 @@
       "code": "00982A",
       "name": "主動群益台灣強棒",
       "market": "TW",
+      "source": "etfinfo",
       "asOfDate": "2026-12-30",
+      "marketInfo": {
+        "aumYi": 392.46,
+        "nav": 15.78,
+        "etfPrice": 15.74,
+        "premiumPct": -0.25,
+        "beneficiaries": 182046,
+        "units": 2487072243.35
+      },
       "holdings": [
         {
           "code": "3105",
@@ -941,7 +968,16 @@
       "code": "00984A",
       "name": "主動安聯台灣高息",
       "market": "TW",
+      "source": "etfinfo",
       "asOfDate": "2026-12-30",
+      "marketInfo": {
+        "aumYi": 85.9,
+        "nav": 11.97,
+        "etfPrice": 11.93,
+        "premiumPct": -0.33,
+        "beneficiaries": 67708,
+        "units": 717627401.84
+      },
       "holdings": [
         {
           "code": "3443",
@@ -1471,7 +1507,16 @@
       "code": "00985A",
       "name": "主動野村台灣50",
       "market": "TW",
+      "source": "etfinfo",
       "asOfDate": "2026-12-30",
+      "marketInfo": {
+        "aumYi": 248.58,
+        "nav": 16.97,
+        "etfPrice": 16.95,
+        "premiumPct": -0.12,
+        "beneficiaries": 152263,
+        "units": 1464820271.07
+      },
       "holdings": [
         {
           "code": "2330",
@@ -1779,7 +1824,16 @@
       "code": "00987A",
       "name": "主動台新優勢成長",
       "market": "TW",
+      "source": "etfinfo",
       "asOfDate": "2026-12-30",
+      "marketInfo": {
+        "aumYi": 17.12,
+        "nav": 10.97,
+        "etfPrice": 10.91,
+        "premiumPct": -0.55,
+        "beneficiaries": 15761,
+        "units": 156061987.24
+      },
       "holdings": [
         {
           "code": "2383",
@@ -1895,7 +1949,16 @@
       "code": "00991A",
       "name": "主動復華未來50",
       "market": "TW",
+      "source": "etfinfo",
       "asOfDate": "2026-12-30",
+      "marketInfo": {
+        "aumYi": 523.02,
+        "nav": 11.4,
+        "etfPrice": 11.35,
+        "premiumPct": -0.44,
+        "beneficiaries": 322118,
+        "units": 4587894736.84
+      },
       "holdings": [
         {
           "code": "2330",
@@ -2203,7 +2266,16 @@
       "code": "00992A",
       "name": "主動群益科技創新",
       "market": "TW",
+      "source": "etfinfo",
       "asOfDate": "2026-12-30",
+      "marketInfo": {
+        "aumYi": 377.24,
+        "nav": 11.59,
+        "etfPrice": 11.56,
+        "premiumPct": -0.26,
+        "beneficiaries": 207814,
+        "units": 3254874892.15
+      },
       "holdings": [
         {
           "code": "2330",
@@ -2463,7 +2535,16 @@
       "code": "00400A",
       "name": "主動國泰動能高息",
       "market": "TW",
+      "source": "etfinfo",
       "asOfDate": "2026-12-30",
+      "marketInfo": {
+        "aumYi": 266.59,
+        "nav": 10.72,
+        "etfPrice": 10.66,
+        "premiumPct": -0.56,
+        "beneficiaries": 146593,
+        "units": 2486847014.93
+      },
       "holdings": [
         {
           "code": "2330",
@@ -2801,7 +2882,16 @@
       "code": "00401A",
       "name": "主動摩根台灣鑫收",
       "market": "TW",
+      "source": "etfinfo",
       "asOfDate": "2026-12-30",
+      "marketInfo": {
+        "aumYi": 43.15,
+        "nav": 10.99,
+        "etfPrice": 11.02,
+        "premiumPct": 0.27,
+        "beneficiaries": 23171,
+        "units": 392629663.33
+      },
       "holdings": [
         {
           "code": "2330",
@@ -3133,7 +3223,16 @@
       "code": "00403A",
       "name": "主動統一升級50",
       "market": "TW",
+      "source": "etfinfo",
       "asOfDate": "2026-12-30",
+      "marketInfo": {
+        "aumYi": 1095.79,
+        "nav": 7.64,
+        "etfPrice": 7.61,
+        "premiumPct": -0.39,
+        "beneficiaries": 801261,
+        "units": 14342801047.12
+      },
       "holdings": [
         {
           "code": "2330",
@@ -3441,7 +3540,16 @@
       "code": "00406A",
       "name": "主動中信台灣收益",
       "market": "TW",
+      "source": "etfinfo",
       "asOfDate": "2026-12-30",
+      "marketInfo": {
+        "aumYi": 2017.8,
+        "nav": 6.24,
+        "etfPrice": 6.25,
+        "premiumPct": 0.16,
+        "beneficiaries": 783786,
+        "units": 32336538461.54
+      },
       "holdings": [
         {
           "code": "2330",
@@ -3797,7 +3905,16 @@
       "code": "00983A",
       "name": "主動中信ARK創新",
       "market": "US",
+      "source": "etfinfo",
       "asOfDate": "2026-12-29",
+      "marketInfo": {
+        "aumYi": 7.82,
+        "nav": 11.64,
+        "etfPrice": 11.65,
+        "premiumPct": 0.09,
+        "beneficiaries": 7898,
+        "units": 67182130.58
+      },
       "holdings": [
         {
           "code": "SPCX",
@@ -4021,7 +4138,16 @@
       "code": "00986A",
       "name": "主動台新龍頭成長",
       "market": "US",
+      "source": "etfinfo",
       "asOfDate": "2026-12-28",
+      "marketInfo": {
+        "aumYi": 4.6,
+        "nav": 13.28,
+        "etfPrice": 13.21,
+        "premiumPct": -0.5,
+        "beneficiaries": 4347,
+        "units": 34638554.22
+      },
       "holdings": [
         {
           "code": "2330",
@@ -4245,7 +4371,16 @@
       "code": "00988A",
       "name": "主動統一全球創新",
       "market": "US",
+      "source": "etfinfo",
       "asOfDate": "2026-12-29",
+      "marketInfo": {
+        "aumYi": 367.31,
+        "nav": 13.68,
+        "etfPrice": 13.65,
+        "premiumPct": -0.22,
+        "beneficiaries": 204586,
+        "units": 2685014619.88
+      },
       "holdings": [
         {
           "code": "SPCX",
@@ -4445,7 +4580,16 @@
       "code": "00989A",
       "name": "主動摩根大美國領先科技",
       "market": "US",
+      "source": "etfinfo",
       "asOfDate": "2026-12-29",
+      "marketInfo": {
+        "aumYi": 9.52,
+        "nav": 16.1,
+        "etfPrice": 16.15,
+        "premiumPct": 0.29,
+        "beneficiaries": 6009,
+        "units": 59130434.78
+      },
       "holdings": [
         {
           "code": "ANT",
@@ -4861,7 +5005,16 @@
       "code": "00990A",
       "name": "主動元大AI新經濟",
       "market": "US",
+      "source": "etfinfo",
       "asOfDate": "2026-12-29",
+      "marketInfo": {
+        "aumYi": 268.19,
+        "nav": 13.74,
+        "etfPrice": 13.69,
+        "premiumPct": -0.36,
+        "beneficiaries": 109037,
+        "units": 1951892285.3
+      },
       "holdings": [
         {
           "code": "ANT",
@@ -5061,7 +5214,16 @@
       "code": "00402A",
       "name": "主動安聯美國科技",
       "market": "US",
+      "source": "etfinfo",
       "asOfDate": "2026-12-28",
+      "marketInfo": {
+        "aumYi": 51.68,
+        "nav": 8.92,
+        "etfPrice": 8.97,
+        "premiumPct": 0.56,
+        "beneficiaries": 36982,
+        "units": 579372197.31
+      },
       "holdings": [
         {
           "code": "AAPL",
@@ -5333,7 +5495,16 @@
       "code": "00404A",
       "name": "主動聯博動能50",
       "market": "TW",
+      "source": "etfinfo",
       "asOfDate": "2026-12-30",
+      "marketInfo": {
+        "aumYi": 35.54,
+        "nav": 7.5961,
+        "etfPrice": 7.57,
+        "premiumPct": -0.34,
+        "beneficiaries": 29416,
+        "units": 467871670.99
+      },
       "holdings": [
         {
           "code": "6531",
@@ -5641,7 +5812,16 @@
       "code": "00405A",
       "name": "主動富邦台灣龍耀",
       "market": "TW",
+      "source": "etfinfo",
       "asOfDate": "2026-12-30",
+      "marketInfo": {
+        "aumYi": 172.92,
+        "nav": 6.16,
+        "etfPrice": 6.14,
+        "premiumPct": -0.32,
+        "beneficiaries": 127499,
+        "units": 2807142857.14
+      },
       "holdings": [
         {
           "code": "2330",
@@ -5859,7 +6039,16 @@
       "code": "00407A",
       "name": "主動凱基台灣",
       "market": "TW",
+      "source": "etfinfo",
       "asOfDate": "2026-12-30",
+      "marketInfo": {
+        "aumYi": 180.9,
+        "nav": 6.89,
+        "etfPrice": 6.88,
+        "premiumPct": -0.15,
+        "beneficiaries": 114225,
+        "units": 2625544267.05
+      },
       "holdings": [
         {
           "code": "2330",
@@ -6167,7 +6356,16 @@
       "code": "00408A",
       "name": "主動第一金優股息",
       "market": "TW",
+      "source": "etfinfo",
       "asOfDate": "2026-12-30",
+      "marketInfo": {
+        "aumYi": 11.35,
+        "nav": 7.0,
+        "etfPrice": 6.98,
+        "premiumPct": -0.29,
+        "beneficiaries": 9233,
+        "units": 162142857.14
+      },
       "holdings": [
         {
           "code": "2330",
@@ -6409,7 +6607,16 @@
       "code": "00409A",
       "name": "主動復華全球50",
       "market": "US",
+      "source": "etfinfo",
       "asOfDate": "2026-12-29",
+      "marketInfo": {
+        "aumYi": 104.69,
+        "nav": 7.4,
+        "etfPrice": 7.39,
+        "premiumPct": -0.14,
+        "beneficiaries": 53141,
+        "units": 1414729729.73
+      },
       "holdings": [
         {
           "code": "SPCX",
@@ -6717,7 +6924,16 @@
       "code": "00410A",
       "name": "主動永豐科技趨勢",
       "market": "TW",
+      "source": "etfinfo",
       "asOfDate": "2026-12-30",
+      "marketInfo": {
+        "aumYi": 19.76,
+        "nav": 9.51,
+        "etfPrice": 9.46,
+        "premiumPct": -0.53,
+        "beneficiaries": 14979,
+        "units": 207781282.86
+      },
       "holdings": [
         {
           "code": "3529",
@@ -6827,7 +7043,16 @@
       "code": "00412A",
       "name": "主動安聯亞半導體",
       "market": "US",
+      "source": "etfinfo",
       "asOfDate": "2026-12-28",
+      "marketInfo": {
+        "aumYi": 62.72,
+        "nav": 6.89,
+        "etfPrice": 6.86,
+        "premiumPct": -0.44,
+        "beneficiaries": 37554,
+        "units": 910304789.55
+      },
       "holdings": [
         {
           "code": "2330",
@@ -7129,7 +7354,16 @@
       "code": "00413A",
       "name": "主動玉山關鍵科技",
       "market": "TW",
+      "source": "etfinfo",
       "asOfDate": "2026-12-30",
+      "marketInfo": {
+        "aumYi": 11.8,
+        "nav": 8.79,
+        "etfPrice": 8.77,
+        "premiumPct": -0.23,
+        "beneficiaries": 6717,
+        "units": 134243458.48
+      },
       "holdings": [
         {
           "code": "2330",
@@ -7299,7 +7533,16 @@
       "code": "00415A",
       "name": "主動群益核心50",
       "market": "TW",
+      "source": "etfinfo",
       "asOfDate": "2026-12-30",
+      "marketInfo": {
+        "aumYi": 104.65,
+        "nav": 6.56,
+        "etfPrice": 6.54,
+        "premiumPct": -0.3,
+        "beneficiaries": 60691,
+        "units": 1595274390.24
+      },
       "holdings": [
         {
           "code": "2330",
@@ -7607,7 +7850,16 @@
       "code": "00416A",
       "name": "主動台新臺灣中小",
       "market": "TW",
+      "source": "etfinfo",
       "asOfDate": "2026-12-30",
+      "marketInfo": {
+        "aumYi": 59.61,
+        "nav": 7.33,
+        "etfPrice": 7.29,
+        "premiumPct": -0.55,
+        "beneficiaries": 27138,
+        "units": 813233287.86
+      },
       "holdings": [
         {
           "code": "2330",
@@ -7777,7 +8029,16 @@
       "code": "00418A",
       "name": "主動復華台灣新星",
       "market": "TW",
+      "source": "etfinfo",
       "asOfDate": "2026-12-30",
+      "marketInfo": {
+        "aumYi": 76.13,
+        "nav": 7.8,
+        "etfPrice": 7.77,
+        "premiumPct": -0.38,
+        "beneficiaries": 29803,
+        "units": 976025641.03
+      },
       "holdings": [
         {
           "code": "2330",
@@ -8001,7 +8262,16 @@
       "code": "00419A",
       "name": "主動施羅德AI台股",
       "market": "TW",
+      "source": "etfinfo",
       "asOfDate": "2026-12-30",
+      "marketInfo": {
+        "aumYi": 2.46,
+        "nav": 9.64,
+        "etfPrice": 9.61,
+        "premiumPct": -0.31,
+        "beneficiaries": 1621,
+        "units": 25518672.2
+      },
       "holdings": [
         {
           "code": "6223",
@@ -8213,7 +8483,16 @@
       "code": "00420A",
       "name": "主動野村亞洲科技",
       "market": "US",
+      "source": "etfinfo",
       "asOfDate": "2026-12-29",
+      "marketInfo": {
+        "aumYi": 4.67,
+        "nav": 9.79,
+        "etfPrice": 9.75,
+        "premiumPct": -0.41,
+        "beneficiaries": 3119,
+        "units": 47701736.47
+      },
       "holdings": [
         {
           "code": "2330",
@@ -8389,7 +8668,16 @@
       "code": "00421A",
       "name": "主動摩根日本鑫收",
       "market": "US",
+      "source": "etfinfo",
       "asOfDate": "2026-12-29",
+      "marketInfo": {
+        "aumYi": 3.24,
+        "nav": 10.05,
+        "etfPrice": 10.03,
+        "premiumPct": -0.15,
+        "beneficiaries": 525,
+        "units": 32238805.97
+      },
       "holdings": [
         {
           "code": "8306",
@@ -9141,7 +9429,9 @@
       "code": "00422A",
       "name": "主動摩根歐洲鑫收",
       "market": "US",
+      "source": "moneydj",
       "asOfDate": "2026-12-29",
+      "marketInfo": {},
       "holdings": [
         {
           "code": "ASML",
@@ -9209,7 +9499,16 @@
       "code": "00423A",
       "name": "主動聯博全球高息",
       "market": "US",
+      "source": "etfinfo",
       "asOfDate": "2026-12-29",
+      "marketInfo": {
+        "aumYi": null,
+        "nav": 10.1521,
+        "etfPrice": 10.12,
+        "premiumPct": -0.32,
+        "beneficiaries": null,
+        "units": null
+      },
       "holdings": [
         {
           "code": "2330",
@@ -10033,7 +10332,16 @@
       "code": "00425A",
       "name": "主動聯博未來龍頭",
       "market": "US",
+      "source": "etfinfo",
       "asOfDate": "2026-12-29",
+      "marketInfo": {
+        "aumYi": null,
+        "nav": 10.52,
+        "etfPrice": 10.5,
+        "premiumPct": -0.19,
+        "beneficiaries": null,
+        "units": null
+      },
       "holdings": [
         {
           "code": "META",
@@ -10683,7 +10991,16 @@
       "code": "00993A",
       "name": "主動安聯台灣",
       "market": "TW",
+      "source": "etfinfo",
       "asOfDate": "2026-12-30",
+      "marketInfo": {
+        "aumYi": 70.12,
+        "nav": 8.94,
+        "etfPrice": 8.92,
+        "premiumPct": -0.22,
+        "beneficiaries": 43720,
+        "units": 784340044.74
+      },
       "holdings": [
         {
           "code": "2330",
@@ -10991,7 +11308,16 @@
       "code": "00994A",
       "name": "主動第一金台股優",
       "market": "TW",
+      "source": "etfinfo",
       "asOfDate": "2026-12-30",
+      "marketInfo": {
+        "aumYi": 25.0,
+        "nav": 11.36,
+        "etfPrice": 11.33,
+        "premiumPct": -0.26,
+        "beneficiaries": 24482,
+        "units": 220070422.54
+      },
       "holdings": [
         {
           "code": "2330",
@@ -11209,7 +11535,16 @@
       "code": "00995A",
       "name": "主動中信台灣卓越",
       "market": "TW",
+      "source": "etfinfo",
       "asOfDate": "2026-12-30",
+      "marketInfo": {
+        "aumYi": 33.87,
+        "nav": 11.55,
+        "etfPrice": 11.51,
+        "premiumPct": -0.35,
+        "beneficiaries": 23146,
+        "units": 293246753.25
+      },
       "holdings": [
         {
           "code": "2330",
@@ -11565,7 +11900,16 @@
       "code": "00996A",
       "name": "主動兆豐台灣豐收",
       "market": "TW",
+      "source": "etfinfo",
       "asOfDate": "2026-12-30",
+      "marketInfo": {
+        "aumYi": 43.18,
+        "nav": 8.84,
+        "etfPrice": 8.82,
+        "premiumPct": -0.23,
+        "beneficiaries": 32706,
+        "units": 488461538.46
+      },
       "holdings": [
         {
           "code": "2330",
@@ -11873,7 +12217,16 @@
       "code": "00997A",
       "name": "主動群益美國增長",
       "market": "US",
+      "source": "etfinfo",
       "asOfDate": "2026-12-28",
+      "marketInfo": {
+        "aumYi": 91.17,
+        "nav": 9.52,
+        "etfPrice": 9.5,
+        "premiumPct": -0.21,
+        "beneficiaries": 59211,
+        "units": 957668067.23
+      },
       "holdings": [
         {
           "code": "META",
@@ -12127,7 +12480,16 @@
       "code": "00999A",
       "name": "主動野村臺灣高息",
       "market": "TW",
+      "source": "etfinfo",
       "asOfDate": "2026-12-30",
+      "marketInfo": {
+        "aumYi": 86.57,
+        "nav": 8.16,
+        "etfPrice": 8.13,
+        "premiumPct": -0.37,
+        "beneficiaries": 82439,
+        "units": 1060906862.75
+      },
       "holdings": [
         {
           "code": "2330",
@@ -12489,7 +12851,16 @@
       "code": "00411A",
       "name": "主動統一前沿科技",
       "market": "US",
+      "source": "etfinfo",
       "asOfDate": "2026-12-29",
+      "marketInfo": {
+        "aumYi": 46.77,
+        "nav": 9.86,
+        "etfPrice": 9.88,
+        "premiumPct": 0.2,
+        "beneficiaries": 22524,
+        "units": 474340770.79
+      },
       "holdings": [
         {
           "code": "SPCX",
@@ -12683,7 +13054,16 @@
       "code": "00998A",
       "name": "主動復華金融股息",
       "market": "US",
+      "source": "etfinfo",
       "asOfDate": "2026-12-29",
+      "marketInfo": {
+        "aumYi": 64.82,
+        "nav": 15.43,
+        "etfPrice": 15.41,
+        "premiumPct": -0.13,
+        "beneficiaries": 34573,
+        "units": 420090732.34
+      },
       "holdings": [
         {
           "code": "UCG IM",
