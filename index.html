@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>TW-Pro v6.8 台股專業看盤與手機版面防重疊工作站</title>
+<title>TW-Pro v6.9 台股專業看盤與主動ETF追蹤工作站</title>
 <style>
   :root {
     --bg-canvas: #0b0f17;
@@ -177,6 +177,138 @@
   .center-pane.layout-heatmap .chart-section,
   .center-pane.layout-heatmap .split-resizer { display: none; }
   .center-pane.layout-heatmap .heatmap-section { flex: 1 1 100% !important; }
+  .center-pane.layout-aetf .heatmap-section,
+  .center-pane.layout-aetf .chart-section,
+  .center-pane.layout-aetf .split-resizer { display: none; }
+  .center-pane.layout-aetf .aetf-section { display: flex !important; flex: 1 1 100%; }
+
+  /* Active ETF Daily Holdings Section */
+  .aetf-section {
+    display: none; flex-direction: column; flex: 1 1 100%; min-width: 0; min-height: 0;
+    background: var(--bg-canvas); overflow: hidden;
+  }
+  .aetf-bar {
+    background: var(--bg-surface); border-bottom: 1px solid var(--border);
+    padding: 7px 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex-shrink: 0;
+  }
+  .aetf-title { font-size: 13.5px; font-weight: 800; color: var(--text-primary); display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .aetf-select {
+    height: 26px; background: var(--bg-elevated); border: 1px solid var(--border-strong); border-radius: 5px;
+    color: var(--text-primary); font-size: 12px; font-family: inherit; padding: 0 7px; outline: none; cursor: pointer;
+  }
+  .aetf-search {
+    height: 26px; width: 138px; background: var(--bg-elevated); border: 1px solid var(--border-strong); border-radius: 5px;
+    color: var(--text-primary); font-size: 12px; font-family: inherit; padding: 0 8px; outline: none;
+  }
+  .aetf-search:focus { border-color: var(--accent); }
+  .aetf-status {
+    font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 5px;
+    background: rgba(148,163,184,0.14); color: var(--text-secondary); border: 1px solid var(--border); white-space: nowrap;
+  }
+  .aetf-status.live { background: rgba(38,166,154,0.16); color: #5eead4; border-color: rgba(38,166,154,0.45); }
+  .aetf-status.demo { background: rgba(245,158,11,0.16); color: #fcd34d; border-color: rgba(245,158,11,0.42); }
+  .aetf-status.custom { background: rgba(41,98,255,0.18); color: #93b4ff; border-color: rgba(41,98,255,0.48); }
+  .aetf-filter-btn {
+    height: 26px; padding: 0 8px; border-radius: 5px; border: 1px solid var(--border);
+    background: var(--bg-elevated); color: var(--text-secondary); font-size: 11.5px; font-weight: 600;
+    font-family: inherit; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 3px;
+  }
+  .aetf-filter-btn:hover { color: var(--text-primary); border-color: var(--border-strong); }
+  .aetf-filter-btn.active { background: rgba(245,158,11,0.18); border-color: rgba(245,158,11,0.55); color: #fbbf24; font-weight: 700; }
+
+  .aetf-kpi-row {
+    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px;
+    padding: 8px 10px; background: var(--bg-canvas); border-bottom: 1px solid var(--border); flex-shrink: 0;
+  }
+  .aetf-kpi {
+    background: var(--bg-surface); border: 1px solid var(--border); border-radius: 7px;
+    padding: 6px 9px; display: flex; flex-direction: column; gap: 1px; min-width: 0;
+  }
+  .aetf-kpi-lbl { font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .aetf-kpi-val { font-size: 15px; font-weight: 800; color: var(--text-primary); white-space: nowrap; }
+
+  .aetf-body {
+    flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 10px; min-height: 0;
+  }
+  .aetf-card {
+    background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px;
+    overflow: hidden; display: flex; flex-direction: column; flex-shrink: 0;
+  }
+  .aetf-card-head {
+    padding: 8px 11px; background: var(--bg-elevated); border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    font-size: 13px; font-weight: 700;
+  }
+  .aetf-card-sub { font-size: 11.5px; color: var(--text-secondary); font-weight: 500; }
+  .aetf-table-wrap { overflow-x: auto; max-width: 100%; }
+  .aetf-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .aetf-table th {
+    position: sticky; top: 0; z-index: 2; background: #141c2c;
+    text-align: left; color: var(--text-muted); font-weight: 700; font-size: 11.5px;
+    padding: 7px 9px; border-bottom: 1px solid var(--border-strong); white-space: nowrap;
+  }
+  .aetf-table th.r, .aetf-table td.r { text-align: right; }
+  .aetf-table th.c, .aetf-table td.c { text-align: center; }
+  .aetf-table td {
+    padding: 7px 9px; border-bottom: 1px solid rgba(255,255,255,0.05); vertical-align: top;
+  }
+  .aetf-table tbody tr.aetf-etf-row { cursor: pointer; transition: background 0.12s; }
+  .aetf-table tbody tr.aetf-etf-row:hover { background: var(--bg-hover); }
+  .aetf-table tbody tr.aetf-etf-row.expanded { background: rgba(41,98,255,0.12); }
+  .aetf-detail-row > td { background: #0d1320; padding: 8px 10px 10px; border-bottom: 1px solid var(--border-strong); }
+  .aetf-detail-toolbar {
+    display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 7px;
+  }
+  .aetf-detail-table { width: 100%; border-collapse: collapse; font-size: 12px; background: var(--bg-canvas); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+  .aetf-detail-table th {
+    background: #161f31; color: var(--text-muted); font-size: 11px; font-weight: 700;
+    padding: 5px 7px; border-bottom: 1px solid var(--border-strong); white-space: nowrap; text-align: right;
+  }
+  .aetf-detail-table th:first-child, .aetf-detail-table td:first-child { text-align: left; }
+  .aetf-detail-table th.c, .aetf-detail-table td.c { text-align: center; }
+  .aetf-detail-table td { padding: 5px 7px; border-bottom: 1px solid rgba(255,255,255,0.045); text-align: right; white-space: nowrap; }
+  .aetf-detail-table tr:hover td { background: rgba(255,255,255,0.03); }
+
+  .aetf-summary-bar {
+    padding: 7px 11px; background: rgba(15,23,42,0.72); border-top: 1px solid var(--border);
+    font-size: 12px; color: var(--text-secondary); line-height: 1.55; display: flex; flex-direction: column; gap: 3px;
+  }
+  .aetf-tag {
+    display: inline-flex; align-items: center; font-size: 10px; font-weight: 800;
+    padding: 1px 5px; border-radius: 4px; vertical-align: middle; margin-right: 3px; white-space: nowrap;
+  }
+  .aetf-tag.new { background: rgba(239,83,80,0.22); color: #fca5a5; border: 1px solid rgba(239,83,80,0.48); }
+  .aetf-tag.add { background: rgba(239,83,80,0.12); color: var(--up); border: 1px solid rgba(239,83,80,0.28); }
+  .aetf-tag.reduce { background: rgba(38,166,154,0.12); color: var(--down); border: 1px solid rgba(38,166,154,0.28); }
+  .aetf-tag.clear { background: rgba(38,166,154,0.22); color: #5eead4; border: 1px solid rgba(38,166,154,0.52); }
+  .aetf-tag.hold { background: rgba(148,163,184,0.14); color: var(--text-secondary); border: 1px solid rgba(148,163,184,0.3); }
+  .aetf-tag.tw { background: rgba(41,98,255,0.18); color: #93b4ff; border: 1px solid rgba(41,98,255,0.4); }
+  .aetf-tag.us { background: rgba(245,158,11,0.18); color: #fcd34d; border: 1px solid rgba(245,158,11,0.42); }
+  .aetf-stock-link {
+    background: transparent; border: none; padding: 0; color: #f1f5f9; font-family: inherit; font-size: inherit;
+    font-weight: 700; cursor: pointer; text-align: left; text-decoration: none; display: inline-flex; align-items: center; gap: 3px;
+  }
+  .aetf-stock-link:hover { color: #60a5fa; text-decoration: underline; }
+  .aetf-stock-link.up { color: #fca5a5; }
+  .aetf-stock-link.down { color: #5eead4; }
+  .aetf-star-btn {
+    background: transparent; border: none; cursor: pointer; font-size: 13px; color: var(--text-muted); padding: 0 3px; line-height: 1;
+  }
+  .aetf-star-btn.on { color: #fbbf24; }
+  .aetf-chip-list { display: flex; flex-wrap: wrap; gap: 4px 8px; line-height: 1.5; }
+  .aetf-chip { font-size: 12px; display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
+  .aetf-empty { padding: 24px 12px; text-align: center; color: var(--text-muted); font-size: 13px; }
+  .aetf-etf-cards-mob { display: none; }
+
+  .hud-aetf-badge {
+    pointer-events: auto; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 10px;
+    background: rgba(245,158,11,0.16); color: #fcd34d; border: 1px solid rgba(245,158,11,0.45);
+    font-family: inherit; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+  }
+  .hud-aetf-badge.up { background: rgba(239,83,80,0.18); color: #fca5a5; border-color: rgba(239,83,80,0.5); }
+  .hud-aetf-badge.down { background: rgba(38,166,154,0.18); color: #5eead4; border-color: rgba(38,166,154,0.5); }
+  .hud-aetf-badge:hover { filter: brightness(1.15); }
 
   .hm-bar {
     height: 32px; min-height: 32px; background: var(--bg-surface); border-bottom: 1px solid var(--border);
@@ -430,14 +562,14 @@
   .mobile-bottom-nav {
     display: none; height: calc(56px + var(--safe-bottom)); padding-bottom: var(--safe-bottom);
     background: var(--bg-surface); border-top: 1px solid var(--border-strong);
-    grid-template-columns: repeat(4, 1fr); z-index: 65; flex-shrink: 0;
+    grid-template-columns: repeat(5, 1fr); z-index: 65; flex-shrink: 0;
   }
   .m-nav-btn {
     background: transparent; border: none; color: var(--text-secondary);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 2px; font-size: 13px; font-weight: 600; font-family: inherit; cursor: pointer; min-height: 48px;
+    gap: 2px; font-size: 11.5px; font-weight: 600; font-family: inherit; cursor: pointer; min-height: 48px; padding: 0 2px; white-space: nowrap;
   }
-  .m-nav-btn .ico { font-size: 18px; line-height: 1; }
+  .m-nav-btn .ico { font-size: 16px; line-height: 1; }
   .m-nav-btn.active { color: #6b9bff; font-weight: 800; }
 
   @media (max-width: 768px) {
@@ -463,12 +595,39 @@
     .mini-toggle { font-size: 12.5px; height: 24px; padding: 0 8px; }
 
     body[data-mtab="chart"] .heatmap-section { display: none !important; }
+    body[data-mtab="chart"] .aetf-section { display: none !important; }
     body[data-mtab="chart"] .chart-section { display: flex !important; width: 100%; height: 100%; flex: 1 1 100%; }
     body[data-mtab="chart"] .right-sidebar { display: none !important; }
 
     body[data-mtab="heatmap"] .heatmap-section { display: flex !important; width: 100%; height: 100%; flex: 1 1 100%; }
+    body[data-mtab="heatmap"] .aetf-section { display: none !important; }
     body[data-mtab="heatmap"] .chart-section { display: none !important; }
     body[data-mtab="heatmap"] .right-sidebar { display: none !important; }
+
+    body[data-mtab="aetf"] .heatmap-section { display: none !important; }
+    body[data-mtab="aetf"] .chart-section { display: none !important; }
+    body[data-mtab="aetf"] .right-sidebar { display: none !important; }
+    body[data-mtab="aetf"] .center-pane { display: flex !important; width: 100%; height: 100%; }
+    body[data-mtab="aetf"] .aetf-section { display: flex !important; width: 100%; height: 100%; flex: 1 1 100%; }
+
+    .aetf-bar { padding: 6px 8px; gap: 5px; }
+    .aetf-search { width: 112px; }
+    .aetf-kpi-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; padding: 6px 8px; }
+    .aetf-kpi { padding: 5px 6px; }
+    .aetf-kpi-val { font-size: 13.5px; }
+    .aetf-body { padding: 7px 8px 14px; gap: 8px; }
+    .aetf-table { font-size: 11.5px; }
+    .aetf-table th, .aetf-table td { padding: 6px 6px; }
+    .aetf-etf-table-desk { display: none; }
+    .aetf-etf-cards-mob { display: flex; flex-direction: column; gap: 7px; padding: 8px; }
+    .aetf-m-card {
+      background: var(--bg-canvas); border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 10px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .aetf-m-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; cursor: pointer; }
+    .aetf-m-card-row { font-size: 11.5px; display: flex; gap: 6px; align-items: flex-start; }
+    .aetf-m-card-lbl { color: var(--text-muted); min-width: 52px; font-weight: 700; flex-shrink: 0; }
+    .hud-aetf-badge { font-size: 10.5px; }
 
     body[data-mtab="watchlist"] .center-pane { display: none !important; }
     body[data-mtab="watchlist"] .right-sidebar { display: flex !important; width: 100% !important; min-width: 100% !important; height: 100%; border-left: none; }
@@ -600,7 +759,7 @@
 <div id="app">
   <!-- Top Header Bar -->
   <header class="topbar">
-    <span class="brand-badge">TW-Pro v6.8</span>
+    <span class="brand-badge">TW-Pro v6.9</span>
     <div class="search-wrap">
       <input id="stockSearch" class="search-input num" type="text" value="2308 台達電" placeholder="代號(如3406)或股名..." autocomplete="off" />
       <svg class="search-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -628,6 +787,7 @@
       <button class="pill-btn" data-layout="lr">1:2 左右</button>
       <button class="pill-btn" data-layout="chart">隱藏熱力圖</button>
       <button class="pill-btn" data-layout="heatmap">全螢幕熱力圖</button>
+      <button class="pill-btn" data-layout="aetf">🏦 主動ETF</button>
     </div>
 
     <button id="openDrawerBtn" class="action-btn desktop-only">🚩 法說 / 財報</button>
@@ -738,6 +898,7 @@
                 <span id="hudSym" class="hud-sym num">2308 台達電</span>
                 <div id="hudOhlc" class="hud-ohlc num"></div>
                 <span id="hudSnapTag" class="snap-tag">🧲 高</span>
+                <button id="hudAetfBadge" class="hud-aetf-badge" style="display:none;" title="點擊查看主動ETF進出明細"></button>
               </div>
               <div id="hudMa" class="hud-ma num"></div>
             </div>
@@ -755,6 +916,35 @@
           <div class="mobile-sub-tabs" id="mobileSubTabs"></div>
           <div id="subPanesContainer" class="sub-panes-container"></div>
         </div>
+      </section>
+
+      <!-- Active ETF Daily Holdings Overview Section -->
+      <section id="aetfSection" class="aetf-section">
+        <div class="aetf-bar">
+          <span class="aetf-title">🏦 主動式ETF進出</span>
+          <select id="aetfDateSelect" class="aetf-select num" title="切換比對日期">
+            <option value="latest">最新快照</option>
+          </select>
+          <span id="aetfStatusBadge" class="aetf-status demo num">🟡 示範快照</span>
+          <div class="pill-group" id="aetfMarketGroup">
+            <button class="pill-btn active" data-amkt="ALL">全部</button>
+            <button class="pill-btn" data-amkt="TW">🇹🇼 台股</button>
+            <button class="pill-btn" data-amkt="US">🌎 海外美股</button>
+          </div>
+          <div class="pill-group" id="aetfViewGroup">
+            <button class="pill-btn active" data-aview="overview">📊 總覽明細</button>
+            <button class="pill-btn" data-aview="ranking">🏆 個股總榜</button>
+          </div>
+          <button id="aetfWatchlistBtn" class="aetf-filter-btn">★ 只看自選</button>
+          <button id="aetfNewClearBtn" class="aetf-filter-btn">🆕 新建倉/清倉</button>
+          <input id="aetfSearchIn" class="aetf-search num" type="text" placeholder="搜尋代號/股名/ETF..." />
+          <div class="spacer"></div>
+          <button id="aetfRefreshBtn" class="aetf-filter-btn" title="重新抓取最新主動ETF JSON">🔄 更新</button>
+          <button id="aetfImportBtn" class="aetf-filter-btn" title="手動匯入或貼上 JSON">📥 匯入</button>
+          <button id="aetfAiPromptBtn" class="aetf-filter-btn" style="border-color:rgba(41,98,255,0.5);color:#93b4ff;" title="複製 AI 分析師彙整 Prompt">📋 AI彙整</button>
+        </div>
+        <div id="aetfKpiRow" class="aetf-kpi-row num"></div>
+        <div id="aetfBody" class="aetf-body"></div>
       </section>
 
       <!-- Non-Blocking 1/3 Resizable Bottom Drawer -->
@@ -825,8 +1015,9 @@
   <nav class="mobile-bottom-nav" id="mobileBottomNav">
     <button class="m-nav-btn active" data-mtab="chart"><span class="ico">📈</span><span>線圖</span></button>
     <button class="m-nav-btn" data-mtab="heatmap"><span class="ico">🔥</span><span>熱力圖</span></button>
+    <button class="m-nav-btn" data-mtab="aetf"><span class="ico">🏦</span><span>主動ETF</span></button>
     <button class="m-nav-btn" data-mtab="watchlist"><span class="ico">📋</span><span>自選股</span></button>
-    <button class="m-nav-btn" data-mtab="radar"><span class="ico">🎯</span><span>籌碼雷達</span></button>
+    <button class="m-nav-btn" data-mtab="radar"><span class="ico">🎯</span><span>雷達</span></button>
   </nav>
 </div>
 
@@ -895,6 +1086,10 @@
       <label>☁️ 雲端同步密碼 Sync Key（電腦與手機填同一組即可自動同步自選／法說／畫線）</label>
       <input id="syncKeyIn" class="m-input" type="password" placeholder="例如: my-twpro-sync-2026（留空則僅存本機）" />
     </div>
+    <div class="m-field">
+      <label>🏦 主動ETF JSON 網址（選填，留空則自動讀取 ./data/aetf/latest.json）</label>
+      <input id="aetfUrlIn" class="m-input" type="text" placeholder="例如: https://你的帳號.github.io/repo/data/aetf/latest.json" />
+    </div>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
       <div id="apiTestResult" style="font-size:12.5px;color:var(--text-secondary);min-height:18px;"></div>
       <span id="cloudSyncStatusBadge" class="sync-badge">☁️ 雲端同步: 未啟用</span>
@@ -942,6 +1137,32 @@
   </div>
 </div>
 
+<!-- Active ETF Import Modal -->
+<div id="aetfImportModal" class="modal-backdrop">
+  <div class="modal-card">
+    <div class="modal-title">
+      <span>📥 手動匯入／貼上主動ETF每日持股 JSON</span>
+      <button class="action-btn" data-close="aetfImportModal" style="height:28px;padding:0 10px;">✕</button>
+    </div>
+    <p style="color:var(--text-secondary);font-size:12.5px;line-height:1.5;">
+      預設會自動讀取 GitHub Actions 產出的 <code style="color:#93b4ff;">./data/aetf/latest.json</code>；若臨時想匯入自訂快照，可選擇 JSON 檔案或直接貼上內容（儲存於本機瀏覽器）。
+    </p>
+    <div class="m-field">
+      <label>選擇 JSON 檔案（例如 latest.json）</label>
+      <input id="aetfFileIn" type="file" accept=".json,application/json" style="color:var(--text-primary);font-size:13px;" />
+    </div>
+    <div class="m-field">
+      <label>或直接貼上 JSON 內容</label>
+      <textarea id="aetfJsonIn" class="m-textarea" style="min-height:130px;font-family:var(--font-mono);font-size:11.5px;" placeholder='{"schemaVersion":1,"date":"2026-12-29","prevDate":"2026-12-28","etfs":[...]}'></textarea>
+    </div>
+    <div class="modal-actions">
+      <button id="aetfDownloadTplBtn" class="action-btn">📄 下載範本 JSON</button>
+      <button id="aetfResetCustomBtn" class="action-btn" style="color:#fca5a5;">↺ 清除自訂改回自動抓取</button>
+      <button id="aetfConfirmImportBtn" class="action-btn primary">套用匯入資料</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast" class="toast"></div>
 
 <script>
@@ -950,7 +1171,9 @@
 
   const STORE_KEY = 'twpro_v6_state';
   const CACHE_PREFIX = 'twpro_v6_cache_';
+  const AETF_CUSTOM_KEY = 'twpro_v6_aetf_custom';
   const PAD_TOP = 26;
+  const BUILTIN_AETF_DEMO = {"schemaVersion":1,"generatedAt":"2026-12-30T23:04:12+08:00","date":"2026-12-29","prevDate":"2026-12-28","source":"demo-seed","isDemo":true,"usdTwd":32.5,"etfs":[{"code":"00980A","name":"主動野村臺灣優選","shortName":"野村臺灣優選","issuer":"野村投信","market":"TW","unit":"張","asOfDate":"2026-12-29","prevDate":"2026-12-28","netEstValueYi":1.024,"holdingCount":3,"status":"ok","holdings":[{"code":"2330","name":"台積電","action":"add","shares":1580000,"prevShares":1500000,"diffShares":80000,"lots":1580,"prevLots":1500,"diffLots":80,"sharesChgPct":5.33,"weight":9.88,"prevWeight":9.4,"diffWeight":0.48,"price":1050.0,"estValueYi":0.84},{"code":"3443","name":"創意","action":"add","shares":165000,"prevShares":140000,"diffShares":25000,"lots":165,"prevLots":140,"diffLots":25,"sharesChgPct":17.86,"weight":3.46,"prevWeight":2.95,"diffWeight":0.51,"price":1360.0,"estValueYi":0.34},{"code":"2303","name":"聯電","action":"reduce","shares":1850000,"prevShares":2200000,"diffShares":-350000,"lots":1850,"prevLots":2200,"diffLots":-350,"sharesChgPct":-15.91,"weight":1.76,"prevWeight":2.1,"diffWeight":-0.34,"price":44.5,"estValueYi":-0.156}]},{"code":"00981A","name":"主動統一台股增長","shortName":"統一台股增長","issuer":"統一投信","market":"TW","unit":"張","asOfDate":"2026-12-29","prevDate":"2026-12-28","netEstValueYi":-0.994,"holdingCount":4,"status":"ok","holdings":[{"code":"3596","name":"智易","action":"clear","shares":0,"prevShares":360000,"diffShares":-360000,"lots":0,"prevLots":360,"diffLots":-360,"sharesChgPct":-100.0,"weight":0.0,"prevWeight":1.45,"diffWeight":-1.45,"price":165.0,"estValueYi":-0.594},{"code":"2049","name":"上銀","action":"clear","shares":0,"prevShares":220000,"diffShares":-220000,"lots":0,"prevLots":220,"diffLots":-220,"sharesChgPct":-100.0,"weight":0.0,"prevWeight":1.12,"diffWeight":-1.12,"price":260.0,"estValueYi":-0.572},{"code":"6223","name":"旺矽","action":"add","shares":120000,"prevShares":100000,"diffShares":20000,"lots":120,"prevLots":100,"diffLots":20,"sharesChgPct":20.0,"weight":2.78,"prevWeight":2.35,"diffWeight":0.43,"price":860.0,"estValueYi":0.172},{"code":"2330","name":"台積電","action":"hold","shares":1800000,"prevShares":1800000,"diffShares":0,"lots":1800,"prevLots":1800,"diffLots":0,"sharesChgPct":0.0,"weight":9.72,"prevWeight":9.65,"diffWeight":0.07,"price":1050.0,"estValueYi":0.0}]},{"code":"00982A","name":"主動群益台灣強棒","shortName":"群益台灣強棒","issuer":"群益投信","market":"TW","unit":"張","asOfDate":"2026-12-29","prevDate":"2026-12-28","netEstValueYi":-0.356,"holdingCount":4,"status":"ok","holdings":[{"code":"6510","name":"精測","action":"clear","shares":0,"prevShares":27000,"diffShares":-27000,"lots":0,"prevLots":27,"diffLots":-27,"sharesChgPct":-100.0,"weight":0.0,"prevWeight":0.92,"diffWeight":-0.92,"price":810.0,"estValueYi":-0.219},{"code":"5536","name":"聖暉*","action":"add","shares":276000,"prevShares":220000,"diffShares":56000,"lots":276,"prevLots":220,"diffLots":56,"sharesChgPct":25.45,"weight":2.34,"prevWeight":1.85,"diffWeight":0.49,"price":385.0,"estValueYi":0.216},{"code":"3105","name":"穩懋","action":"reduce","shares":364000,"prevShares":620000,"diffShares":-256000,"lots":364,"prevLots":620,"diffLots":-256,"sharesChgPct":-41.29,"weight":1.02,"prevWeight":1.75,"diffWeight":-0.73,"price":138.0,"estValueYi":-0.353},{"code":"2330","name":"台積電","action":"hold","shares":950000,"prevShares":950000,"diffShares":0,"lots":950,"prevLots":950,"diffLots":0,"sharesChgPct":0.0,"weight":8.95,"prevWeight":8.95,"diffWeight":0.0,"price":1050.0,"estValueYi":0.0}]},{"code":"00984A","name":"主動安聯台灣高息","shortName":"安聯台灣高息","issuer":"安聯投信","market":"TW","unit":"張","asOfDate":"2026-12-29","prevDate":"2026-12-28","netEstValueYi":-0.067,"holdingCount":3,"status":"ok","holdings":[{"code":"2886","name":"兆豐金","action":"add","shares":3600000,"prevShares":3200000,"diffShares":400000,"lots":3600,"prevLots":3200,"diffLots":400,"sharesChgPct":12.5,"weight":4.88,"prevWeight":4.35,"diffWeight":0.53,"price":40.4,"estValueYi":0.162},{"code":"2609","name":"陽明","action":"reduce","shares":1100000,"prevShares":1400000,"diffShares":-300000,"lots":1100,"prevLots":1400,"diffLots":-300,"sharesChgPct":-21.43,"weight":1.73,"prevWeight":2.2,"diffWeight":-0.47,"price":76.2,"estValueYi":-0.229},{"code":"2884","name":"玉山金","action":"hold","shares":4100000,"prevShares":4100000,"diffShares":0,"lots":4100,"prevLots":4100,"diffLots":0,"sharesChgPct":0.0,"weight":3.85,"prevWeight":3.85,"diffWeight":0.0,"price":28.1,"estValueYi":0.0}]},{"code":"00985A","name":"主動野村台灣50","shortName":"野村台灣50","issuer":"野村投信","market":"TW","unit":"張","asOfDate":"2026-12-29","prevDate":"2026-12-28","netEstValueYi":5.022,"holdingCount":4,"status":"ok","holdings":[{"code":"2353","name":"宏碁","action":"new","shares":9877000,"prevShares":0,"diffShares":9877000,"lots":9877,"prevLots":0,"diffLots":9877,"sharesChgPct":null,"weight":3.42,"prevWeight":0.0,"diffWeight":3.42,"price":41.5,"estValueYi":4.099},{"code":"3665","name":"貿聯-KY","action":"add","shares":406000,"prevShares":240000,"diffShares":166000,"lots":406,"prevLots":240,"diffLots":166,"sharesChgPct":69.17,"weight":3.64,"prevWeight":2.15,"diffWeight":1.49,"price":610.0,"estValueYi":1.013},{"code":"2027","name":"大成鋼","action":"reduce","shares":1351000,"prevShares":1600000,"diffShares":-249000,"lots":1351,"prevLots":1600,"diffLots":-249,"sharesChgPct":-15.56,"weight":1.67,"prevWeight":1.98,"diffWeight":-0.31,"price":36.2,"estValueYi":-0.09},{"code":"2330","name":"台積電","action":"hold","shares":2600000,"prevShares":2600000,"diffShares":0,"lots":2600,"prevLots":2600,"diffLots":0,"sharesChgPct":0.0,"weight":10.2,"prevWeight":10.2,"diffWeight":0.0,"price":1050.0,"estValueYi":0.0}]},{"code":"00987A","name":"主動台新優勢成長","shortName":"台新優勢成長","issuer":"台新投信","market":"TW","unit":"張","asOfDate":"2026-12-29","prevDate":"2026-12-28","netEstValueYi":0.705,"holdingCount":3,"status":"ok","holdings":[{"code":"3661","name":"世芯-KY","action":"add","shares":118000,"prevShares":95000,"diffShares":23000,"lots":118,"prevLots":95,"diffLots":23,"sharesChgPct":24.21,"weight":5.08,"prevWeight":4.12,"diffWeight":0.96,"price":3050.0,"estValueYi":0.702},{"code":"3324","name":"雙鴻","action":"add","shares":265000,"prevShares":210000,"diffShares":55000,"lots":265,"prevLots":210,"diffLots":55,"sharesChgPct":26.19,"weight":3.02,"prevWeight":2.4,"diffWeight":0.62,"price":685.0,"estValueYi":0.377},{"code":"3037","name":"欣興","action":"reduce","shares":740000,"prevShares":980000,"diffShares":-240000,"lots":740,"prevLots":980,"diffLots":-240,"sharesChgPct":-24.49,"weight":1.98,"prevWeight":2.65,"diffWeight":-0.67,"price":156.0,"estValueYi":-0.374}]},{"code":"00991A","name":"主動復華未來50","shortName":"復華未來50","issuer":"復華投信","market":"TW","unit":"張","asOfDate":"2026-12-29","prevDate":"2026-12-28","netEstValueYi":0.0,"holdingCount":2,"status":"ok","holdings":[{"code":"2330","name":"台積電","action":"hold","shares":1200000,"prevShares":1200000,"diffShares":0,"lots":1200,"prevLots":1200,"diffLots":0,"sharesChgPct":0.0,"weight":9.8,"prevWeight":9.8,"diffWeight":0.0,"price":1050.0,"estValueYi":0.0},{"code":"2454","name":"聯發科","action":"hold","shares":480000,"prevShares":480000,"diffShares":0,"lots":480,"prevLots":480,"diffLots":0,"sharesChgPct":0.0,"weight":6.4,"prevWeight":6.4,"diffWeight":0.0,"price":1350.0,"estValueYi":0.0}]},{"code":"00992A","name":"主動群益科技創新","shortName":"群益科技創新","issuer":"群益投信","market":"TW","unit":"張","asOfDate":"2026-12-29","prevDate":"2026-12-28","netEstValueYi":-0.66,"holdingCount":4,"status":"ok","holdings":[{"code":"2313","name":"華通","action":"new","shares":1900000,"prevShares":0,"diffShares":1900000,"lots":1900,"prevLots":0,"diffLots":1900,"sharesChgPct":null,"weight":3.65,"prevWeight":0.0,"diffWeight":3.65,"price":74.0,"estValueYi":1.406},{"code":"3665","name":"貿聯-KY","action":"clear","shares":0,"prevShares":384000,"diffShares":-384000,"lots":0,"prevLots":384,"diffLots":-384,"sharesChgPct":-100.0,"weight":0.0,"prevWeight":3.95,"diffWeight":-3.95,"price":610.0,"estValueYi":-2.342},{"code":"3653","name":"健策","action":"add","shares":105000,"prevShares":85000,"diffShares":20000,"lots":105,"prevLots":85,"diffLots":20,"sharesChgPct":23.53,"weight":3.84,"prevWeight":3.12,"diffWeight":0.72,"price":1380.0,"estValueYi":0.276},{"code":"3017","name":"奇鋐","action":"hold","shares":410000,"prevShares":410000,"diffShares":0,"lots":410,"prevLots":410,"diffLots":0,"sharesChgPct":0.0,"weight":5.2,"prevWeight":5.2,"diffWeight":0.0,"price":695.0,"estValueYi":0.0}]},{"code":"00400A","name":"主動國泰動能高息","shortName":"國泰動能高息","issuer":"國泰投信","market":"TW","unit":"張","asOfDate":"2026-12-29","prevDate":"2026-12-28","netEstValueYi":0.512,"holdingCount":3,"status":"ok","holdings":[{"code":"5536","name":"聖暉*","action":"add","shares":543000,"prevShares":410000,"diffShares":133000,"lots":543,"prevLots":410,"diffLots":133,"sharesChgPct":32.44,"weight":3.18,"prevWeight":2.4,"diffWeight":0.78,"price":385.0,"estValueYi":0.512},{"code":"2881","name":"富邦金","action":"hold","shares":3100000,"prevShares":3100000,"diffShares":0,"lots":3100,"prevLots":3100,"diffLots":0,"sharesChgPct":0.0,"weight":5.6,"prevWeight":5.6,"diffWeight":0.0,"price":91.2,"estValueYi":0.0},{"code":"2882","name":"國泰金","action":"hold","shares":2900000,"prevShares":2900000,"diffShares":0,"lots":2900,"prevLots":2900,"diffLots":0,"sharesChgPct":0.0,"weight":4.15,"prevWeight":4.15,"diffWeight":0.0,"price":68.8,"estValueYi":0.0}]},{"code":"00401A","name":"主動摩根台灣鑫收","shortName":"摩根台灣鑫收","issuer":"摩根投信","market":"TW","unit":"張","asOfDate":"2026-12-29","prevDate":"2026-12-28","netEstValueYi":0.122,"holdingCount":3,"status":"ok","holdings":[{"code":"2891","name":"中信金","action":"add","shares":4200000,"prevShares":3500000,"diffShares":700000,"lots":4200,"prevLots":3500,"diffLots":700,"sharesChgPct":20.0,"weight":4.96,"prevWeight":4.15,"diffWeight":0.81,"price":38.9,"estValueYi":0.272},{"code":"1216","name":"統一","action":"reduce","shares":920000,"prevShares":1100000,"diffShares":-180000,"lots":920,"prevLots":1100,"diffLots":-180,"sharesChgPct":-16.36,"weight":2.06,"prevWeight":2.48,"diffWeight":-0.42,"price":83.2,"estValueYi":-0.15},{"code":"2412","name":"中華電","action":"hold","shares":1600000,"prevShares":1600000,"diffShares":0,"lots":1600,"prevLots":1600,"diffLots":0,"sharesChgPct":0.0,"weight":5.2,"prevWeight":5.2,"diffWeight":0.0,"price":124.5,"estValueYi":0.0}]},{"code":"00403A","name":"主動統一升級50","shortName":"統一升級50","issuer":"統一投信","market":"TW","unit":"張","asOfDate":"2026-12-29","prevDate":"2026-12-28","netEstValueYi":1.934,"holdingCount":9,"status":"ok","holdings":[{"code":"2891","name":"中信金","action":"new","shares":1500000,"prevShares":0,"diffShares":1500000,"lots":1500,"prevLots":0,"diffLots":1500,"sharesChgPct":null,"weight":3.25,"prevWeight":0.0,"diffWeight":3.25,"price":38.9,"estValueYi":0.584},{"code":"2308","name":"台達電","action":"new","shares":50000,"prevShares":0,"diffShares":50000,"lots":50,"prevLots":0,"diffLots":50,"sharesChgPct":null,"weight":2.65,"prevWeight":0.0,"diffWeight":2.65,"price":940.0,"estValueYi":0.47},{"code":"2313","name":"華通","action":"new","shares":500000,"prevShares":0,"diffShares":500000,"lots":500,"prevLots":0,"diffLots":500,"sharesChgPct":null,"weight":2.12,"prevWeight":0.0,"diffWeight":2.12,"price":74.0,"estValueYi":0.37},{"code":"2059","name":"川湖","action":"new","shares":17000,"prevShares":0,"diffShares":17000,"lots":17,"prevLots":0,"diffLots":17,"sharesChgPct":null,"weight":1.48,"prevWeight":0.0,"diffWeight":1.48,"price":1580.0,"estValueYi":0.269},{"code":"6285","name":"啟碁","action":"clear","shares":0,"prevShares":190000,"diffShares":-190000,"lots":0,"prevLots":190,"diffLots":-190,"sharesChgPct":-100.0,"weight":0.0,"prevWeight":1.42,"diffWeight":-1.42,"price":148.0,"estValueYi":-0.281},{"code":"6196","name":"帆宣","action":"clear","shares":0,"prevShares":1000,"diffShares":-1000,"lots":0,"prevLots":1,"diffLots":-1,"sharesChgPct":-100.0,"weight":0.0,"prevWeight":0.01,"diffWeight":-0.01,"price":162.0,"estValueYi":-0.002},{"code":"2345","name":"智邦","action":"add","shares":370000,"prevShares":260000,"diffShares":110000,"lots":370,"prevLots":260,"diffLots":110,"sharesChgPct":42.31,"weight":6.85,"prevWeight":5.1,"diffWeight":1.75,"price":1580.0,"estValueYi":1.738},{"code":"8299","name":"群聯","action":"add","shares":101000,"prevShares":92000,"diffShares":9000,"lots":101,"prevLots":92,"diffLots":9,"sharesChgPct":9.78,"weight":3.16,"prevWeight":2.88,"diffWeight":0.28,"price":560.0,"estValueYi":0.05},{"code":"6805","name":"富世達","action":"reduce","shares":160000,"prevShares":320000,"diffShares":-160000,"lots":160,"prevLots":320,"diffLots":-160,"sharesChgPct":-50.0,"weight":1.28,"prevWeight":2.55,"diffWeight":-1.27,"price":790.0,"estValueYi":-1.264}]},{"code":"00406A","name":"主動中信台灣收益","shortName":"中信台灣收益","issuer":"中國信託投信","market":"TW","unit":"張","asOfDate":"2026-12-29","prevDate":"2026-12-28","netEstValueYi":24.583,"holdingCount":14,"status":"ok","holdings":[{"code":"2345","name":"智邦","action":"add","shares":700000,"prevShares":420000,"diffShares":280000,"lots":700,"prevLots":420,"diffLots":280,"sharesChgPct":66.67,"weight":5.95,"prevWeight":3.8,"diffWeight":2.15,"price":1580.0,"estValueYi":4.424},{"code":"2330","name":"台積電","action":"add","shares":2750000,"prevShares":2400000,"diffShares":350000,"lots":2750,"prevLots":2400,"diffLots":350,"sharesChgPct":14.58,"weight":8.95,"prevWeight":7.8,"diffWeight":1.15,"price":1050.0,"estValueYi":3.675},{"code":"2308","name":"台達電","action":"add","shares":1200000,"prevShares":900000,"diffShares":300000,"lots":1200,"prevLots":900,"diffLots":300,"sharesChgPct":33.33,"weight":5.42,"prevWeight":4.1,"diffWeight":1.32,"price":940.0,"estValueYi":2.82},{"code":"2454","name":"聯發科","action":"add","shares":830000,"prevShares":650000,"diffShares":180000,"lots":830,"prevLots":650,"diffLots":180,"sharesChgPct":27.69,"weight":6.45,"prevWeight":5.1,"diffWeight":1.35,"price":1350.0,"estValueYi":2.43},{"code":"2317","name":"鴻海","action":"add","shares":4400000,"prevShares":3200000,"diffShares":1200000,"lots":4400,"prevLots":3200,"diffLots":1200,"sharesChgPct":37.5,"weight":5.6,"prevWeight":4.2,"diffWeight":1.4,"price":198.0,"estValueYi":2.376},{"code":"6223","name":"旺矽","action":"add","shares":560000,"prevShares":310000,"diffShares":250000,"lots":560,"prevLots":310,"diffLots":250,"sharesChgPct":80.65,"weight":3.45,"prevWeight":1.95,"diffWeight":1.5,"price":860.0,"estValueYi":2.15},{"code":"2382","name":"廣達","action":"add","shares":2100000,"prevShares":1500000,"diffShares":600000,"lots":2100,"prevLots":1500,"diffLots":600,"sharesChgPct":40.0,"weight":4.7,"prevWeight":3.4,"diffWeight":1.3,"price":295.0,"estValueYi":1.77},{"code":"3017","name":"奇鋐","action":"add","shares":790000,"prevShares":540000,"diffShares":250000,"lots":790,"prevLots":540,"diffLots":250,"sharesChgPct":46.3,"weight":3.92,"prevWeight":2.75,"diffWeight":1.17,"price":695.0,"estValueYi":1.738},{"code":"6669","name":"緯穎","action":"add","shares":165000,"prevShares":110000,"diffShares":55000,"lots":165,"prevLots":110,"diffLots":55,"sharesChgPct":50.0,"weight":2.76,"prevWeight":1.85,"diffWeight":0.91,"price":2480.0,"estValueYi":1.364},{"code":"2383","name":"台光電","action":"add","shares":680000,"prevShares":480000,"diffShares":200000,"lots":680,"prevLots":480,"diffLots":200,"sharesChgPct":41.67,"weight":3.04,"prevWeight":2.15,"diffWeight":0.89,"price":618.0,"estValueYi":1.236},{"code":"2357","name":"華碩","action":"add","shares":520000,"prevShares":380000,"diffShares":140000,"lots":520,"prevLots":380,"diffLots":140,"sharesChgPct":36.84,"weight":2.85,"prevWeight":2.1,"diffWeight":0.75,"price":720.0,"estValueYi":1.008},{"code":"2603","name":"長榮","action":"add","shares":1560000,"prevShares":1200000,"diffShares":360000,"lots":1560,"prevLots":1200,"diffLots":360,"sharesChgPct":30.0,"weight":2.9,"prevWeight":2.25,"diffWeight":0.65,"price":224.0,"estValueYi":0.806},{"code":"2881","name":"富邦金","action":"add","shares":3600000,"prevShares":2800000,"diffShares":800000,"lots":3600,"prevLots":2800,"diffLots":800,"sharesChgPct":28.57,"weight":3.08,"prevWeight":2.4,"diffWeight":0.68,"price":91.2,"estValueYi":0.73},{"code":"1476","name":"儒鴻","action":"reduce","shares":220000,"prevShares":580000,"diffShares":-360000,"lots":220,"prevLots":580,"diffLots":-360,"sharesChgPct":-62.07,"weight":0.62,"prevWeight":1.62,"diffWeight":-1.0,"price":540.0,"estValueYi":-1.944}]},{"code":"00983A","name":"主動中信ARK創新","shortName":"中信ARK創新","issuer":"中國信託投信","market":"US","unit":"股","asOfDate":"2026-12-29","prevDate":"2026-12-28","netEstValueYi":0.003,"holdingCount":4,"status":"ok","holdings":[{"code":"ROKU","name":"Roku Inc.","action":"clear","shares":0,"prevShares":42000,"diffShares":-42000,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":-100.0,"weight":0.0,"prevWeight":2.15,"diffWeight":-2.15,"price":74.0,"estValueYi":-1.01},{"code":"TSLA","name":"Tesla Inc.","action":"add","shares":54500,"prevShares":48000,"diffShares":6500,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":13.54,"weight":10.35,"prevWeight":9.15,"diffWeight":1.2,"price":425.0,"estValueYi":0.898},{"code":"PLTR","name":"Palantir Tech","action":"add","shares":145000,"prevShares":120000,"diffShares":25000,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":20.83,"weight":6.95,"prevWeight":5.8,"diffWeight":1.15,"price":78.5,"estValueYi":0.638},{"code":"COIN","name":"Coinbase Global","action":"reduce","shares":29000,"prevShares":35000,"diffShares":-6000,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":-17.14,"weight":3.68,"prevWeight":4.45,"diffWeight":-0.77,"price":268.0,"estValueYi":-0.523}]},{"code":"00986A","name":"主動台新龍頭成長","shortName":"台新龍頭成長","issuer":"台新投信","market":"US","unit":"股","asOfDate":"2026-12-29","prevDate":"2026-12-28","netEstValueYi":1.909,"holdingCount":4,"status":"ok","holdings":[{"code":"TSM","name":"TSMC ADR","action":"new","shares":18000,"prevShares":0,"diffShares":18000,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":null,"weight":2.1,"prevWeight":0.0,"diffWeight":2.1,"price":202.0,"estValueYi":1.182},{"code":"NVDA","name":"NVIDIA Corp.","action":"add","shares":108000,"prevShares":95000,"diffShares":13000,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":13.68,"weight":9.95,"prevWeight":8.85,"diffWeight":1.1,"price":138.0,"estValueYi":0.583},{"code":"MSFT","name":"Microsoft Corp.","action":"add","shares":34500,"prevShares":32000,"diffShares":2500,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":7.81,"weight":7.72,"prevWeight":7.2,"diffWeight":0.52,"price":430.0,"estValueYi":0.349},{"code":"AAPL","name":"Apple Inc.","action":"reduce","shares":38500,"prevShares":41000,"diffShares":-2500,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":-6.1,"weight":4.96,"prevWeight":5.3,"diffWeight":-0.34,"price":252.0,"estValueYi":-0.205}]},{"code":"00988A","name":"主動統一全球創新","shortName":"統一全球創新","issuer":"統一投信","market":"US","unit":"股","asOfDate":"2026-12-29","prevDate":"2026-12-28","netEstValueYi":1.264,"holdingCount":4,"status":"ok","holdings":[{"code":"META","name":"Meta Platforms","action":"add","shares":18200,"prevShares":16000,"diffShares":2200,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":13.75,"weight":6.18,"prevWeight":5.45,"diffWeight":0.73,"price":608.0,"estValueYi":0.435},{"code":"AVGO","name":"Broadcom Inc.","action":"add","shares":33500,"prevShares":28000,"diffShares":5500,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":19.64,"weight":7.28,"prevWeight":6.1,"diffWeight":1.18,"price":238.0,"estValueYi":0.425},{"code":"NVDA","name":"NVIDIA Corp.","action":"add","shares":91000,"prevShares":82000,"diffShares":9000,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":10.98,"weight":9.25,"prevWeight":8.4,"diffWeight":0.85,"price":138.0,"estValueYi":0.404},{"code":"AMZN","name":"Amazon.com","action":"hold","shares":36000,"prevShares":36000,"diffShares":0,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":0.0,"weight":4.8,"prevWeight":4.8,"diffWeight":0.0,"price":224.0,"estValueYi":0.0}]},{"code":"00989A","name":"主動摩根大美國領先科技","shortName":"摩根美國科技","issuer":"摩根投信","market":"US","unit":"股","asOfDate":"2026-12-29","prevDate":"2026-12-28","netEstValueYi":0.481,"holdingCount":4,"status":"ok","holdings":[{"code":"INTC","name":"Intel Corp.","action":"clear","shares":0,"prevShares":55000,"diffShares":-55000,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":-100.0,"weight":0.0,"prevWeight":1.05,"diffWeight":-1.05,"price":20.5,"estValueYi":-0.366},{"code":"NVDA","name":"NVIDIA Corp.","action":"add","shares":122000,"prevShares":110000,"diffShares":12000,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":10.91,"weight":10.55,"prevWeight":9.6,"diffWeight":0.95,"price":138.0,"estValueYi":0.538},{"code":"AVGO","name":"Broadcom Inc.","action":"add","shares":26000,"prevShares":22000,"diffShares":4000,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":18.18,"weight":6.32,"prevWeight":5.35,"diffWeight":0.97,"price":238.0,"estValueYi":0.309},{"code":"MSFT","name":"Microsoft Corp.","action":"hold","shares":29000,"prevShares":29000,"diffShares":0,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":0.0,"weight":7.8,"prevWeight":7.8,"diffWeight":0.0,"price":430.0,"estValueYi":0.0}]},{"code":"00990A","name":"主動元大AI新經濟","shortName":"元大AI新經濟","issuer":"元大投信","market":"US","unit":"股","asOfDate":"2026-12-29","prevDate":"2026-12-28","netEstValueYi":1.216,"holdingCount":4,"status":"ok","holdings":[{"code":"PLTR","name":"Palantir Tech","action":"add","shares":118000,"prevShares":95000,"diffShares":23000,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":24.21,"weight":5.08,"prevWeight":4.1,"diffWeight":0.98,"price":78.5,"estValueYi":0.587},{"code":"NVDA","name":"NVIDIA Corp.","action":"add","shares":148000,"prevShares":135000,"diffShares":13000,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":9.63,"weight":10.05,"prevWeight":9.2,"diffWeight":0.85,"price":138.0,"estValueYi":0.583},{"code":"TSM","name":"TSMC ADR","action":"add","shares":29000,"prevShares":24000,"diffShares":5000,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":20.83,"weight":4.62,"prevWeight":3.85,"diffWeight":0.77,"price":202.0,"estValueYi":0.328},{"code":"AMD","name":"AMD Inc.","action":"reduce","shares":24000,"prevShares":31000,"diffShares":-7000,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":-22.58,"weight":2.12,"prevWeight":2.75,"diffWeight":-0.63,"price":124.0,"estValueYi":-0.282}]}],"meta":{"totalEtfs":17,"twCount":12,"usCount":5,"errors":[]}};
 
   const FIB_LEVELS = [
     { ratio: 0,     label: '0',     color: '#94a3b8', on: true,  priority: 1 },
@@ -1074,7 +1297,24 @@
     { code: '00878', name: '國泰永續高股息', sector: '熱門ETF', cap: 3680, turn: 54, base: 22.5 },
     { code: '00919', name: '群益台灣精選高息', sector: '熱門ETF', cap: 2950, turn: 58, base: 23.5 },
     { code: '00929', name: '復華台灣科技優息', sector: '熱門ETF', cap: 2580, turn: 42, base: 18.6 },
-    { code: '006208', name: '富邦台50', sector: '熱門ETF', cap: 1980, turn: 28, base: 114 }
+    { code: '006208', name: '富邦台50', sector: '熱門ETF', cap: 1980, turn: 28, base: 114 },
+    { code: '00980A', name: '主動野村臺灣優選', sector: '主動ETF', cap: 280, turn: 16, base: 11.2 },
+    { code: '00981A', name: '主動統一台股增長', sector: '主動ETF', cap: 420, turn: 28, base: 12.8 },
+    { code: '00982A', name: '主動群益台灣強棒', sector: '主動ETF', cap: 340, turn: 22, base: 11.9 },
+    { code: '00983A', name: '主動中信ARK創新', sector: '主動ETF', cap: 190, turn: 12, base: 10.6 },
+    { code: '00984A', name: '主動安聯台灣高息', sector: '主動ETF', cap: 230, turn: 14, base: 10.3 },
+    { code: '00985A', name: '主動野村台灣50', sector: '主動ETF', cap: 310, turn: 18, base: 11.4 },
+    { code: '00986A', name: '主動台新龍頭成長', sector: '主動ETF', cap: 160, turn: 9, base: 10.4 },
+    { code: '00987A', name: '主動台新優勢成長', sector: '主動ETF', cap: 145, turn: 8, base: 10.9 },
+    { code: '00988A', name: '主動統一全球創新', sector: '主動ETF', cap: 210, turn: 13, base: 11.1 },
+    { code: '00989A', name: '主動摩根大美國領先科技', sector: '主動ETF', cap: 175, turn: 10, base: 10.8 },
+    { code: '00990A', name: '主動元大AI新經濟', sector: '主動ETF', cap: 260, turn: 15, base: 11.3 },
+    { code: '00991A', name: '主動復華未來50', sector: '主動ETF', cap: 195, turn: 11, base: 10.5 },
+    { code: '00992A', name: '主動群益科技創新', sector: '主動ETF', cap: 240, turn: 14, base: 11.6 },
+    { code: '00400A', name: '主動國泰動能高息', sector: '主動ETF', cap: 220, turn: 13, base: 10.2 },
+    { code: '00401A', name: '主動摩根台灣鑫收', sector: '主動ETF', cap: 185, turn: 10, base: 10.1 },
+    { code: '00403A', name: '主動統一升級50', sector: '主動ETF', cap: 295, turn: 19, base: 10.7 },
+    { code: '00406A', name: '主動中信台灣收益', sector: '主動ETF', cap: 380, turn: 24, base: 10.5 }
   ];
 
   const DEFAULT_WATCHLIST = ['2308', '2345', '2454', '2357', '8299', '6449', '3406', '2330', '0050', '0056', '00878', '00919'];
@@ -1387,7 +1627,7 @@
 
   /* State & Safe Storage */
   const state = {
-    code: '2308', tf: '1D', adjusted: true, showDeduction: true, layout: 'tb',
+    code: '2308', tf: '1D', adjusted: true, showDeduction: true, layout: 'tb', lastChartLayout: 'tb',
     mobileTab: 'chart', mobileSubKey: 'vol', touchScrubMode: false, isTouchScrubbing: false,
     colorScheme: 'tw', hmWeight: 'cap', hmSector: null, hmRects: [], hmHoverCode: null, hmDate: '',
     overlays: { ma5: true, ma10: true, ma20: true, ma60: true, ema20: false, boll: false, cyq: true },
@@ -1397,7 +1637,13 @@
     instFilter: { foreign: true, trust: true, dealer: true },
     whaleMode: '400', cyqMode: 'cyq', cyqColorMode: 'tw',
     watchlist: [...DEFAULT_WATCHLIST],
-    api: { finmindToken: '', workerUrl: '', syncKey: '' },
+    api: { finmindToken: '', workerUrl: '', syncKey: '', aetfUrl: '' },
+    aetf: {
+      data: null, dates: [], selectedDate: 'latest', sourceLabel: 'demo',
+      market: 'ALL', view: 'overview', onlyWatchlist: false, onlyNewClear: false,
+      query: '', sortBy: 'estValue', rankSide: 'all',
+      expandedEtfs: {}, detailMode: {}, detailSort: {}
+    },
     lastSyncedAt: 0, syncTimer: null, isApplyingCloud: false,
     isUpdating: false, activeFetchCode: null, abortCtrl: null,
     tool: 'crosshair', magnet: true, bars: [], ind: {},
@@ -1437,6 +1683,7 @@
         if (s.subActive) Object.assign(state.subActive, s.subActive);
         if (s.subHeights) Object.assign(state.subHeights, s.subHeights);
         if (s.layout) state.layout = s.layout;
+        if (s.lastChartLayout && s.lastChartLayout !== 'aetf') state.lastChartLayout = s.lastChartLayout;
         if (typeof s.adjusted === 'boolean') state.adjusted = s.adjusted;
         if (typeof s.showDeduction === 'boolean') state.showDeduction = s.showDeduction;
         if (s.api) Object.assign(state.api, s.api);
@@ -1467,7 +1714,8 @@
       localStorage.setItem(STORE_KEY, JSON.stringify({
         drawings: state.drawings, earningsCalls: state.earningsCalls, watchlist: state.watchlist,
         subOrder: state.subOrder, subActive: state.subActive, subHeights: state.subHeights,
-        layout: state.layout, adjusted: state.adjusted, showDeduction: state.showDeduction, api: state.api
+        layout: state.layout, lastChartLayout: state.lastChartLayout,
+        adjusted: state.adjusted, showDeduction: state.showDeduction, api: state.api
       }));
     } catch {}
     if (!skipCloud && !state.isApplyingCloud) {
@@ -2586,6 +2834,7 @@
     if (state.overlays.ma60 && state.ind.ma60[idx] != null)   ma.push(`<span style="color:#38bdf8">MA60 ${fmtPrice(state.ind.ma60[idx])}</span>`);
     if (state.overlays.ema20 && state.ind.ema20[idx] != null) ma.push(`<span style="color:#f472b6">EMA20 ${fmtPrice(state.ind.ema20[idx])}</span>`);
     document.getElementById('hudMa').innerHTML = ma.join('');
+    updateHudAetfBadge(state.code);
   }
 
   /* Sub-Charts */
@@ -3167,6 +3416,11 @@
             <li><b>斐波那契回撤</b>：預設由<b>波段低點（100%）拉向波段高點（0%）</b>，支援兩點點擊畫線、⚡ Auto-Fib 自動偵測波段端點，以及與 CYQ 籌碼支撐／壓力 ±2% 共振警示。</li>
             <li><b>1/3 底部抽屜與雙軌法說直達（v6.5）</b>：底部抽屜預設佔比 1/3（可拖曳頂緣調整高度），開著抽屜時上方 K 線仍可自由拖曳與放大縮小；支援透過 Worker 自動抓取上市／上櫃 MOPS 簡報 PDF，並提供「📄 開啟最新簡報 PDF」、「🐕 財報狗法說頁」與「🎙 AlphaMemo」一鍵直達，點擊 K 線上的 🚩法 旗標可編輯紀要並複製 AI 彙整 Prompt。</li>
           </ul>
+          <h4>4. 主動式 ETF 每日持股進出追蹤（v6.9 新增）</h4>
+          <ul>
+            <li><b>台股＋海外美股全涵蓋</b>：電腦版點頂部 <b>「🏦 主動ETF」</b>、手機版點底部 <b>「🏦 主動ETF」</b> 即可檢視全部已掛牌主動式 ETF（台股 12 檔＋海外/美股 5 檔，並支援自動探索新掛牌 <code>00xxxA</code>）每日進出增減張數／股數、持股數增減比例（%）與權重變動（Δ%）。</li>
+            <li><b>GitHub Actions 自動更新與手動匯入</b>：搭配專案內建的 <code>scripts/fetch_active_etfs.py</code> 與 <code>.github/workflows/update-active-etfs.yml</code>，每個交易日盤後自動產出 <code>data/aetf/latest.json</code>；亦支援手動匯入 JSON 與複製 AI 彙整 Prompt，點擊任一台股代號可直達該股 K 線圖。</li>
+          </ul>
         </div>`;
     }
   }
@@ -3294,6 +3548,705 @@
     btn.textContent = inWl ? '★ 已自選' : '☆ 自選';
   }
 
+  /* Active ETF Daily Holdings Tracker (v6.9) */
+  function fmtAetfQty(h, signed = true, unit = '張') {
+    const isTw = unit === '張';
+    const raw = isTw ? (h.diffLots ?? (h.diffShares / 1000)) : h.diffShares;
+    const n = Number(raw || 0);
+    const absStr = isTw
+      ? (Math.abs(n) % 1 === 0 ? Math.abs(n).toLocaleString() : Math.abs(n).toFixed(1))
+      : Math.abs(Math.round(n)).toLocaleString();
+    const s = signed ? (n > 0 ? '+' : (n < 0 ? '-' : '')) : '';
+    return `${s}${absStr}`;
+  }
+  function fmtAetfTotalQty(h, unit = '張') {
+    const isTw = unit === '張';
+    const n = Number(isTw ? (h.lots ?? (h.shares / 1000)) : h.shares) || 0;
+    return isTw
+      ? (n % 1 === 0 ? n.toLocaleString() : n.toFixed(1))
+      : Math.round(n).toLocaleString();
+  }
+  function fmtAetfWeightDelta(dw) {
+    const n = Number(dw);
+    if (!Number.isFinite(n)) return '--';
+    return `${n > 0 ? '+' : ''}${n.toFixed(2)}%`;
+  }
+  function fmtAetfSharesPct(p, action) {
+    if (action === 'new') return '新建倉';
+    if (action === 'clear') return '-100%';
+    const n = Number(p);
+    if (!Number.isFinite(n)) return '--';
+    return `${n > 0 ? '+' : ''}${n.toFixed(1)}%`;
+  }
+  function fmtYi(v) {
+    const n = Number(v);
+    if (!Number.isFinite(n)) return '--';
+    if (Math.abs(n) < 0.01) return '約 0';
+    return `${n > 0 ? '+' : ''}${n.toFixed(2)} 億`;
+  }
+  function aetfShortDate(d) {
+    return (typeof d === 'string' && d.length >= 10) ? d.slice(5).replace('-', '/') : (d || '--');
+  }
+  function aetfActionLabel(a) {
+    if (a === 'new') return '新建倉';
+    if (a === 'add') return '加碼';
+    if (a === 'reduce') return '減碼';
+    if (a === 'clear') return '清倉';
+    return '持平';
+  }
+  function aetfActionCls(a) {
+    return (a === 'new' || a === 'add') ? 'txt-up' : ((a === 'reduce' || a === 'clear') ? 'txt-down' : 'txt-flat');
+  }
+  function isValidAetfPayload(obj) {
+    return !!(obj && typeof obj === 'object' && Array.isArray(obj.etfs));
+  }
+  function normalizeAetfPayload(obj) {
+    const etfs = (obj.etfs || []).map(e => {
+      const mkt = e.market === 'US' ? 'US' : 'TW';
+      return {
+        ...e,
+        market: mkt,
+        unit: e.unit || (mkt === 'TW' ? '張' : '股'),
+        shortName: e.shortName || String(e.name || e.code).replace(/^主動/, ''),
+        holdings: Array.isArray(e.holdings) ? e.holdings : []
+      };
+    });
+    return {
+      schemaVersion: obj.schemaVersion || 1,
+      generatedAt: obj.generatedAt || '',
+      date: obj.date || todayStr(),
+      prevDate: obj.prevDate || '',
+      source: obj.source || 'unknown',
+      isDemo: !!obj.isDemo,
+      usdTwd: Number(obj.usdTwd) || 32.5,
+      etfs,
+      meta: obj.meta || { totalEtfs: etfs.length, twCount: etfs.filter(x => x.market === 'TW').length, usCount: etfs.filter(x => x.market === 'US').length, errors: [] }
+    };
+  }
+  function loadCustomAetf() {
+    try {
+      const raw = localStorage.getItem(AETF_CUSTOM_KEY);
+      if (!raw) return null;
+      const obj = JSON.parse(raw);
+      return isValidAetfPayload(obj) ? normalizeAetfPayload(obj) : null;
+    } catch { return null; }
+  }
+  function updateAetfDateDropdown() {
+    const sel = document.getElementById('aetfDateSelect');
+    if (!sel) return;
+    const cur = state.aetf.selectedDate || 'latest';
+    const dLatest = state.aetf.data?.date || '';
+    const opts = [`<option value="latest">最新快照${dLatest ? ` (${aetfShortDate(dLatest)})` : ''}</option>`];
+    (state.aetf.dates || []).forEach(d => {
+      opts.push(`<option value="${escHtml(d)}">${escHtml(d)}</option>`);
+    });
+    sel.innerHTML = opts.join('');
+    sel.value = [...sel.options].some(o => o.value === cur) ? cur : 'latest';
+  }
+  function updateAetfStatusBadge() {
+    const badge = document.getElementById('aetfStatusBadge');
+    if (!badge) return;
+    const lbl = state.aetf.sourceLabel;
+    const d = state.aetf.data;
+    const pair = d ? `${aetfShortDate(d.date)}${d.prevDate ? ` vs ${aetfShortDate(d.prevDate)}` : ''}` : '--';
+    if (lbl === 'live') {
+      badge.className = 'aetf-status live num';
+      badge.textContent = `🟢 自動更新 (${pair})`;
+    } else if (lbl === 'custom') {
+      badge.className = 'aetf-status custom num';
+      badge.textContent = `🔵 手動匯入 (${pair})`;
+    } else {
+      badge.className = 'aetf-status demo num';
+      badge.textContent = `🟡 離線示範 (${pair})`;
+    }
+  }
+  async function tryFetchJson(url, timeoutMs = 8000) {
+    const res = await fetchWithTimeout(url, { cache: 'no-store' }, timeoutMs);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+  }
+  async function fetchActiveEtfData(dateKey = 'latest', force = false, silent = true) {
+    const customUrl = (state.api.aetfUrl || '').trim();
+    const wkBase = (state.api.workerUrl || '').trim().replace(/\/+$/, '');
+    const isHttp = location.protocol === 'http:' || location.protocol === 'https:';
+    const candidates = [];
+
+    if (customUrl) {
+      if (dateKey !== 'latest' && /latest\.json(\?.*)?$/i.test(customUrl)) {
+        candidates.push({ url: customUrl.replace(/latest\.json/i, `history/${encodeURIComponent(dateKey)}.json`), src: 'live' });
+      } else {
+        candidates.push({ url: customUrl, src: 'live' });
+      }
+    }
+    if (isHttp) {
+      const relPath = dateKey === 'latest'
+        ? './data/aetf/latest.json'
+        : `./data/aetf/history/${encodeURIComponent(dateKey)}.json`;
+      candidates.push({ url: relPath, src: 'live' });
+    }
+    if (wkBase) {
+      const q = dateKey !== 'latest' ? `?date=${encodeURIComponent(dateKey)}` : '';
+      candidates.push({ url: `${wkBase}/aetf${q}`, src: 'live' });
+    }
+
+    let loaded = null, srcLabel = 'demo', indexBase = null;
+    for (const c of candidates) {
+      try {
+        const json = await tryFetchJson(c.url, 8000);
+        if (isValidAetfPayload(json)) {
+          loaded = normalizeAetfPayload(json);
+          srcLabel = loaded.isDemo ? 'demo' : c.src;
+          if (/latest\.json/i.test(c.url)) indexBase = c.url.replace(/latest\.json.*$/i, 'index.json');
+          else if (/\/history\//i.test(c.url)) indexBase = c.url.replace(/\/history\/.*$/i, '/index.json');
+          break;
+        }
+      } catch {}
+    }
+
+    if (indexBase) {
+      try {
+        const idxJson = await tryFetchJson(indexBase, 5000);
+        if (idxJson && Array.isArray(idxJson.dates)) state.aetf.dates = idxJson.dates;
+      } catch {}
+    }
+
+    if (!loaded) {
+      const saved = loadCustomAetf();
+      if (saved) { loaded = saved; srcLabel = 'custom'; }
+      else { loaded = normalizeAetfPayload(BUILTIN_AETF_DEMO); srcLabel = 'demo'; }
+    } else if (loaded.isDemo && !force) {
+      const saved = loadCustomAetf();
+      if (saved) { loaded = saved; srcLabel = 'custom'; }
+    }
+
+    state.aetf.data = loaded;
+    state.aetf.selectedDate = dateKey;
+    state.aetf.sourceLabel = srcLabel;
+    updateAetfDateDropdown();
+    updateAetfStatusBadge();
+    updateHudAetfBadge(state.code);
+    if (state.layout === 'aetf' || state.mobileTab === 'aetf') renderAetfPage();
+    if (!silent) {
+      toast(srcLabel === 'live' ? `✅ 已載入主動ETF資料 (${loaded.date})` : (srcLabel === 'custom' ? `🔵 已載入手動匯入快照 (${loaded.date})` : `🟡 目前顯示離線示範快照 (${loaded.date})`));
+    }
+  }
+
+  function computeAetfAggregates() {
+    const data = state.aetf.data;
+    const empty = { filteredEtfs: [], coBuy: [], coSell: [], opposite: [], stockRanking: [], kpi: { etfCount: 0, activeEtfCount: 0, netYi: 0, newCount: 0, clearCount: 0, coBuyCount: 0, oppositeCount: 0 } };
+    if (!data || !Array.isArray(data.etfs)) return empty;
+
+    const mkt = state.aetf.market;
+    const q = (state.aetf.query || '').trim().toLowerCase();
+    const onlyWl = state.aetf.onlyWatchlist;
+    const onlyNC = state.aetf.onlyNewClear;
+
+    const marketEtfs = data.etfs.filter(e => mkt === 'ALL' || e.market === mkt);
+    const filteredEtfs = [];
+    const byStock = {};
+
+    let newCount = 0, clearCount = 0, activeEtfCount = 0, totalNetYi = 0;
+
+    marketEtfs.forEach(etf => {
+      const etfMatch = !q || etf.code.toLowerCase().includes(q) || (etf.name || '').toLowerCase().includes(q) || (etf.shortName || '').toLowerCase().includes(q) || (etf.issuer || '').toLowerCase().includes(q);
+      const changed = (etf.holdings || []).filter(h => h.action !== 'hold');
+      if (changed.length > 0) activeEtfCount++;
+      totalNetYi += Number(etf.netEstValueYi || 0);
+
+      const visHoldings = (etf.holdings || []).filter(h => {
+        if (onlyWl && !state.watchlist.includes(h.code)) return false;
+        if (onlyNC && h.action !== 'new' && h.action !== 'clear') return false;
+        if (q && !etfMatch) {
+          const hit = (h.code || '').toLowerCase().includes(q) || (h.name || '').toLowerCase().includes(q);
+          if (!hit) return false;
+        }
+        return true;
+      });
+      const visChanged = visHoldings.filter(h => h.action !== 'hold');
+      if (!q && !onlyWl && !onlyNC) filteredEtfs.push({ ...etf, visHoldings, visChanged });
+      else if (etfMatch || visChanged.length > 0 || visHoldings.length > 0) {
+        filteredEtfs.push({ ...etf, visHoldings, visChanged });
+      }
+
+      visChanged.forEach(h => {
+        if (h.action === 'new') newCount++;
+        if (h.action === 'clear') clearCount++;
+
+        const key = `${etf.market}:${h.code}`;
+        if (!byStock[key]) {
+          byStock[key] = {
+            code: h.code, name: h.name || h.code, market: etf.market, unit: etf.unit,
+            price: h.price, netQty: 0, estYi: 0, hasEst: false,
+            sumDiffWeight: 0, maxAbsPct: 0, maxPctVal: null,
+            buyEtfs: [], sellEtfs: [], entries: []
+          };
+        }
+        const agg = byStock[key];
+        const qtyDelta = etf.market === 'TW' ? Number(h.diffLots ?? (h.diffShares / 1000)) : Number(h.diffShares || 0);
+        agg.netQty += qtyDelta;
+        if (h.estValueYi != null && Number.isFinite(Number(h.estValueYi))) {
+          agg.estYi += Number(h.estValueYi);
+          agg.hasEst = true;
+        }
+        agg.sumDiffWeight += Number(h.diffWeight || 0);
+        if (h.sharesChgPct != null && Number.isFinite(Number(h.sharesChgPct))) {
+          if (Math.abs(Number(h.sharesChgPct)) >= agg.maxAbsPct) {
+            agg.maxAbsPct = Math.abs(Number(h.sharesChgPct));
+            agg.maxPctVal = Number(h.sharesChgPct);
+          }
+        }
+        const ent = { etfCode: etf.code, etfShort: etf.shortName, unit: etf.unit, action: h.action, qtyDelta, diffWeight: h.diffWeight, sharesChgPct: h.sharesChgPct, estValueYi: h.estValueYi, weight: h.weight, h };
+        agg.entries.push(ent);
+        if (h.action === 'new' || h.action === 'add') agg.buyEtfs.push(ent);
+        if (h.action === 'clear' || h.action === 'reduce') agg.sellEtfs.push(ent);
+      });
+    });
+
+    const allAgg = Object.values(byStock);
+    const coBuy = allAgg
+      .filter(s => s.buyEtfs.length >= 2)
+      .sort((a, b) => (b.buyEtfs.length - a.buyEtfs.length) || (b.estYi - a.estYi) || (b.netQty - a.netQty));
+    const coSell = allAgg
+      .filter(s => s.sellEtfs.length >= 2)
+      .sort((a, b) => (b.sellEtfs.length - a.sellEtfs.length) || (a.estYi - b.estYi) || (a.netQty - b.netQty));
+    const opposite = allAgg
+      .filter(s => s.buyEtfs.length >= 1 && s.sellEtfs.length >= 1)
+      .sort((a, b) => (b.entries.length - a.entries.length) || (Math.abs(b.estYi) - Math.abs(a.estYi)));
+
+    let stockRanking = allAgg.filter(s => {
+      if (state.aetf.rankSide === 'buy') return s.netQty > 0;
+      if (state.aetf.rankSide === 'sell') return s.netQty < 0;
+      return true;
+    });
+    const sortBy = state.aetf.sortBy;
+    stockRanking.sort((a, b) => {
+      if (sortBy === 'netQty') return Math.abs(b.netQty) - Math.abs(a.netQty);
+      if (sortBy === 'pct') return b.maxAbsPct - a.maxAbsPct;
+      if (sortBy === 'weight') return Math.abs(b.sumDiffWeight) - Math.abs(a.sumDiffWeight);
+      if (sortBy === 'etfCount') return (b.entries.length - a.entries.length) || (Math.abs(b.estYi) - Math.abs(a.estYi));
+      return Math.abs(b.estYi) - Math.abs(a.estYi);
+    });
+
+    return {
+      filteredEtfs, coBuy, coSell, opposite, stockRanking,
+      kpi: {
+        etfCount: marketEtfs.length, activeEtfCount, netYi: totalNetYi,
+        newCount, clearCount, coBuyCount: coBuy.length, oppositeCount: opposite.length
+      }
+    };
+  }
+
+  function renderStockActionLink(code, name, market, extraCls = '') {
+    if (market === 'TW' && /^\d{4,6}[A-Za-z]?$/.test(code)) {
+      return `<button class="aetf-stock-link ${extraCls}" data-ajump="${escHtml(code)}" title="點擊切換至 ${escHtml(code)} K線圖">${escHtml(name)} <span class="num" style="opacity:0.78;font-weight:600;">${escHtml(code)}</span></button>`;
+    }
+    const yUrl = `https://finance.yahoo.com/quote/${encodeURIComponent(code)}`;
+    return `<a class="aetf-stock-link ${extraCls}" href="${yUrl}" target="_blank" rel="noopener noreferrer" title="在 Yahoo Finance 查看 ${escHtml(code)}">${escHtml(code)} <span style="opacity:0.75;font-weight:500;">${escHtml(name)}</span></a>`;
+  }
+
+  function renderAetfDetailTable(etf) {
+    const mode = state.aetf.detailMode[etf.code] || 'changed';
+    const sortKey = state.aetf.detailSort[etf.code] || 'default';
+    let rows = (etf.visHoldings || etf.holdings || []).filter(h => mode === 'all' ? true : h.action !== 'hold');
+    if (sortKey === 'diffWeight') rows = [...rows].sort((a, b) => Math.abs(b.diffWeight || 0) - Math.abs(a.diffWeight || 0));
+    else if (sortKey === 'sharesPct') rows = [...rows].sort((a, b) => Math.abs(b.sharesChgPct ?? 9999) - Math.abs(a.sharesChgPct ?? 9999));
+    else if (sortKey === 'weight') rows = [...rows].sort((a, b) => (b.weight || 0) - (a.weight || 0));
+    else if (sortKey === 'estYi') rows = [...rows].sort((a, b) => Math.abs(b.estValueYi || 0) - Math.abs(a.estValueYi || 0));
+
+    const unit = etf.unit || (etf.market === 'TW' ? '張' : '股');
+    return `
+      <div class="aetf-detail-toolbar">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <b style="font-size:12px;">${escHtml(etf.code)} ${escHtml(etf.name)}</b>
+          <span class="aetf-tag ${etf.market === 'US' ? 'us' : 'tw'}">${etf.market === 'US' ? '海外/美股' : '台股'} · 單位:${escHtml(unit)}</span>
+          <span style="font-size:11px;color:var(--text-muted);">共 ${etf.holdingCount || (etf.holdings || []).length} 檔</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+          <div class="pill-group">
+            <button class="pill-btn ${mode === 'changed' ? 'active' : ''}" data-admode="${escHtml(etf.code)}:changed">僅看異動</button>
+            <button class="pill-btn ${mode === 'all' ? 'active' : ''}" data-admode="${escHtml(etf.code)}:all">全部持股</button>
+          </div>
+          <select class="aetf-select" data-adsort="${escHtml(etf.code)}" style="height:24px;font-size:11.5px;">
+            <option value="default" ${sortKey === 'default' ? 'selected' : ''}>預設排序</option>
+            <option value="estYi" ${sortKey === 'estYi' ? 'selected' : ''}>依估算金額</option>
+            <option value="sharesPct" ${sortKey === 'sharesPct' ? 'selected' : ''}>依${unit}數增減%</option>
+            <option value="diffWeight" ${sortKey === 'diffWeight' ? 'selected' : ''}>依權重Δ%</option>
+            <option value="weight" ${sortKey === 'weight' ? 'selected' : ''}>依最新權重%</option>
+          </select>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="aetf-detail-table num">
+          <thead>
+            <tr>
+              <th>個股</th>
+              <th class="c">動作</th>
+              <th>異動(${escHtml(unit)})</th>
+              <th>${escHtml(unit)}數增減%</th>
+              <th>最新權重%</th>
+              <th>權重變動Δ%</th>
+              <th>估算金額</th>
+              <th>最新總${escHtml(unit)}</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.length ? rows.map(h => {
+              const cls = aetfActionCls(h.action);
+              const inWl = state.watchlist.includes(h.code);
+              const starBtn = etf.market === 'TW' ? `<button class="aetf-star-btn ${inWl ? 'on' : ''}" data-astar="${escHtml(h.code)}" title="加入/移出自選">${inWl ? '★' : '☆'}</button>` : '';
+              return `<tr>
+                <td>${starBtn}${renderStockActionLink(h.code, h.name, etf.market, h.action === 'new' || h.action === 'add' ? 'up' : (h.action === 'reduce' || h.action === 'clear' ? 'down' : ''))}</td>
+                <td class="c"><span class="aetf-tag ${escHtml(h.action)}">${aetfActionLabel(h.action)}</span></td>
+                <td class="${cls}" style="font-weight:700;">${h.diffShares === 0 ? '—' : fmtAetfQty(h, true, unit)}</td>
+                <td class="${cls}" style="font-weight:700;">${fmtAetfSharesPct(h.sharesChgPct, h.action)}</td>
+                <td>${Number(h.weight || 0).toFixed(2)}%</td>
+                <td class="${Number(h.diffWeight) > 0 ? 'txt-up' : (Number(h.diffWeight) < 0 ? 'txt-down' : 'txt-flat')}" style="font-weight:700;">${fmtAetfWeightDelta(h.diffWeight)}</td>
+                <td class="${Number(h.estValueYi) > 0 ? 'txt-up' : (Number(h.estValueYi) < 0 ? 'txt-down' : 'txt-flat')}">${h.estValueYi == null ? '--' : fmtYi(h.estValueYi)}</td>
+                <td style="color:var(--text-secondary);">${fmtAetfTotalQty(h, unit)}</td>
+              </tr>`;
+            }).join('') : `<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:14px;">無符合條件的持股紀錄</td></tr>`}
+          </tbody>
+        </table>
+      </div>`;
+  }
+
+  function renderCompactChipList(list, unit) {
+    if (!list.length) return `<span style="color:var(--text-muted);">—</span>`;
+    const limit = 8;
+    const shown = list.slice(0, limit).map(h => {
+      const isBuy = h.action === 'new' || h.action === 'add';
+      const cls = isBuy ? 'txt-up' : 'txt-down';
+      const tag = h.action === 'new' ? '<span class="aetf-tag new">新</span>' : (h.action === 'clear' ? '<span class="aetf-tag clear">清</span>' : '');
+      const wStr = Math.abs(Number(h.diffWeight || 0)) >= 0.01 ? `<span style="opacity:0.75;font-size:10.5px;">(${Number(h.diffWeight) > 0 ? '+' : ''}${Number(h.diffWeight).toFixed(2)}%)</span>` : '';
+      return `<span class="aetf-chip ${cls} num">${tag}${escHtml(h.name)} <b>${fmtAetfQty(h, true, unit)}</b>${wStr}</span>`;
+    }).join('');
+    const more = list.length > limit ? `<span style="color:#93b4ff;font-size:11.5px;font-weight:700;">…另 ${list.length - limit} 檔（點列展開）</span>` : '';
+    return `<div class="aetf-chip-list">${shown}${more}</div>`;
+  }
+
+  function renderAetfPage() {
+    const kpiEl = document.getElementById('aetfKpiRow');
+    const bodyEl = document.getElementById('aetfBody');
+    if (!kpiEl || !bodyEl) return;
+
+    if (!state.aetf.data) {
+      state.aetf.data = loadCustomAetf() || normalizeAetfPayload(BUILTIN_AETF_DEMO);
+      updateAetfDateDropdown();
+      updateAetfStatusBadge();
+    }
+
+    const { filteredEtfs, coBuy, coSell, opposite, stockRanking, kpi } = computeAetfAggregates();
+    const d = state.aetf.data;
+    const netCls = kpi.netYi > 0 ? 'txt-up' : (kpi.netYi < 0 ? 'txt-down' : 'txt-flat');
+
+    kpiEl.innerHTML = `
+      <div class="aetf-kpi"><span class="aetf-kpi-lbl">追蹤 ETF 檔數</span><span class="aetf-kpi-val">${kpi.etfCount} <span style="font-size:11px;color:var(--text-muted);font-weight:600;">(${kpi.activeEtfCount} 異動)</span></span></div>
+      <div class="aetf-kpi"><span class="aetf-kpi-lbl">合計淨額 (估)</span><span class="aetf-kpi-val ${netCls}">${fmtYi(kpi.netYi)}</span></div>
+      <div class="aetf-kpi"><span class="aetf-kpi-lbl">新建倉筆數</span><span class="aetf-kpi-val txt-up">${kpi.newCount}</span></div>
+      <div class="aetf-kpi"><span class="aetf-kpi-lbl">清倉筆數</span><span class="aetf-kpi-val txt-down">${kpi.clearCount}</span></div>
+      <div class="aetf-kpi"><span class="aetf-kpi-lbl">共同買進標的</span><span class="aetf-kpi-val txt-up">${kpi.coBuyCount}</span></div>
+      <div class="aetf-kpi"><span class="aetf-kpi-lbl">意見相反標的</span><span class="aetf-kpi-val" style="color:#fbbf24;">${kpi.oppositeCount}</span></div>`;
+
+    if (state.aetf.view === 'overview') {
+      const coBuyHtml = coBuy.length ? `
+        <div class="aetf-table-wrap">
+          <table class="aetf-table num">
+            <thead>
+              <tr>
+                <th style="width:155px;">個股</th>
+                <th>同步買進 ETF 明細（張/股 · 權重Δ%）</th>
+                <th class="r" style="width:105px;">合計淨量</th>
+                <th class="r" style="width:95px;">估算金額</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${coBuy.slice(0, 12).map(s => `<tr>
+                <td>${renderStockActionLink(s.code, s.name, s.market, 'up')}</td>
+                <td><div class="aetf-chip-list">${s.buyEtfs.map(e => {
+                  const tag = e.action === 'new' ? `<span class="aetf-tag new">新建倉</span>` : '';
+                  const pct = e.sharesChgPct != null ? `${e.sharesChgPct > 0 ? '+' : ''}${e.sharesChgPct.toFixed(0)}%` : '';
+                  return `<span class="aetf-chip">${escHtml(e.etfCode)} ${tag}<b class="txt-up">${fmtAetfQty(e.h, true, e.unit)}</b> <span style="font-size:10.5px;color:var(--text-secondary);">(${pct ? pct + ' / ' : ''}Δ${fmtAetfWeightDelta(e.diffWeight)})</span></span>`;
+                }).join('')}</div></td>
+                <td class="r txt-up" style="font-weight:800;">+${s.market === 'TW' ? Math.round(s.netQty).toLocaleString() : Math.round(s.netQty).toLocaleString()} ${escHtml(s.unit)}</td>
+                <td class="r txt-up" style="font-weight:700;">${s.hasEst ? fmtYi(s.estYi) : '--'}</td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>` : `<div class="aetf-empty">目前篩選條件下無 ≥2 檔主動 ETF 同步買進標的</div>`;
+
+      const coSellStr = coSell.length
+        ? coSell.slice(0, 6).map(s => `${escHtml(s.name)} ${escHtml(s.code)} (<span class="txt-down">${s.sellEtfs.length}檔 ${Math.round(s.netQty).toLocaleString()}${escHtml(s.unit)}</span>)`).join('、')
+        : '無';
+      const oppStr = opposite.length
+        ? opposite.slice(0, 6).map(s => {
+            const parts = s.entries.map(e => `<span class="${e.action === 'new' || e.action === 'add' ? 'txt-up' : 'txt-down'}">${escHtml(e.etfCode)} ${aetfActionLabel(e.action)} ${fmtAetfQty(e.h, true, e.unit)}</span>`).join('、');
+            return `<b>${escHtml(s.name)} ${escHtml(s.code)}</b>：${parts}`;
+          }).join(' ｜ ')
+        : '無';
+
+      const etfRowsDesk = filteredEtfs.map(etf => {
+        const buys = (etf.visChanged || []).filter(h => h.action === 'new' || h.action === 'add');
+        const sells = (etf.visChanged || []).filter(h => h.action === 'clear' || h.action === 'reduce');
+        const exp = !!state.aetf.expandedEtfs[etf.code];
+        const netV = Number(etf.netEstValueYi || 0);
+        const nCls = netV > 0.01 ? 'txt-up' : (netV < -0.01 ? 'txt-down' : 'txt-flat');
+        return `
+          <tr class="aetf-etf-row ${exp ? 'expanded' : ''}" data-aexpand="${escHtml(etf.code)}">
+            <td style="white-space:nowrap;">
+              <div style="display:flex;align-items:center;gap:5px;">
+                <span style="color:var(--text-muted);font-size:11px;">${exp ? '▼' : '▸'}</span>
+                <b class="num">${escHtml(etf.code)}</b>
+                <span class="aetf-tag ${etf.market === 'US' ? 'us' : 'tw'}">${etf.market === 'US' ? '美股/海外' : '台股'}</span>
+              </div>
+              <div style="font-size:11.5px;color:var(--text-secondary);padding-left:15px;">${escHtml(etf.shortName)}</div>
+            </td>
+            <td>${renderCompactChipList(buys, etf.unit)}</td>
+            <td>${renderCompactChipList(sells, etf.unit)}</td>
+            <td class="r num ${nCls}" style="font-weight:800;white-space:nowrap;">${etf.status === 'baseline' ? '基準日' : (etf.visChanged.length ? fmtYi(netV) : '無異動')}</td>
+          </tr>
+          ${exp ? `<tr class="aetf-detail-row"><td colspan="4">${renderAetfDetailTable(etf)}</td></tr>` : ''}`;
+      }).join('');
+
+      const etfCardsMob = filteredEtfs.map(etf => {
+        const buys = (etf.visChanged || []).filter(h => h.action === 'new' || h.action === 'add');
+        const sells = (etf.visChanged || []).filter(h => h.action === 'clear' || h.action === 'reduce');
+        const exp = !!state.aetf.expandedEtfs[etf.code];
+        const netV = Number(etf.netEstValueYi || 0);
+        const nCls = netV > 0.01 ? 'txt-up' : (netV < -0.01 ? 'txt-down' : 'txt-flat');
+        return `
+          <div class="aetf-m-card">
+            <div class="aetf-m-card-top" data-aexpand="${escHtml(etf.code)}">
+              <div>
+                <div style="display:flex;align-items:center;gap:5px;">
+                  <b class="num" style="font-size:14px;">${escHtml(etf.code)}</b>
+                  <span style="font-size:12.5px;color:var(--text-secondary);">${escHtml(etf.shortName)}</span>
+                  <span class="aetf-tag ${etf.market === 'US' ? 'us' : 'tw'}">${etf.market === 'US' ? '海外' : '台股'}</span>
+                </div>
+              </div>
+              <div class="num ${nCls}" style="font-weight:800;font-size:13px;white-space:nowrap;">${etf.visChanged.length ? fmtYi(netV) : '無異動'} ${exp ? '▲' : '▾'}</div>
+            </div>
+            <div class="aetf-m-card-row"><span class="aetf-m-card-lbl txt-up">增/新</span><div style="flex:1;min-width:0;">${renderCompactChipList(buys, etf.unit)}</div></div>
+            <div class="aetf-m-card-row"><span class="aetf-m-card-lbl txt-down">減/清</span><div style="flex:1;min-width:0;">${renderCompactChipList(sells, etf.unit)}</div></div>
+            ${exp ? `<div style="margin-top:4px;padding-top:7px;border-top:1px solid var(--border-strong);">${renderAetfDetailTable(etf)}</div>` : ''}
+          </div>`;
+      }).join('');
+
+      bodyEl.innerHTML = `
+        <div class="aetf-card">
+          <div class="aetf-card-head">
+            <span>🔥 跨 ETF 共同買進共識排行（≥2 檔同步買進）</span>
+            <span class="aetf-card-sub num">${aetfShortDate(d.date)}${d.prevDate ? ` vs ${aetfShortDate(d.prevDate)}` : ''} · 紅買綠賣</span>
+          </div>
+          ${coBuyHtml}
+          <div class="aetf-summary-bar">
+            <div><b style="color:var(--text-primary);">共同賣出：</b>${coSellStr}</div>
+            <div><b style="color:#fbbf24;">意見相反（對作）：</b>${oppStr}</div>
+          </div>
+        </div>
+        <div class="aetf-card">
+          <div class="aetf-card-head">
+            <span>📋 逐檔主動式 ETF 進出明細（${aetfShortDate(d.date)}${d.prevDate ? ` vs ${aetfShortDate(d.prevDate)}` : ''}）</span>
+            <span class="aetf-card-sub">點擊任一 ETF 列展開完整「張/股數增減%」＋「權重Δ%」明細</span>
+          </div>
+          <div class="aetf-table-wrap aetf-etf-table-desk">
+            <table class="aetf-table">
+              <thead>
+                <tr>
+                  <th style="width:170px;">ETF</th>
+                  <th>新增／加碼</th>
+                  <th>剔除／減碼</th>
+                  <th class="r" style="width:102px;">淨額 (估)</th>
+                </tr>
+              </thead>
+              <tbody>${etfRowsDesk || `<tr><td colspan="4" class="aetf-empty">無符合篩選條件的 ETF</td></tr>`}</tbody>
+            </table>
+          </div>
+          <div class="aetf-etf-cards-mob">${etfCardsMob || `<div class="aetf-empty">無符合篩選條件的 ETF</div>`}</div>
+        </div>`;
+    } else {
+      bodyEl.innerHTML = `
+        <div class="aetf-card">
+          <div class="aetf-card-head">
+            <span>🏆 全市場主動 ETF 個股進出總排行（${stockRanking.length} 檔）</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              <div class="pill-group" id="aetfRankSideGroup">
+                <button class="pill-btn ${state.aetf.rankSide === 'all' ? 'active' : ''}" data-arside="all">全部</button>
+                <button class="pill-btn ${state.aetf.rankSide === 'buy' ? 'active' : ''}" data-arside="buy">淨買超</button>
+                <button class="pill-btn ${state.aetf.rankSide === 'sell' ? 'active' : ''}" data-arside="sell">淨賣超</button>
+              </div>
+              <select id="aetfRankSortSel" class="aetf-select" style="height:24px;">
+                <option value="estValue" ${state.aetf.sortBy === 'estValue' ? 'selected' : ''}>排序：估算金額</option>
+                <option value="netQty" ${state.aetf.sortBy === 'netQty' ? 'selected' : ''}>排序：淨買賣量</option>
+                <option value="pct" ${state.aetf.sortBy === 'pct' ? 'selected' : ''}>排序：持股增減%</option>
+                <option value="weight" ${state.aetf.sortBy === 'weight' ? 'selected' : ''}>排序：合計權重Δ%</option>
+                <option value="etfCount" ${state.aetf.sortBy === 'etfCount' ? 'selected' : ''}>排序：同步檔數</option>
+              </select>
+            </div>
+          </div>
+          <div class="aetf-table-wrap">
+            <table class="aetf-table num">
+              <thead>
+                <tr>
+                  <th>個股</th>
+                  <th class="c">市場</th>
+                  <th class="r">合計淨量</th>
+                  <th class="r">最大張/股增減%</th>
+                  <th class="r">合計權重Δ%</th>
+                  <th class="r">估算金額</th>
+                  <th class="c">買/賣檔數</th>
+                  <th>參與 ETF</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${stockRanking.length ? stockRanking.map(s => {
+                  const nCls = s.netQty > 0 ? 'txt-up' : (s.netQty < 0 ? 'txt-down' : 'txt-flat');
+                  const inWl = state.watchlist.includes(s.code);
+                  const starBtn = s.market === 'TW' ? `<button class="aetf-star-btn ${inWl ? 'on' : ''}" data-astar="${escHtml(s.code)}">${inWl ? '★' : '☆'}</button>` : '';
+                  const maxPctStr = s.entries.some(e => e.action === 'new') && s.maxPctVal == null
+                    ? '新建倉'
+                    : (s.maxPctVal == null ? '--' : `${s.maxPctVal > 0 ? '+' : ''}${s.maxPctVal.toFixed(1)}%`);
+                  return `<tr>
+                    <td>${starBtn}${renderStockActionLink(s.code, s.name, s.market, s.netQty > 0 ? 'up' : (s.netQty < 0 ? 'down' : ''))}</td>
+                    <td class="c"><span class="aetf-tag ${s.market === 'US' ? 'us' : 'tw'}">${s.market === 'US' ? '海外' : '台股'}</span></td>
+                    <td class="r ${nCls}" style="font-weight:800;">${s.netQty > 0 ? '+' : ''}${Math.round(s.netQty).toLocaleString()} ${escHtml(s.unit)}</td>
+                    <td class="r ${nCls}" style="font-weight:700;">${maxPctStr}</td>
+                    <td class="r ${s.sumDiffWeight > 0 ? 'txt-up' : (s.sumDiffWeight < 0 ? 'txt-down' : 'txt-flat')}" style="font-weight:700;">${fmtAetfWeightDelta(s.sumDiffWeight)}</td>
+                    <td class="r ${s.estYi > 0 ? 'txt-up' : (s.estYi < 0 ? 'txt-down' : 'txt-flat')}" style="font-weight:700;">${s.hasEst ? fmtYi(s.estYi) : '--'}</td>
+                    <td class="c"><span class="txt-up">${s.buyEtfs.length}</span> / <span class="txt-down">${s.sellEtfs.length}</span></td>
+                    <td><div class="aetf-chip-list">${s.entries.map(e => `<span class="aetf-chip ${e.action === 'new' || e.action === 'add' ? 'txt-up' : 'txt-down'}">${escHtml(e.etfCode)} ${e.action === 'new' ? '新' : (e.action === 'clear' ? '清' : '')}${fmtAetfQty(e.h, true, e.unit)}</span>`).join('')}</div></td>
+                  </tr>`;
+                }).join('') : `<tr><td colspan="8" class="aetf-empty">無符合篩選條件的個股異動</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+
+      const sideGrp = document.getElementById('aetfRankSideGroup');
+      if (sideGrp) sideGrp.querySelectorAll('[data-arside]').forEach(b => {
+        b.onclick = () => { state.aetf.rankSide = b.dataset.arside; renderAetfPage(); };
+      });
+      const sortSel = document.getElementById('aetfRankSortSel');
+      if (sortSel) sortSel.onchange = e => { state.aetf.sortBy = e.target.value; renderAetfPage(); };
+    }
+
+    // Bind dynamic handlers inside #aetfBody
+    bodyEl.querySelectorAll('[data-aexpand]').forEach(el => {
+      el.onclick = e => {
+        if (e.target.closest('button, a, select, input')) return;
+        const c = el.dataset.aexpand;
+        state.aetf.expandedEtfs[c] = !state.aetf.expandedEtfs[c];
+        renderAetfPage();
+      };
+    });
+    bodyEl.querySelectorAll('[data-admode]').forEach(btn => {
+      btn.onclick = e => {
+        e.stopPropagation();
+        const [c, m] = btn.dataset.admode.split(':');
+        state.aetf.detailMode[c] = m;
+        renderAetfPage();
+      };
+    });
+    bodyEl.querySelectorAll('[data-adsort]').forEach(sel => {
+      sel.onchange = e => {
+        e.stopPropagation();
+        state.aetf.detailSort[sel.dataset.adsort] = sel.value;
+        renderAetfPage();
+      };
+    });
+    bodyEl.querySelectorAll('[data-ajump]').forEach(btn => {
+      btn.onclick = e => {
+        e.stopPropagation();
+        jumpToStockFromAetf(btn.dataset.ajump);
+      };
+    });
+    bodyEl.querySelectorAll('[data-astar]').forEach(btn => {
+      btn.onclick = e => {
+        e.stopPropagation();
+        const c = btn.dataset.astar;
+        if (state.watchlist.includes(c)) {
+          state.watchlist = state.watchlist.filter(x => x !== c);
+          toast(`已將 ${c} 移出自選清單`);
+        } else {
+          state.watchlist.unshift(c);
+          toast(`已將 ${c} 加入自選清單`);
+        }
+        saveState(); renderWatchlist(); renderAetfPage();
+      };
+    });
+  }
+
+  function jumpToStockFromAetf(code) {
+    if (!code) return;
+    selectStock(code);
+    if (isMobile()) setMobileTab('chart');
+    else applyLayout(state.lastChartLayout && state.lastChartLayout !== 'aetf' ? state.lastChartLayout : 'tb');
+  }
+
+  function updateHudAetfBadge(code) {
+    const el = document.getElementById('hudAetfBadge');
+    if (!el) return;
+    const d = state.aetf.data;
+    if (!d || !Array.isArray(d.etfs) || !code) { el.style.display = 'none'; return; }
+    const hits = [];
+    let netLots = 0;
+    d.etfs.forEach(etf => {
+      if (etf.market !== 'TW') return;
+      (etf.holdings || []).forEach(h => {
+        if (h.code === code && h.action !== 'hold') {
+          const dl = Number(h.diffLots ?? (h.diffShares / 1000)) || 0;
+          netLots += dl;
+          hits.push({ etf: etf.code, action: h.action, dl });
+        }
+      });
+    });
+    if (!hits.length) { el.style.display = 'none'; return; }
+    const cls = netLots > 0 ? 'up' : (netLots < 0 ? 'down' : '');
+    const sign = netLots > 0 ? '+' : '';
+    const detail = hits.slice(0, 2).map(x => `${x.etf} ${x.action === 'new' ? '新' : (x.action === 'clear' ? '清' : '')}${x.dl > 0 ? '+' : ''}${Math.round(x.dl)}`).join(', ');
+    el.className = `hud-aetf-badge ${cls}`;
+    el.style.display = 'inline-flex';
+    el.textContent = `🏦 主動ETF: ${sign}${Math.round(netLots).toLocaleString()}張 (${detail}${hits.length > 2 ? '…' : ''})`;
+    el.onclick = () => {
+      state.aetf.query = code;
+      state.aetf.market = 'ALL';
+      const sIn = document.getElementById('aetfSearchIn');
+      if (sIn) sIn.value = code;
+      document.querySelectorAll('#aetfMarketGroup .pill-btn').forEach(b => b.classList.toggle('active', b.dataset.amkt === 'ALL'));
+      if (isMobile()) setMobileTab('aetf');
+      else applyLayout('aetf');
+    };
+  }
+
+  function copyAetfAiPrompt() {
+    const d = state.aetf.data || normalizeAetfPayload(BUILTIN_AETF_DEMO);
+    const { coBuy, coSell, opposite, filteredEtfs } = computeAetfAggregates();
+    const lines = [
+      `請幫我以台股與全球股票買方分析師（Buy-side Analyst）角度，分析今日主動式 ETF 每日持股進出動向：`,
+      ``,
+      `【比對日期】${d.date}${d.prevDate ? ` vs ${d.prevDate}` : ''}`,
+      `【涵蓋範圍】${state.aetf.market === 'ALL' ? '全部（台股＋海外美股）' : (state.aetf.market === 'TW' ? '台股主動式ETF' : '海外/美股主動式ETF')}（共 ${filteredEtfs.length} 檔）`,
+      ``,
+      `【共同買進（≥2 檔同步買進）】`,
+      ...(coBuy.slice(0, 8).map(s => `- ${s.name} (${s.code}): 淨量 ${s.netQty > 0 ? '+' : ''}${Math.round(s.netQty)} ${s.unit}, 估算 ${fmtYi(s.estYi)}｜${s.buyEtfs.map(e => `${e.etfCode} ${aetfActionLabel(e.action)} ${fmtAetfQty(e.h, true, e.unit)} (Δ權重 ${fmtAetfWeightDelta(e.diffWeight)})`).join('、')}`) || ['- 無']),
+      ``,
+      `【共同賣出】`,
+      ...(coSell.length ? coSell.slice(0, 6).map(s => `- ${s.name} (${s.code}): 淨量 ${Math.round(s.netQty)} ${s.unit}`) : ['- 無']),
+      ``,
+      `【意見相反（對作）】`,
+      ...(opposite.length ? opposite.slice(0, 6).map(s => `- ${s.name} (${s.code}): ${s.entries.map(e => `${e.etfCode} ${aetfActionLabel(e.action)} ${fmtAetfQty(e.h, true, e.unit)}`).join('、')}`) : ['- 無']),
+      ``,
+      `請整理：`,
+      `1. 今日經理人資金集中流向哪些產業／族群？`,
+      `2. 哪些新建倉或大比例加碼（>20% 張數增幅）具趨勢延續訊號？`,
+      `3. 清倉與多空對作個股應留意哪些風險或籌碼換手？`,
+      `4. 若搭配技術面與籌碼集中度，隔日開盤觀察重點為何？`
+    ];
+    const prompt = lines.join('\n');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(prompt).then(() => toast('✅ 已複製主動ETF AI 彙整 Prompt！')).catch(() => fallbackCopy(prompt));
+    } else fallbackCopy(prompt);
+  }
+
   /* Core Controller & Single-Frame Render Scheduler */
   let renderQueued = false;
   function scheduleRender() {
@@ -3370,22 +4323,28 @@
     document.querySelectorAll('#mobileBottomNav .m-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.mtab === tab));
     requestAnimationFrame(() => {
       if (tab === 'heatmap') renderHeatmap();
+      if (tab === 'aetf') renderAetfPage();
       if (tab === 'chart') { rebuildSubPanesDom(); scheduleRender(); }
       if (tab === 'radar') { renderCyqSidebar(); renderFibRadar(); }
     });
   }
 
   function applyLayout(mode) {
+    if (mode !== 'aetf') state.lastChartLayout = mode;
     state.layout = mode;
     const cp = document.getElementById('centerPane'), hm = document.getElementById('heatmapSection');
-    cp.classList.remove('layout-lr', 'layout-chart', 'layout-heatmap');
+    cp.classList.remove('layout-lr', 'layout-chart', 'layout-heatmap', 'layout-aetf');
     hm.style.flexBasis = '32%';
     if (mode === 'lr') cp.classList.add('layout-lr');
     else if (mode === 'chart') cp.classList.add('layout-chart');
     else if (mode === 'heatmap') cp.classList.add('layout-heatmap');
+    else if (mode === 'aetf') cp.classList.add('layout-aetf');
     document.querySelectorAll('#layoutGroup .pill-btn').forEach(b => b.classList.toggle('active', b.dataset.layout === mode));
     saveState();
-    requestAnimationFrame(() => { renderHeatmap(); scheduleRender(); });
+    requestAnimationFrame(() => {
+      if (mode === 'aetf') renderAetfPage();
+      else { renderHeatmap(); scheduleRender(); }
+    });
   }
 
   function updateDrawBanner() {
@@ -3896,12 +4855,79 @@
       state.viewCount = nextCount; scheduleRender();
     }, { passive: false });
 
+    // Active ETF Controls
+    document.querySelectorAll('#aetfMarketGroup .pill-btn').forEach(b => b.onclick = () => {
+      state.aetf.market = b.dataset.amkt;
+      document.querySelectorAll('#aetfMarketGroup .pill-btn').forEach(x => x.classList.toggle('active', x === b));
+      renderAetfPage();
+    });
+    document.querySelectorAll('#aetfViewGroup .pill-btn').forEach(b => b.onclick = () => {
+      state.aetf.view = b.dataset.aview;
+      document.querySelectorAll('#aetfViewGroup .pill-btn').forEach(x => x.classList.toggle('active', x === b));
+      renderAetfPage();
+    });
+    document.getElementById('aetfWatchlistBtn').onclick = e => {
+      state.aetf.onlyWatchlist = !state.aetf.onlyWatchlist;
+      e.currentTarget.classList.toggle('active', state.aetf.onlyWatchlist);
+      renderAetfPage();
+    };
+    document.getElementById('aetfNewClearBtn').onclick = e => {
+      state.aetf.onlyNewClear = !state.aetf.onlyNewClear;
+      e.currentTarget.classList.toggle('active', state.aetf.onlyNewClear);
+      renderAetfPage();
+    };
+    document.getElementById('aetfSearchIn').addEventListener('input', e => {
+      state.aetf.query = e.target.value;
+      renderAetfPage();
+    });
+    document.getElementById('aetfDateSelect').onchange = e => {
+      fetchActiveEtfData(e.target.value || 'latest', true, false);
+    };
+    document.getElementById('aetfRefreshBtn').onclick = () => fetchActiveEtfData(state.aetf.selectedDate || 'latest', true, false);
+    document.getElementById('aetfAiPromptBtn').onclick = copyAetfAiPrompt;
+    document.getElementById('aetfImportBtn').onclick = () => {
+      document.getElementById('aetfJsonIn').value = '';
+      document.getElementById('aetfImportModal').classList.add('open');
+    };
+    document.getElementById('aetfFileIn').onchange = e => {
+      const f = e.target.files[0]; if (!f) return;
+      const rd = new FileReader();
+      rd.onload = ev => { document.getElementById('aetfJsonIn').value = ev.target.result; };
+      rd.readAsText(f); e.target.value = '';
+    };
+    document.getElementById('aetfDownloadTplBtn').onclick = () => {
+      const blob = new Blob([JSON.stringify(BUILTIN_AETF_DEMO, null, 2)], { type: 'application/json;charset=utf-8' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'aetf_latest_template.json'; a.click();
+    };
+    document.getElementById('aetfResetCustomBtn').onclick = () => {
+      try { localStorage.removeItem(AETF_CUSTOM_KEY); } catch {}
+      document.getElementById('aetfImportModal').classList.remove('open');
+      fetchActiveEtfData('latest', false, false);
+    };
+    document.getElementById('aetfConfirmImportBtn').onclick = () => {
+      try {
+        const obj = JSON.parse(document.getElementById('aetfJsonIn').value.trim());
+        if (!isValidAetfPayload(obj)) throw new Error('缺少 etfs 陣列欄位');
+        const norm = normalizeAetfPayload({ ...obj, isDemo: false, source: 'manual-import' });
+        localStorage.setItem(AETF_CUSTOM_KEY, JSON.stringify(norm));
+        state.aetf.data = norm;
+        state.aetf.selectedDate = 'latest';
+        state.aetf.sourceLabel = 'custom';
+        updateAetfDateDropdown(); updateAetfStatusBadge(); updateHudAetfBadge(state.code); renderAetfPage();
+        document.getElementById('aetfImportModal').classList.remove('open');
+        toast(`✅ 已匯入 ${norm.etfs.length} 檔主動ETF快照 (${norm.date})`);
+      } catch (err) {
+        toast(`匯入失敗：${err.message}`);
+      }
+    };
+
     // Modals & Cross-Device Sync
     document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => document.getElementById(b.dataset.close).classList.remove('open'));
     function openApi() {
       document.getElementById('finmindTokenIn').value = state.api.finmindToken;
       document.getElementById('workerUrlIn').value = state.api.workerUrl;
       document.getElementById('syncKeyIn').value = state.api.syncKey || '';
+      document.getElementById('aetfUrlIn').value = state.api.aetfUrl || '';
       document.getElementById('apiTestResult').textContent = '';
       setSyncBadge(hasCloudSync() ? 'ok' : '', hasCloudSync() ? '☁️ 雲端同步: 已啟用' : '☁️ 雲端同步: 未啟用');
       document.getElementById('apiModal').classList.add('open');
@@ -3913,9 +4939,11 @@
       state.api.finmindToken = document.getElementById('finmindTokenIn').value.trim();
       state.api.workerUrl = document.getElementById('workerUrlIn').value.trim();
       state.api.syncKey = document.getElementById('syncKeyIn').value.trim();
+      state.api.aetfUrl = document.getElementById('aetfUrlIn').value.trim();
       saveState(true); updateSourcePill(); renderHeatmap();
       document.getElementById('apiModal').classList.remove('open');
       toast('API 與雲端同步設定已儲存');
+      fetchActiveEtfData('latest', false, true);
       if (hasCloudSync()) {
         const pulled = await pullFromCloud(false);
         if (!pulled) await pushToCloud(true);
@@ -3950,7 +4978,7 @@
     document.getElementById('exportSyncBtn').onclick = () => {
       const payload = { api: state.api, watchlist: state.watchlist, drawings: state.drawings, earningsCalls: state.earningsCalls, subOrder: state.subOrder, subActive: state.subActive };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `twpro_v68_sync_${todayStr()}.json`; a.click();
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `twpro_v69_sync_${todayStr()}.json`; a.click();
       toast('已匯出完整同步檔 (含 API、自選、法說與畫線)');
     };
     const syncIn = document.getElementById('syncFileInput');
@@ -4046,6 +5074,7 @@
     if (isMobile()) setMobileTab('chart');
     else applyLayout(state.layout);
     selectStock('2308');
+    fetchActiveEtfData('latest', false, true);
     if (hasCloudSync()) {
       pullFromCloud(true).then(() => {
         if (state.api.finmindToken.trim() || state.api.workerUrl.trim()) refreshStock(state.code, false, true);
