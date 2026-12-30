@@ -276,14 +276,17 @@ def decode_nuxt_value(nd: list[Any], idx: Any, depth: int = 0) -> Any:
     return val
 
 
-def parse_etfinfo_holdings_html(html_text: str, default_market: str = "TW") -> tuple[str | None, list[dict[str, Any]], str]:
+def parse_etfinfo_holdings_html(
+    html_text: str, default_market: str = "TW"
+) -> tuple[str | None, list[dict[str, Any]], str, dict[str, Any]]:
     """
     Parse https://etfinfo.tw/etf/{code}/holdings.
-    Primary: Nuxt 3 __NUXT_DATA__ JSON (full daily holdings with snapshotDate).
+    Primary: Nuxt 3 __NUXT_DATA__ JSON (full daily holdings + latestMarket AUM/NAV/premium).
     Fallback: <tr class="holding-row"> HTML table + 快照 YYYY-MM-DD text.
     """
     as_of_date: str | None = None
     holdings_by_code: dict[str, dict[str, Any]] = {}
+    market_info: dict[str, Any] = {}
 
     # 1) Primary: __NUXT_DATA__
     m_nd = re.search(r'id="__NUXT_DATA__"[^>]*>(.*?)</script>', html_text, re.S)
@@ -291,6 +294,32 @@ def parse_etfinfo_holdings_html(html_text: str, default_market: str = "TW") -> t
         try:
             nd = json.loads(m_nd.group(1))
             if isinstance(nd, list):
+                # Extract latestMarket (aum, nav, price, premium, beneficiaries)
+                m_idx = next(
+                    (i for i, x in enumerate(nd) if isinstance(x, dict) and "aum" in x and "nav" in x),
+                    None,
+                )
+                if m_idx is not None:
+                    m_obj = decode_nuxt_value(nd, m_idx)
+                    if isinstance(m_obj, dict):
+                        aum_raw = clean_num(m_obj.get("aum"))
+                        nav_raw = clean_num(m_obj.get("nav"))
+                        price_raw = clean_num(m_obj.get("price"))
+                        prem_raw = clean_num(m_obj.get("premium"))
+                        bene_raw = clean_num(m_obj.get("beneficiaries"))
+                        if prem_raw is None and nav_raw and nav_raw > 0 and price_raw and price_raw > 0:
+                            prem_raw = ((price_raw - nav_raw) / nav_raw) * 100.0
+                        market_info = {
+                            "aumYi": round(aum_raw / 1e8, 2) if (aum_raw and aum_raw > 0) else None,
+                            "nav": round(nav_raw, 4) if (nav_raw and nav_raw > 0) else None,
+                            "etfPrice": round(price_raw, 4) if (price_raw and price_raw > 0) else None,
+                            "premiumPct": round(prem_raw, 2) if prem_raw is not None else None,
+                            "beneficiaries": int(round(bene_raw)) if (bene_raw and bene_raw > 0) else None,
+                            "units": round(aum_raw / nav_raw, 2)
+                            if (aum_raw and aum_raw > 0 and nav_raw and nav_raw > 0)
+                            else None,
+                        }
+
                 h_idx = next(
                     (i for i, x in enumerate(nd) if isinstance(x, dict) and "snapshotDate" in x and "holdings" in x),
                     None,
@@ -352,7 +381,6 @@ def parse_etfinfo_holdings_html(html_text: str, default_market: str = "TW") -> t
             name = (name_m.group(1).strip() if name_m else code) or code
             if not code or code.startswith("TX:"):
                 continue
-            # Extract desktop numeric cells (first weight%, next shares)
             cells = [re.sub(r"<[^>]+>", "", c).strip() for c in re.findall(r"<td[^>]*>(.*?)</td>", tr_html, re.S)]
             weight_val: float | None = None
             shares_val: float | None = None
@@ -373,16 +401,18 @@ def parse_etfinfo_holdings_html(html_text: str, default_market: str = "TW") -> t
 
     holdings = list(holdings_by_code.values())
     market = infer_market_from_holdings(holdings, fallback=default_market)
-    return as_of_date, holdings, market
+    return as_of_date, holdings, market, market_info
 
 
-def fetch_etf_holdings_etfinfo(session: Any, code: str, default_market: str) -> tuple[str | None, list[dict[str, Any]], str]:
+def fetch_etf_holdings_etfinfo(
+    session: Any, code: str, default_market: str
+) -> tuple[str | None, list[dict[str, Any]], str, dict[str, Any]]:
     url = f"https://etfinfo.tw/etf/{code}/holdings"
     html_text = fetch_text_with_retry(session, url, timeout=20, retries=2, delay=0.8)
-    as_of_date, holdings, market = parse_etfinfo_holdings_html(html_text, default_market=default_market)
+    as_of_date, holdings, market, market_info = parse_etfinfo_holdings_html(html_text, default_market=default_market)
     if not holdings:
         raise RuntimeError(f"etfinfo.tw returned empty holdings for {code}")
-    return as_of_date, holdings, market
+    return as_of_date, holdings, market, market_info
 
 
 def parse_moneydj_holdings_html(html_text: str, default_market: str = "TW") -> tuple[str | None, list[dict[str, Any]], str]:
@@ -502,14 +532,18 @@ def fetch_text_with_retry(session: Any, url: str, timeout: int = 20, retries: in
     raise RuntimeError(f"GET text failed ({url}): {last_err}")
 
 
-def discover_active_etfs_and_prices(session: Any) -> tuple[dict[str, dict[str, str]], dict[str, float], dict[str, str]]:
+def discover_active_etfs_and_prices(
+    session: Any,
+) -> tuple[dict[str, dict[str, str]], dict[str, float], dict[str, str], dict[str, dict[str, float]]]:
     """
-    Returns (etf_registry, tw_price_map, tw_name_map).
+    Returns (etf_registry, tw_price_map, tw_name_map, tw_stats_map).
+    tw_stats_map[code] = {"volLots": float, "chgPct": float}.
     Auto-discovers any newly listed ^00\\d{3}A$ active equity ETF from TWSE & TPEx OpenAPI.
     """
     registry = {k: dict(v) for k, v in KNOWN_ACTIVE_ETFS.items()}
     price_map: dict[str, float] = {}
     name_map: dict[str, str] = {}
+    stats_map: dict[str, dict[str, float]] = {}
 
     # TWSE
     try:
@@ -519,12 +553,23 @@ def discover_active_etfs_and_prices(session: Any) -> tuple[dict[str, dict[str, s
                 code = str(r.get("Code", "")).strip().upper()
                 name = str(r.get("Name", "")).strip()
                 close = clean_num(r.get("ClosingPrice"))
+                chg = clean_num(r.get("Change"))
+                vol_sh = clean_num(r.get("TradeVolume"))
                 if not code:
                     continue
                 if name:
                     name_map[code] = name
                 if close and close > 0:
                     price_map[code] = close
+                    stat: dict[str, float] = {}
+                    if vol_sh is not None and vol_sh >= 0:
+                        stat["volLots"] = round(vol_sh / 1000.0, 2)
+                    if chg is not None:
+                        prev_c = close - chg
+                        if prev_c > 0:
+                            stat["chgPct"] = round((chg / prev_c) * 100.0, 2)
+                    if stat:
+                        stats_map[code] = stat
                 if ACTIVE_ETF_RE.match(code) and code not in registry:
                     market = "US" if any(h in name for h in US_NAME_HINTS) else "TW"
                     short = re.sub(r"^主動", "", name).strip() or code
@@ -540,12 +585,24 @@ def discover_active_etfs_and_prices(session: Any) -> tuple[dict[str, dict[str, s
                 code = str(r.get("SecuritiesCompanyCode", "")).strip().upper()
                 name = str(r.get("CompanyName", "")).strip()
                 close = clean_num(r.get("Close"))
+                chg = clean_num(r.get("Change"))
+                vol_sh = clean_num(r.get("TradingShares"))
                 if not code:
                     continue
                 if name:
                     name_map.setdefault(code, name)
                 if close and close > 0:
                     price_map.setdefault(code, close)
+                    if code not in stats_map:
+                        stat = {}
+                        if vol_sh is not None and vol_sh >= 0:
+                            stat["volLots"] = round(vol_sh / 1000.0, 2)
+                        if chg is not None:
+                            prev_c = close - chg
+                            if prev_c > 0:
+                                stat["chgPct"] = round((chg / prev_c) * 100.0, 2)
+                        if stat:
+                            stats_map[code] = stat
                 if ACTIVE_ETF_RE.match(code) and code not in registry:
                     market = "US" if any(h in name for h in US_NAME_HINTS) else "TW"
                     short = re.sub(r"^主動", "", name).strip() or code
@@ -553,10 +610,12 @@ def discover_active_etfs_and_prices(session: Any) -> tuple[dict[str, dict[str, s
     except Exception as e:
         print(f"[WARN] TPEx discovery skipped: {e}", file=sys.stderr)
 
-    return registry, price_map, name_map
+    return registry, price_map, name_map, stats_map
 
 
-def fetch_etf_holdings_finmind(session: Any, code: str, token: str) -> tuple[str | None, list[dict[str, Any]], str] | None:
+def fetch_etf_holdings_finmind(
+    session: Any, code: str, token: str
+) -> tuple[str | None, list[dict[str, Any]], str, dict[str, Any]] | None:
     if not token:
         return None
     start_date = (datetime.now(TST) - timedelta(days=14)).strftime("%Y-%m-%d")
@@ -594,12 +653,14 @@ def fetch_etf_holdings_finmind(session: Any, code: str, token: str) -> tuple[str
         if not holdings:
             return None
         market = infer_market_from_holdings(holdings, fallback=KNOWN_ACTIVE_ETFS.get(code, {}).get("market", "TW"))
-        return latest_date, holdings, market
+        return latest_date, holdings, market, {}
     except Exception:
         return None
 
 
-def fetch_etf_holdings_moneydj(session: Any, code: str, default_market: str) -> tuple[str | None, list[dict[str, Any]], str]:
+def fetch_etf_holdings_moneydj(
+    session: Any, code: str, default_market: str
+) -> tuple[str | None, list[dict[str, Any]], str, dict[str, Any]]:
     urls = [
         f"https://www.moneydj.com/ETF/X/Basic/Basic0007a.xdjhtm?etfid={code}.TW",
         f"https://www.moneydj.com/ETF/X/Basic/Basic0007.xdjhtm?etfid={code}.TW",
@@ -610,10 +671,88 @@ def fetch_etf_holdings_moneydj(session: Any, code: str, default_market: str) -> 
             html_text = fetch_text_with_retry(session, url, timeout=20, retries=2, delay=0.8)
             as_of_date, holdings, market = parse_moneydj_holdings_html(html_text, default_market=default_market)
             if holdings:
-                return as_of_date, holdings, market
+                return as_of_date, holdings, market, {}
         except Exception as e:
             last_err = e
     raise RuntimeError(f"MoneyDJ returned empty holdings for {code}: {last_err}")
+
+
+def _parse_iso_date(d: str | None) -> datetime | None:
+    if not d:
+        return None
+    try:
+        return datetime.strptime(str(d)[:10], "%Y-%m-%d")
+    except ValueError:
+        return None
+
+
+def _is_dirty_legacy_holdings(holdings: list[dict[str, Any]]) -> bool:
+    return any("(" in str(h.get("code", "")) or "（" in str(h.get("code", "")) for h in holdings)
+
+
+def compute_streaks(
+    snapshots: list[tuple[str, dict[str, Any]]],
+    etf_code: str,
+    curr_as_of_date: str,
+    curr_holdings: list[dict[str, Any]],
+    curr_source: str = "etfinfo",
+) -> dict[str, int]:
+    """
+    Walk backward through consecutive compatible snapshots (adjacent gap <= 7 days)
+    and return consecutive buy (+2, +3...) or sell (-2, -3...) day streaks per stock code.
+    """
+    series: list[tuple[datetime, dict[str, int]]] = []
+    seen_dates: set[str] = set()
+
+    curr_dt = _parse_iso_date(curr_as_of_date)
+    if curr_dt is None:
+        return {}
+    curr_map = {normalize_stock_code(h["code"]): int(round(float(h.get("shares") or 0))) for h in curr_holdings}
+    series.append((curr_dt, curr_map))
+    seen_dates.add(curr_as_of_date[:10])
+
+    for _, snap_doc in reversed(snapshots):
+        entry = snap_doc.get("etfs", {}).get(etf_code)
+        if not entry or not entry.get("holdings"):
+            continue
+        s_src = entry.get("source")
+        if s_src and curr_source and s_src != curr_source:
+            continue
+        if _is_dirty_legacy_holdings(entry["holdings"]):
+            continue
+        s_date = str(entry.get("asOfDate") or snap_doc.get("date") or "")[:10]
+        if not s_date or s_date in seen_dates or s_date >= curr_as_of_date[:10]:
+            continue
+        s_dt = _parse_iso_date(s_date)
+        if s_dt is None:
+            continue
+        if (series[-1][0] - s_dt).days > 7:
+            break
+        s_map = {normalize_stock_code(h["code"]): int(round(float(h.get("shares") or 0))) for h in entry["holdings"]}
+        series.append((s_dt, s_map))
+        seen_dates.add(s_date)
+        if len(series) >= 11:
+            break
+
+    if len(series) < 2:
+        return {}
+
+    streaks: dict[str, int] = {}
+    all_codes = set(series[0][1].keys()) | set(series[1][1].keys())
+    for sc in all_codes:
+        d0 = series[0][1].get(sc, 0) - series[1][1].get(sc, 0)
+        if d0 == 0:
+            continue
+        sign = 1 if d0 > 0 else -1
+        cnt = 1
+        for i in range(1, len(series) - 1):
+            di = series[i][1].get(sc, 0) - series[i + 1][1].get(sc, 0)
+            if (sign > 0 and di > 0) or (sign < 0 and di < 0):
+                cnt += 1
+            else:
+                break
+        streaks[sc] = sign * cnt
+    return streaks
 
 
 def compute_etf_diff(
@@ -625,13 +764,42 @@ def compute_etf_diff(
     tw_price_map: dict[str, float],
     tw_name_map: dict[str, str],
     usd_twd: float = DEFAULT_USD_TWD,
+    market_info: dict[str, Any] | None = None,
+    tw_stats_map: dict[str, dict[str, float]] | None = None,
+    streaks: dict[str, int] | None = None,
 ) -> dict[str, Any]:
     """
     Compare current holdings snapshot against previous snapshot for a single ETF.
-    Computes both sharesChgPct (%) and diffWeight (percentage points Δ%).
+    Computes sharesChgPct, diffWeight, real AUM-based estValueYi (including US),
+    activeSignal ('active' vs 'flow' subscription noise), streakDays, nearCap, and pressureLevel.
     """
     market = meta.get("market", "TW")
     unit = "張" if market == "TW" else "股"
+    mi = market_info or {}
+    prev_mi = (prev_snapshot.get("marketInfo") or {}) if prev_snapshot else {}
+    stats_map = tw_stats_map or {}
+    streak_map = streaks or {}
+
+    aum_yi = clean_num(mi.get("aumYi"))
+    nav = clean_num(mi.get("nav"))
+    etf_price = clean_num(mi.get("etfPrice"))
+    premium_pct = clean_num(mi.get("premiumPct"))
+    beneficiaries = int(mi["beneficiaries"]) if mi.get("beneficiaries") else None
+    units = clean_num(mi.get("units"))
+    prev_aum_yi = clean_num(prev_mi.get("aumYi"))
+    prev_units = clean_num(prev_mi.get("units"))
+
+    unit_chg_pct: float | None = None
+    if units and units > 0 and prev_units and prev_units > 0:
+        unit_chg_pct = round(((units - prev_units) / prev_units) * 100.0, 2)
+
+    total_w = sum(float(h.get("weight") or 0.0) for h in curr_holdings)
+    cash_buffer_pct = round(max(0.0, 100.0 - total_w), 2)
+
+    # Weight rank among current holdings (1 = largest position)
+    sorted_curr = sorted(curr_holdings, key=lambda h: float(h.get("weight") or 0.0), reverse=True)
+    weight_rank_map = {normalize_stock_code(h["code"]): idx + 1 for idx, h in enumerate(sorted_curr)}
+
     prev_date = prev_snapshot.get("asOfDate") if prev_snapshot else None
     prev_holdings_list = prev_snapshot.get("holdings", []) if prev_snapshot else []
 
@@ -639,9 +807,31 @@ def compute_etf_diff(
     prev_map = {normalize_stock_code(h["code"]): h for h in prev_holdings_list}
     all_codes = sorted(set(curr_map.keys()) | set(prev_map.keys()))
 
+    # First pass: compute medianSharesChgPct among existing holdings for subscription-flow drift detection
+    existing_pcts: list[float] = []
+    if prev_snapshot:
+        for sc in all_codes:
+            ch, ph = curr_map.get(sc), prev_map.get(sc)
+            cs = int(round(float(ch.get("shares") or 0))) if ch else 0
+            ps = int(round(float(ph.get("shares") or 0))) if ph else 0
+            if cs > 0 and ps > 0 and cs != ps:
+                existing_pcts.append(((cs - ps) / ps) * 100.0)
+    median_chg_pct: float | None = None
+    if existing_pcts:
+        s_pcts = sorted(existing_pcts)
+        mid = len(s_pcts) // 2
+        median_chg_pct = s_pcts[mid] if len(s_pcts) % 2 == 1 else (s_pcts[mid - 1] + s_pcts[mid]) / 2.0
+
+    drift = 0.0
+    if unit_chg_pct is not None:
+        drift = unit_chg_pct
+    elif median_chg_pct is not None and len(existing_pcts) >= 5:
+        drift = median_chg_pct
+
     rows: list[dict[str, Any]] = []
     net_est_yi = 0.0
     has_any_est = False
+    sell_count = 0
 
     for sc in all_codes:
         ch = curr_map.get(sc)
@@ -676,17 +866,36 @@ def compute_etf_diff(
             action = "hold"
             shares_chg_pct = 0.0
 
+        if action in ("reduce", "clear"):
+            sell_count += 1
+
+        # Subscription-flow noise classification
+        if action in ("new", "clear"):
+            active_signal = "active"
+        elif action == "hold":
+            active_signal = "hold"
+        elif (
+            shares_chg_pct is not None
+            and abs(drift) >= 0.5
+            and (shares_chg_pct * drift > 0)
+            and abs(shares_chg_pct - drift) <= max(2.5, abs(drift) * 0.45)
+        ):
+            active_signal = "flow"
+        else:
+            active_signal = "active"
+
+        is_tw_stock = bool(TW_STOCK_CODE_RE.match(sc) and (market == "TW" or sc in tw_price_map))
+
         # Name fallback
         name = (ch or {}).get("name") or (ph or {}).get("name") or tw_name_map.get(sc) or sc
-        if market == "TW" and name == sc and sc in tw_name_map:
+        if is_tw_stock and name == sc and sc in tw_name_map:
             name = tw_name_map[sc]
 
-        # Price & estimated value (in 億 TWD)
+        # Price & real estimated value (in 億 TWD) for BOTH TW and US/Overseas
         price: float | None = None
-        if market == "TW" and sc in tw_price_map:
+        if is_tw_stock and sc in tw_price_map:
             price = round(float(tw_price_map[sc]), 2)
         else:
-            # Infer unit price from marketValue/shares if available
             ref_h = ch if (ch and ch.get("marketValue") and curr_shares > 0) else (
                 ph if (ph and ph.get("marketValue") and prev_shares > 0) else None
             )
@@ -699,18 +908,25 @@ def compute_etf_diff(
         est_yi: float | None = None
         if not prev_snapshot:
             est_yi = 0.0
-        elif price is not None and diff_shares != 0:
-            if market == "TW":
-                est_yi = round((diff_shares * price) / 1e8, 4)
-            else:
-                # For US holdings whose marketValue is USD, convert if unit price looks reasonable
-                raw_val = diff_shares * price
-                # If price comes from TWD marketValue field (> 50000 impossible for single share) guard lightly
-                est_yi = round((raw_val * usd_twd) / 1e8, 4) if ref_has_usd_hint(ch or ph) else round(raw_val / 1e8, 4)
-            net_est_yi += est_yi
-            has_any_est = True
         elif diff_shares == 0:
             est_yi = 0.0
+        elif is_tw_stock and price is not None:
+            est_yi = round((diff_shares * price) / 1e8, 4)
+        elif action == "new" and aum_yi and curr_w > 0:
+            est_yi = round(aum_yi * (curr_w / 100.0), 4)
+        elif action == "clear" and prev_aum_yi and prev_w > 0:
+            est_yi = round(-prev_aum_yi * (prev_w / 100.0), 4)
+        elif curr_shares > 0 and curr_w > 0 and aum_yi:
+            est_yi = round((diff_shares / curr_shares) * aum_yi * (curr_w / 100.0), 4)
+        elif prev_shares > 0 and prev_w > 0 and prev_aum_yi:
+            est_yi = round((diff_shares / prev_shares) * prev_aum_yi * (prev_w / 100.0), 4)
+        elif price is not None:
+            raw_val = diff_shares * price
+            est_yi = round((raw_val * usd_twd) / 1e8, 4) if ref_has_usd_hint(ch or ph) else round(raw_val / 1e8, 4)
+
+        if prev_snapshot and est_yi is not None and diff_shares != 0:
+            net_est_yi += est_yi
+            has_any_est = True
 
         if market == "TW":
             lots = round(curr_shares / 1000.0, 2)
@@ -721,11 +937,19 @@ def compute_etf_diff(
             prev_lots = None
             diff_lots = None
 
+        st_stat = stats_map.get(sc, {}) if is_tw_stock else {}
+        stock_chg_pct = st_stat.get("chgPct")
+        daily_vol_lots = st_stat.get("volLots")
+        streak_days = int(streak_map.get(sc, 0)) if prev_snapshot else 0
+        near_cap = bool(curr_w >= 9.0 and sc != "2330")
+
         rows.append(
             {
                 "code": sc,
                 "name": name,
+                "isTwStock": is_tw_stock,
                 "action": action,
+                "activeSignal": active_signal,
                 "shares": curr_shares,
                 "prevShares": prev_shares,
                 "diffShares": diff_shares,
@@ -736,12 +960,32 @@ def compute_etf_diff(
                 "weight": round(curr_w, 2),
                 "prevWeight": round(prev_w, 2),
                 "diffWeight": round(diff_w, 2),
+                "weightRank": weight_rank_map.get(sc) if curr_shares > 0 else None,
                 "price": price,
                 "estValueYi": est_yi,
+                "stockChgPct": stock_chg_pct,
+                "dailyVolLots": daily_vol_lots,
+                "streakDays": streak_days,
+                "nearCap": near_cap,
             }
         )
 
-    # Sort: new/clear/add/reduce first by |diffWeight| + |estValueYi|, hold last by weight desc
+    broad_sell_ratio = round(sell_count / max(1, len(prev_holdings_list)), 3) if prev_snapshot else 0.0
+    if (
+        (unit_chg_pct is not None and unit_chg_pct <= -1.0)
+        or (prev_snapshot and broad_sell_ratio >= 0.6)
+        or (premium_pct is not None and premium_pct <= -0.5 and cash_buffer_pct <= 5.0)
+    ):
+        pressure_level = "red"
+    elif (
+        (premium_pct is not None and premium_pct <= -0.3)
+        or (unit_chg_pct is not None and unit_chg_pct <= -0.3)
+        or (premium_pct is not None and premium_pct < 0 and cash_buffer_pct <= 4.0)
+    ):
+        pressure_level = "yellow"
+    else:
+        pressure_level = "green"
+
     action_rank = {"new": 0, "clear": 1, "add": 2, "reduce": 3, "hold": 4}
     rows.sort(
         key=lambda r: (
@@ -761,11 +1005,41 @@ def compute_etf_diff(
         "unit": unit,
         "asOfDate": curr_date,
         "prevDate": prev_date,
+        "aumYi": aum_yi,
+        "aumRank": None,
+        "aumSharePct": None,
+        "nav": nav,
+        "etfPrice": etf_price,
+        "premiumPct": premium_pct,
+        "beneficiaries": beneficiaries,
+        "units": units,
+        "unitChgPct": unit_chg_pct,
+        "cashBufferPct": cash_buffer_pct,
+        "broadSellRatio": broad_sell_ratio,
+        "medianSharesChgPct": round(median_chg_pct, 2) if median_chg_pct is not None else None,
+        "pressureLevel": pressure_level,
         "netEstValueYi": round(net_est_yi, 3) if has_any_est else 0.0,
         "holdingCount": len(curr_holdings),
         "status": "ok" if prev_snapshot else "baseline",
         "holdings": rows,
     }
+
+
+def attach_aum_ranks(etfs_out: list[dict[str, Any]]) -> None:
+    """Rank ETFs by aumYi descending separately within TW and US/Overseas markets."""
+    for mkt in ("TW", "US"):
+        grp = [e for e in etfs_out if e.get("market") == mkt]
+        total_aum = sum(float(e.get("aumYi") or 0.0) for e in grp)
+        grp_sorted = sorted(grp, key=lambda e: -(float(e.get("aumYi") or -1.0)))
+        for idx, e in enumerate(grp_sorted):
+            aum = e.get("aumYi")
+            if aum is not None and aum > 0:
+                e["aumRank"] = idx + 1
+                e["aumSharePct"] = round((float(aum) / total_aum) * 100.0, 2) if total_aum > 0 else 0.0
+            else:
+                e["aumRank"] = None
+                e["aumSharePct"] = None
+    etfs_out.sort(key=lambda e: (e.get("market") != "TW", -(float(e.get("aumYi") or 0.0)), e.get("code", "")))
 
 
 def ref_has_usd_hint(h: dict[str, Any] | None) -> bool:
@@ -795,20 +1069,32 @@ def find_prev_etf_snapshot(
     etf_code: str,
     curr_as_of_date: str,
     curr_holdings: list[dict[str, Any]],
+    curr_source: str = "etfinfo",
 ) -> dict[str, Any] | None:
     """
-    Duplicate-day protection: search backwards for the most recent snapshot of `etf_code`
-    whose asOfDate is strictly earlier than `curr_as_of_date`. If dates are equal, skip so
-    we never overwrite a distinct prior trading day with an unchanged duplicate.
+    Duplicate-day & legacy-mismatch protection:
+    - Strictly earlier asOfDate than curr_as_of_date
+    - Skip snapshots older than 10 calendar days (prevents 12/30 vs 11/30 false diffs)
+    - Skip snapshots from a different data source (e.g. moneydj vs etfinfo)
+    - Skip legacy snapshots containing dirty bracketed codes like 'Tesla(TSLA.US)'
     """
     curr_hash = holdings_hash(curr_holdings)
+    curr_dt = _parse_iso_date(curr_as_of_date)
     for _, snap_doc in reversed(snapshots):
         etf_map = snap_doc.get("etfs", {})
         entry = etf_map.get(etf_code)
         if not entry or not entry.get("holdings"):
             continue
-        s_date = str(entry.get("asOfDate") or snap_doc.get("date") or "")
-        if s_date and curr_as_of_date and s_date < curr_as_of_date:
+        s_src = entry.get("source")
+        if s_src and curr_source and s_src != curr_source:
+            continue
+        if _is_dirty_legacy_holdings(entry["holdings"]):
+            continue
+        s_date = str(entry.get("asOfDate") or snap_doc.get("date") or "")[:10]
+        if s_date and curr_as_of_date and s_date < curr_as_of_date[:10]:
+            s_dt = _parse_iso_date(s_date)
+            if curr_dt and s_dt and (curr_dt - s_dt).days > 10:
+                continue
             return entry
         if not s_date or not curr_as_of_date:
             if holdings_hash(entry["holdings"]) != curr_hash:
@@ -1070,11 +1356,80 @@ def build_demo_payload() -> dict[str, Any]:
         ],
     }
 
+    # Enrich demo data with realistic AUM, premium, unitChgPct, cashBufferPct, streaks, flow noise, daily stats & pressureLevel
+    demo_meta_map: dict[str, dict[str, Any]] = {
+        "00981A": {"aumYi": 2461.4, "nav": 20.40, "etfPrice": 20.33, "premiumPct": -0.34, "unitChgPct": -0.45, "cashBufferPct": 3.4, "pressureLevel": "yellow"},
+        "00406A": {"aumYi": 2017.8, "nav": 6.24,  "etfPrice": 6.26,  "premiumPct": 0.32,  "unitChgPct": 1.65,  "cashBufferPct": 5.8, "pressureLevel": "green"},
+        "00403A": {"aumYi": 642.5,  "nav": 12.18, "etfPrice": 12.21, "premiumPct": 0.25,  "unitChgPct": 0.80,  "cashBufferPct": 4.9, "pressureLevel": "green"},
+        "00982A": {"aumYi": 518.2,  "nav": 11.92, "etfPrice": 11.84, "premiumPct": -0.67, "unitChgPct": -1.32, "cashBufferPct": 2.9, "pressureLevel": "red"},
+        "00985A": {"aumYi": 388.0,  "nav": 11.45, "etfPrice": 11.46, "premiumPct": 0.09,  "unitChgPct": 0.30,  "cashBufferPct": 4.2, "pressureLevel": "green"},
+        "00980A": {"aumYi": 294.6,  "nav": 11.20, "etfPrice": 11.19, "premiumPct": -0.09, "unitChgPct": 0.12,  "cashBufferPct": 4.6, "pressureLevel": "green"},
+        "00992A": {"aumYi": 215.4,  "nav": 11.65, "etfPrice": 11.60, "premiumPct": -0.43, "unitChgPct": -0.58, "cashBufferPct": 3.8, "pressureLevel": "yellow"},
+        "00400A": {"aumYi": 182.0,  "nav": 10.22, "etfPrice": 10.23, "premiumPct": 0.10,  "unitChgPct": 0.22,  "cashBufferPct": 6.1, "pressureLevel": "green"},
+        "00984A": {"aumYi": 154.3,  "nav": 10.34, "etfPrice": 10.33, "premiumPct": -0.10, "unitChgPct": -0.08, "cashBufferPct": 5.5, "pressureLevel": "green"},
+        "00991A": {"aumYi": 128.0,  "nav": 10.50, "etfPrice": 10.49, "premiumPct": -0.10, "unitChgPct": 0.00,  "cashBufferPct": 4.8, "pressureLevel": "green"},
+        "00401A": {"aumYi": 96.5,   "nav": 10.12, "etfPrice": 10.11, "premiumPct": -0.10, "unitChgPct": 0.05,  "cashBufferPct": 6.4, "pressureLevel": "green"},
+        "00987A": {"aumYi": 74.8,   "nav": 10.90, "etfPrice": 10.92, "premiumPct": 0.18,  "unitChgPct": 0.42,  "cashBufferPct": 5.1, "pressureLevel": "green"},
+        "00988A": {"aumYi": 367.3,  "nav": 13.68, "etfPrice": 13.65, "premiumPct": -0.22, "unitChgPct": 0.35,  "cashBufferPct": 4.2, "pressureLevel": "green"},
+        "00990A": {"aumYi": 248.6,  "nav": 11.35, "etfPrice": 11.37, "premiumPct": 0.18,  "unitChgPct": 0.72,  "cashBufferPct": 3.9, "pressureLevel": "green"},
+        "00989A": {"aumYi": 142.0,  "nav": 10.82, "etfPrice": 10.80, "premiumPct": -0.18, "unitChgPct": 0.12,  "cashBufferPct": 4.5, "pressureLevel": "green"},
+        "00986A": {"aumYi": 68.4,   "nav": 10.44, "etfPrice": 10.40, "premiumPct": -0.38, "unitChgPct": -0.25, "cashBufferPct": 3.6, "pressureLevel": "yellow"},
+        "00983A": {"aumYi": 7.8,    "nav": 11.64, "etfPrice": 11.65, "premiumPct": 0.09,  "unitChgPct": 0.00,  "cashBufferPct": 4.1, "pressureLevel": "green"},
+    }
+    demo_tw_stats: dict[str, tuple[float, float]] = {
+        "2330": (42800, 1.45), "2308": (14975, 2.85), "2345": (5200, 5.62), "6223": (1850, 6.45),
+        "2313": (28500, 3.12), "5536": (1420, 4.18), "2454": (8900, 1.12), "2317": (51200, 0.51),
+        "2382": (22400, 1.38), "2357": (6400, 0.98), "3017": (9600, 3.25), "2383": (7200, 2.15),
+        "6669": (1950, 4.85), "2881": (31500, 0.66), "2882": (26800, 0.44), "2891": (44000, 0.78),
+        "2603": (18200, -0.88), "2609": (24500, -2.15), "2059": (1180, 5.20), "8299": (2650, 1.95),
+        "3665": (4120, -1.78), "3653": (1680, 3.45), "2353": (68500, 2.46), "3443": (3150, 2.90),
+        "2303": (48200, -1.11), "2886": (19500, 0.50), "2884": (24100, 0.36), "3661": (2100, 6.12),
+        "3324": (3400, 2.68), "3037": (18400, -1.89), "2412": (9800, 0.40), "1216": (8600, -0.72),
+        "2027": (15200, -1.36), "1476": (1620, -2.85), "3105": (7400, -3.45), "6805": (2280, -2.60),
+        "3596": (2900, -3.12), "2049": (3100, -2.05), "6285": (3850, -1.65), "6196": (2400, -0.92),
+        "6510": (980, -2.75),
+    }
+    demo_streaks: dict[tuple[str, str], int] = {
+        ("00406A", "2308"): 4, ("00406A", "2345"): 3, ("00406A", "6223"): 3,
+        ("00981A", "6223"): 2, ("00982A", "5536"): 3, ("00400A", "5536"): 2,
+        ("00988A", "NVDA"): 4, ("00989A", "NVDA"): 3, ("00990A", "PLTR"): 3,
+        ("00982A", "3105"): -3, ("00981A", "3596"): -2,
+    }
+
     action_rank = {"new": 0, "clear": 1, "add": 2, "reduce": 3, "hold": 4}
     etfs_out: list[dict[str, Any]] = []
     for code, meta in KNOWN_ACTIVE_ETFS.items():
+        em = demo_meta_map.get(code, {})
+        raw_list = raw_etfs.get(code, [])
+        # Weight rank among current holdings
+        curr_sorted = sorted([x for x in raw_list if x["shares"] > 0], key=lambda r: -float(r["weight"]))
+        w_rank = {x["code"]: i + 1 for i, x in enumerate(curr_sorted)}
+        enriched: list[dict[str, Any]] = []
+        for h in raw_list:
+            hc = dict(h)
+            is_tw = meta["market"] == "TW"
+            hc["isTwStock"] = is_tw
+            hc["weightRank"] = w_rank.get(hc["code"]) if hc["shares"] > 0 else None
+            hc["streakDays"] = demo_streaks.get((code, hc["code"]), 0)
+            hc["nearCap"] = bool(hc["weight"] >= 9.0 and hc["code"] != "2330")
+            if is_tw and hc["code"] in demo_tw_stats:
+                vol, chg = demo_tw_stats[hc["code"]]
+                hc["dailyVolLots"] = vol
+                hc["stockChgPct"] = chg
+            else:
+                hc["dailyVolLots"] = None
+                hc["stockChgPct"] = None
+            # Mark a few minor passive-proportional additions as "flow"
+            if code == "00406A" and hc["code"] in ("2330", "2454", "2881", "2603"):
+                hc["activeSignal"] = "flow"
+            elif hc["action"] == "hold":
+                hc["activeSignal"] = "hold"
+            else:
+                hc["activeSignal"] = "active"
+            enriched.append(hc)
+
         holdings = sorted(
-            raw_etfs.get(code, []),
+            enriched,
             key=lambda r: (
                 action_rank.get(r["action"], 9),
                 -(abs(r["estValueYi"]) if r["estValueYi"] is not None else 0.0),
@@ -1082,6 +1437,8 @@ def build_demo_payload() -> dict[str, Any]:
             ),
         )
         net_yi = round(sum(float(h["estValueYi"] or 0.0) for h in holdings), 3)
+        sell_cnt = sum(1 for h in holdings if h["action"] in ("reduce", "clear"))
+        prev_cnt = sum(1 for h in holdings if (h.get("prevShares") or 0) > 0)
         etfs_out.append(
             {
                 "code": code,
@@ -1092,6 +1449,19 @@ def build_demo_payload() -> dict[str, Any]:
                 "unit": "張" if meta["market"] == "TW" else "股",
                 "asOfDate": date_str,
                 "prevDate": prev_date,
+                "aumYi": em.get("aumYi"),
+                "aumRank": None,
+                "aumSharePct": None,
+                "nav": em.get("nav"),
+                "etfPrice": em.get("etfPrice"),
+                "premiumPct": em.get("premiumPct"),
+                "beneficiaries": None,
+                "units": round((em["aumYi"] * 1e8) / em["nav"], 2) if (em.get("aumYi") and em.get("nav")) else None,
+                "unitChgPct": em.get("unitChgPct"),
+                "cashBufferPct": em.get("cashBufferPct", 4.5),
+                "broadSellRatio": round(sell_cnt / max(1, prev_cnt), 3),
+                "medianSharesChgPct": None,
+                "pressureLevel": em.get("pressureLevel", "green"),
                 "netEstValueYi": net_yi,
                 "holdingCount": len(holdings),
                 "status": "ok",
@@ -1099,6 +1469,7 @@ def build_demo_payload() -> dict[str, Any]:
             }
         )
 
+    attach_aum_ranks(etfs_out)
     tw_count = sum(1 for e in etfs_out if e["market"] == "TW")
     us_count = sum(1 for e in etfs_out if e["market"] == "US")
     return {
@@ -1128,7 +1499,7 @@ def run_live(out_dir: Path, limit: int = 0, only_codes: list[str] | None = None)
     snap_dir = out_dir / "snapshots"
     prev_snapshots = load_all_snapshots(snap_dir)
 
-    registry, tw_price_map, tw_name_map = discover_active_etfs_and_prices(session)
+    registry, tw_price_map, tw_name_map, tw_stats_map = discover_active_etfs_and_prices(session)
     if only_codes:
         want = {c.strip().upper() for c in only_codes if c.strip()}
         registry = {k: v for k, v in registry.items() if k in want}
@@ -1145,14 +1516,17 @@ def run_live(out_dir: Path, limit: int = 0, only_codes: list[str] | None = None)
     for code, meta in registry.items():
         try:
             default_mkt = meta.get("market", "TW")
+            used_source = "finmind"
             fetched = fetch_etf_holdings_finmind(session, code, token) if token else None
             if fetched is None:
                 try:
+                    used_source = "etfinfo"
                     fetched = fetch_etf_holdings_etfinfo(session, code, default_mkt)
                 except Exception as e_info:
                     print(f"[WARN] {code} etfinfo.tw fallback to MoneyDJ: {e_info}", file=sys.stderr)
+                    used_source = "moneydj"
                     fetched = fetch_etf_holdings_moneydj(session, code, default_mkt)
-            as_of_date, holdings, inferred_market = fetched
+            as_of_date, holdings, inferred_market, market_info = fetched
             curr_date = as_of_date or today
             meta = dict(meta)
             meta["market"] = (
@@ -1161,7 +1535,8 @@ def run_live(out_dir: Path, limit: int = 0, only_codes: list[str] | None = None)
                 else default_mkt
             )
 
-            prev_snap = find_prev_etf_snapshot(prev_snapshots, code, curr_date, holdings)
+            prev_snap = find_prev_etf_snapshot(prev_snapshots, code, curr_date, holdings, curr_source=used_source)
+            streaks = compute_streaks(prev_snapshots, code, curr_date, holdings, curr_source=used_source)
             diff_obj = compute_etf_diff(
                 meta=meta,
                 code=code,
@@ -1171,19 +1546,27 @@ def run_live(out_dir: Path, limit: int = 0, only_codes: list[str] | None = None)
                 tw_price_map=tw_price_map,
                 tw_name_map=tw_name_map,
                 usd_twd=DEFAULT_USD_TWD,
+                market_info=market_info,
+                tw_stats_map=tw_stats_map,
+                streaks=streaks,
             )
             etfs_out.append(diff_obj)
             snapshot_etfs[code] = {
                 "code": code,
                 "name": meta["name"],
-                "market": inferred_market,
+                "market": meta["market"],
+                "source": used_source,
                 "asOfDate": curr_date,
+                "marketInfo": market_info,
                 "holdings": holdings,
             }
             dates_seen.append(curr_date)
             if diff_obj.get("prevDate"):
                 prev_dates_seen.append(str(diff_obj["prevDate"]))
-            print(f"[OK] {code} {meta['shortName']} ({inferred_market}): {len(holdings)} holdings @ {curr_date} (prev={diff_obj.get('prevDate')})")
+            print(
+                f"[OK] {code} {meta['shortName']} ({meta['market']}): {len(holdings)} holdings "
+                f"@ {curr_date} (aum={diff_obj.get('aumYi')}億, prev={diff_obj.get('prevDate')}, p={diff_obj.get('pressureLevel')})"
+            )
         except Exception as e:
             err_msg = str(e)
             errors.append({"code": code, "error": err_msg})
@@ -1216,6 +1599,8 @@ def run_live(out_dir: Path, limit: int = 0, only_codes: list[str] | None = None)
     if not snapshot_etfs:
         print("[FATAL] No ETF holdings fetched successfully; aborting write.", file=sys.stderr)
         return 1
+
+    attach_aum_ranks(etfs_out)
 
     # Choose most common date
     report_date = max(set(dates_seen), key=dates_seen.count) if dates_seen else today
@@ -1373,7 +1758,7 @@ def run_self_test() -> int:
         "TX:2027-01:B", "台指期貨", 4.88, 12, "口", "future",
     ]
     nuxt_html = f'<script type="application/json" id="__NUXT_DATA__">{json.dumps(fake_nd, ensure_ascii=False)}</script>'
-    dt_n, h_n, m_n = parse_etfinfo_holdings_html(nuxt_html, default_market="TW")
+    dt_n, h_n, m_n, mi_n = parse_etfinfo_holdings_html(nuxt_html, default_market="TW")
     assert dt_n == "2026-12-30" and m_n == "TW" and len(h_n) == 2, f"Nuxt parse failed: {dt_n}, {m_n}, {h_n}"
     assert h_n[0]["code"] == "2330" and h_n[0]["shares"] == 5, f"Double-deref bug! got shares={h_n[0]['shares']}"
     print("  [PASS] etfinfo.tw __NUXT_DATA__ parser (skips futures, no small-int double-deref)")
@@ -1386,7 +1771,7 @@ def run_self_test() -> int:
         {"code": 4, "name": 5, "weight": 6, "shares": 7, "unit": 8, "assetType": 9},
         "7203 JP", "Toyota", 8.5, 10000, "股", "stock",
     ]
-    dt_j, h_j, m_j = parse_etfinfo_holdings_html(
+    dt_j, h_j, m_j, _ = parse_etfinfo_holdings_html(
         f'<script type="application/json" id="__NUXT_DATA__">{json.dumps(jp_nd, ensure_ascii=False)}</script>',
         default_market="US",
     )
@@ -1407,7 +1792,72 @@ def run_self_test() -> int:
     assert all(r["diffShares"] == 0 and r["diffWeight"] == 0.0 and r["action"] == "hold" for r in base_diff["holdings"])
     print("  [PASS] Baseline snapshot keeps diffShares=0 / diffWeight=0 / status=baseline")
 
-    print("[SELF-TEST] All 9 test suites passed!")
+    # 10. Legacy 11/30 (>10 days) & dirty bracketed snapshots must be ignored
+    legacy_snaps = [
+        ("2026-11-30", {"date": "2026-11-30", "etfs": {"00983A": {"asOfDate": "2026-11-30", "holdings": [{"code": "TSLA", "shares": 100, "weight": 8.0}]}}}),
+        ("2026-12-28", {"date": "2026-12-28", "etfs": {"00983A": {"asOfDate": "2026-12-28", "source": "moneydj", "holdings": [{"code": "Tesla(TSLA.US)", "shares": 100, "weight": 8.0}]}}}),
+    ]
+    assert find_prev_etf_snapshot(legacy_snaps, "00983A", "2026-12-30", [{"code": "TSLA", "shares": 120, "weight": 8.5}], curr_source="etfinfo") is None
+    print("  [PASS] Legacy 11/30 (>10d), cross-source & bracketed snapshots rejected cleanly")
+
+    # 11. latestMarket AUM/NAV/premium decoding + US estValueYi from AUM * weight% + flow noise + pressureLevel
+    lm_nd = [
+        {"aum": 1, "nav": 2, "price": 3, "premium": 4, "beneficiaries": 5},
+        10000000000, 10.0, 9.93, -0.7, 50000,
+        {"snapshotDate": 7, "holdings": 8},
+        "2026-12-30",
+        [9],
+        {"code": 10, "name": 11, "weight": 12, "shares": 13, "unit": 14, "assetType": 15},
+        "TSLA US", "特斯拉公司", 10.0, 100000, "股", "stock",
+    ]
+    _, _, _, lm_info = parse_etfinfo_holdings_html(
+        f'<script type="application/json" id="__NUXT_DATA__">{json.dumps(lm_nd, ensure_ascii=False)}</script>',
+        default_market="US",
+    )
+    assert lm_info["aumYi"] == 100.0 and lm_info["premiumPct"] == -0.7 and lm_info["units"] == 1000000000.0
+    us_diff = compute_etf_diff(
+        meta=KNOWN_ACTIVE_ETFS["00983A"],
+        code="00983A",
+        curr_date="2026-12-30",
+        curr_holdings=[
+            {"code": "TSLA", "name": "特斯拉公司", "shares": 102000, "weight": 10.0},
+            {"code": "NVDA", "name": "輝達", "shares": 120000, "weight": 8.0},
+        ],
+        prev_snapshot={
+            "asOfDate": "2026-12-29",
+            "marketInfo": {"aumYi": 98.0, "units": 980000000.0},
+            "holdings": [
+                {"code": "TSLA", "name": "特斯拉公司", "shares": 100000, "weight": 9.8},
+                {"code": "NVDA", "name": "輝達", "shares": 100000, "weight": 6.5},
+            ],
+        },
+        tw_price_map={},
+        tw_name_map={},
+        market_info={"aumYi": 100.0, "nav": 10.0, "etfPrice": 9.93, "premiumPct": -0.7, "units": 1000000000.0},
+    )
+    us_by = {r["code"]: r for r in us_diff["holdings"]}
+    assert us_by["TSLA"]["activeSignal"] == "flow", f"Expected TSLA flow, got {us_by['TSLA']}"
+    assert us_by["NVDA"]["activeSignal"] == "active", f"Expected NVDA active, got {us_by['NVDA']}"
+    assert us_by["TSLA"]["estValueYi"] is not None and us_by["TSLA"]["estValueYi"] > 0
+    assert us_by["TSLA"]["nearCap"] is True
+    assert us_diff["pressureLevel"] == "yellow"
+    print("  [PASS] latestMarket AUM/NAV/premium, US estValueYi, flow noise & pressureLevel")
+
+    # 12. attach_aum_ranks ranks TW and US independently
+    sample_rank = [
+        {"code": "A", "market": "TW", "aumYi": 100.0},
+        {"code": "B", "market": "TW", "aumYi": 300.0},
+        {"code": "C", "market": "US", "aumYi": 50.0},
+        {"code": "D", "market": "US", "aumYi": 150.0},
+    ]
+    attach_aum_ranks(sample_rank)
+    rm = {x["code"]: x for x in sample_rank}
+    assert rm["B"]["aumRank"] == 1 and rm["B"]["aumSharePct"] == 75.0
+    assert rm["D"]["aumRank"] == 1 and rm["D"]["aumSharePct"] == 75.0
+    assert rm["A"]["aumRank"] == 2 and rm["C"]["aumRank"] == 2
+    print("  [PASS] attach_aum_ranks ranks TW and US separately with share%")
+
+    print("[SELF-TEST] All 12 test suites passed!")
     return 0
 
 
