@@ -937,7 +937,7 @@
           </div>
           <button id="aetfWatchlistBtn" class="aetf-filter-btn">★ 只看自選</button>
           <button id="aetfNewClearBtn" class="aetf-filter-btn">🆕 新建倉/清倉</button>
-          <input id="aetfSearchIn" class="aetf-search num" type="text" placeholder="搜尋代號/股名/ETF..." />
+          <input id="aetfSearchIn" class="aetf-search num" type="search" name="aetf_filter_nofill" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" readonly placeholder="搜尋代號/股名/ETF..." />
           <div class="spacer"></div>
           <button id="aetfRefreshBtn" class="aetf-filter-btn" title="重新抓取最新主動ETF JSON">🔄 更新</button>
           <button id="aetfImportBtn" class="aetf-filter-btn" title="手動匯入或貼上 JSON">📥 匯入</button>
@@ -3749,9 +3749,9 @@
 
     marketEtfs.forEach(etf => {
       const etfMatch = !q || etf.code.toLowerCase().includes(q) || (etf.name || '').toLowerCase().includes(q) || (etf.shortName || '').toLowerCase().includes(q) || (etf.issuer || '').toLowerCase().includes(q);
-      const changed = (etf.holdings || []).filter(h => h.action !== 'hold');
+      const changed = etf.status === 'baseline' ? [] : (etf.holdings || []).filter(h => h.action !== 'hold');
       if (changed.length > 0) activeEtfCount++;
-      totalNetYi += Number(etf.netEstValueYi || 0);
+      if (etf.status !== 'baseline') totalNetYi += Number(etf.netEstValueYi || 0);
 
       const visHoldings = (etf.holdings || []).filter(h => {
         if (onlyWl && !state.watchlist.includes(h.code)) return false;
@@ -3762,7 +3762,7 @@
         }
         return true;
       });
-      const visChanged = visHoldings.filter(h => h.action !== 'hold');
+      const visChanged = etf.status === 'baseline' ? [] : visHoldings.filter(h => h.action !== 'hold');
       if (!q && !onlyWl && !onlyNC) filteredEtfs.push({ ...etf, visHoldings, visChanged });
       else if (etfMatch || visChanged.length > 0 || visHoldings.length > 0) {
         filteredEtfs.push({ ...etf, visHoldings, visChanged });
@@ -3845,7 +3845,7 @@
   }
 
   function renderAetfDetailTable(etf) {
-    const mode = state.aetf.detailMode[etf.code] || 'changed';
+    const mode = state.aetf.detailMode[etf.code] || (etf.status === 'baseline' ? 'all' : 'changed');
     const sortKey = state.aetf.detailSort[etf.code] || 'default';
     let rows = (etf.visHoldings || etf.holdings || []).filter(h => mode === 'all' ? true : h.action !== 'hold');
     if (sortKey === 'diffWeight') rows = [...rows].sort((a, b) => Math.abs(b.diffWeight || 0) - Math.abs(a.diffWeight || 0));
@@ -3908,6 +3908,16 @@
           </tbody>
         </table>
       </div>`;
+  }
+
+  function renderBaselineChipList(list, totalCount) {
+    if (!list.length) return `<span style="color:var(--text-muted);">—</span>`;
+    const top = list.slice().sort((a, b) => (Number(b.weight) || 0) - (Number(a.weight) || 0));
+    const shown = top.slice(0, 5).map(h =>
+      `<span class="aetf-chip num" style="color:#cbd5e1;">${escHtml(h.name)} <b style="color:#f1f5f9;">${Number(h.weight || 0).toFixed(2)}%</b></span>`
+    ).join('');
+    const cnt = totalCount || list.length;
+    return `<div class="aetf-chip-list"><span class="aetf-tag hold">首日基準</span>${shown}<span style="color:#93b4ff;font-size:11.5px;font-weight:700;">…共 ${cnt} 檔（點列展開全部）</span></div>`;
   }
 
   function renderCompactChipList(list, unit) {
@@ -3984,12 +3994,19 @@
           }).join(' ｜ ')
         : '無';
 
+      const allBaseline = filteredEtfs.length > 0 && filteredEtfs.every(e => e.status === 'baseline');
+      const baselineNotice = allBaseline
+        ? `<div style="padding:8px 11px;background:rgba(41,98,255,0.12);border:1px solid rgba(41,98,255,0.38);border-radius:7px;font-size:12px;color:#bfdbfe;line-height:1.5;">ℹ️ 目前為首日基準快照（已抓取最新完整持股），<b>下一個交易日 19:30 自動更新後</b>即會開始顯示每日增減張數／股數與權重變化；點擊任一 ETF 列可先展開查看完整成分股與權重。</div>`
+        : '';
+
       const etfRowsDesk = filteredEtfs.map(etf => {
+        const isBase = etf.status === 'baseline';
         const buys = (etf.visChanged || []).filter(h => h.action === 'new' || h.action === 'add');
         const sells = (etf.visChanged || []).filter(h => h.action === 'clear' || h.action === 'reduce');
         const exp = !!state.aetf.expandedEtfs[etf.code];
         const netV = Number(etf.netEstValueYi || 0);
-        const nCls = netV > 0.01 ? 'txt-up' : (netV < -0.01 ? 'txt-down' : 'txt-flat');
+        const nCls = isBase ? 'txt-flat' : (netV > 0.01 ? 'txt-up' : (netV < -0.01 ? 'txt-down' : 'txt-flat'));
+        const buyCell = isBase ? renderBaselineChipList(etf.visHoldings || etf.holdings || [], etf.holdingCount) : renderCompactChipList(buys, etf.unit);
         return `
           <tr class="aetf-etf-row ${exp ? 'expanded' : ''}" data-aexpand="${escHtml(etf.code)}">
             <td style="white-space:nowrap;">
@@ -4000,19 +4017,21 @@
               </div>
               <div style="font-size:11.5px;color:var(--text-secondary);padding-left:15px;">${escHtml(etf.shortName)}</div>
             </td>
-            <td>${renderCompactChipList(buys, etf.unit)}</td>
-            <td>${renderCompactChipList(sells, etf.unit)}</td>
-            <td class="r num ${nCls}" style="font-weight:800;white-space:nowrap;">${etf.status === 'baseline' ? '基準日' : (etf.visChanged.length ? fmtYi(netV) : '無異動')}</td>
+            <td>${buyCell}</td>
+            <td>${isBase ? '<span style="color:var(--text-muted);">—</span>' : renderCompactChipList(sells, etf.unit)}</td>
+            <td class="r num ${nCls}" style="font-weight:800;white-space:nowrap;">${isBase ? '基準日' : (etf.visChanged.length ? fmtYi(netV) : '無異動')}</td>
           </tr>
           ${exp ? `<tr class="aetf-detail-row"><td colspan="4">${renderAetfDetailTable(etf)}</td></tr>` : ''}`;
       }).join('');
 
       const etfCardsMob = filteredEtfs.map(etf => {
+        const isBase = etf.status === 'baseline';
         const buys = (etf.visChanged || []).filter(h => h.action === 'new' || h.action === 'add');
         const sells = (etf.visChanged || []).filter(h => h.action === 'clear' || h.action === 'reduce');
         const exp = !!state.aetf.expandedEtfs[etf.code];
         const netV = Number(etf.netEstValueYi || 0);
-        const nCls = netV > 0.01 ? 'txt-up' : (netV < -0.01 ? 'txt-down' : 'txt-flat');
+        const nCls = isBase ? 'txt-flat' : (netV > 0.01 ? 'txt-up' : (netV < -0.01 ? 'txt-down' : 'txt-flat'));
+        const buyCell = isBase ? renderBaselineChipList(etf.visHoldings || etf.holdings || [], etf.holdingCount) : renderCompactChipList(buys, etf.unit);
         return `
           <div class="aetf-m-card">
             <div class="aetf-m-card-top" data-aexpand="${escHtml(etf.code)}">
@@ -4023,15 +4042,16 @@
                   <span class="aetf-tag ${etf.market === 'US' ? 'us' : 'tw'}">${etf.market === 'US' ? '海外' : '台股'}</span>
                 </div>
               </div>
-              <div class="num ${nCls}" style="font-weight:800;font-size:13px;white-space:nowrap;">${etf.visChanged.length ? fmtYi(netV) : '無異動'} ${exp ? '▲' : '▾'}</div>
+              <div class="num ${nCls}" style="font-weight:800;font-size:13px;white-space:nowrap;">${isBase ? '基準日' : (etf.visChanged.length ? fmtYi(netV) : '無異動')} ${exp ? '▲' : '▾'}</div>
             </div>
-            <div class="aetf-m-card-row"><span class="aetf-m-card-lbl txt-up">增/新</span><div style="flex:1;min-width:0;">${renderCompactChipList(buys, etf.unit)}</div></div>
-            <div class="aetf-m-card-row"><span class="aetf-m-card-lbl txt-down">減/清</span><div style="flex:1;min-width:0;">${renderCompactChipList(sells, etf.unit)}</div></div>
+            <div class="aetf-m-card-row"><span class="aetf-m-card-lbl ${isBase ? '' : 'txt-up'}">${isBase ? '前五大' : '增/新'}</span><div style="flex:1;min-width:0;">${buyCell}</div></div>
+            ${isBase ? '' : `<div class="aetf-m-card-row"><span class="aetf-m-card-lbl txt-down">減/清</span><div style="flex:1;min-width:0;">${renderCompactChipList(sells, etf.unit)}</div></div>`}
             ${exp ? `<div style="margin-top:4px;padding-top:7px;border-top:1px solid var(--border-strong);">${renderAetfDetailTable(etf)}</div>` : ''}
           </div>`;
       }).join('');
 
       bodyEl.innerHTML = `
+        ${baselineNotice}
         <div class="aetf-card">
           <div class="aetf-card-head">
             <span>🔥 跨 ETF 共同買進共識排行（≥2 檔同步買進）</span>
@@ -4876,7 +4896,11 @@
       e.currentTarget.classList.toggle('active', state.aetf.onlyNewClear);
       renderAetfPage();
     };
-    document.getElementById('aetfSearchIn').addEventListener('input', e => {
+    const aetfSearchEl = document.getElementById('aetfSearchIn');
+    const unlockAetfSearch = () => { if (aetfSearchEl.hasAttribute('readonly')) aetfSearchEl.removeAttribute('readonly'); };
+    aetfSearchEl.addEventListener('pointerdown', unlockAetfSearch);
+    aetfSearchEl.addEventListener('focus', unlockAetfSearch);
+    aetfSearchEl.addEventListener('input', e => {
       state.aetf.query = e.target.value;
       renderAetfPage();
     });
@@ -5071,6 +5095,8 @@
 
     renderSubPills();
     rebuildSubPanesDom();
+    const aetfS = document.getElementById('aetfSearchIn');
+    if (aetfS) { aetfS.value = ''; state.aetf.query = ''; }
     if (isMobile()) setMobileTab('chart');
     else applyLayout(state.layout);
     selectStock('2308');
