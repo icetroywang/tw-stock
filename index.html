@@ -255,6 +255,13 @@
   .aetf-table tbody tr.aetf-etf-row { cursor: pointer; transition: background 0.12s; }
   .aetf-table tbody tr.aetf-etf-row:hover { background: var(--bg-hover); }
   .aetf-table tbody tr.aetf-etf-row.expanded { background: rgba(41,98,255,0.12); }
+  .aetf-table tbody tr.aetf-etf-row.mkt-tw > td:first-child { border-left: 4px solid #3b82f6; }
+  .aetf-table tbody tr.aetf-etf-row.mkt-us > td:first-child { border-left: 4px solid #f59e0b; }
+  .aetf-m-card.mkt-tw { border-left: 4px solid #3b82f6; }
+  .aetf-m-card.mkt-us { border-left: 4px solid #f59e0b; }
+  .aetf-th-sort { cursor: pointer; user-select: none; }
+  .aetf-th-sort:hover { color: #f1f5f9 !important; }
+  .aetf-th-sort.active { color: #93b4ff !important; }
   .aetf-detail-row > td { background: #0d1320; padding: 8px 10px 10px; border-bottom: 1px solid var(--border-strong); }
   .aetf-detail-toolbar {
     display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 7px;
@@ -282,8 +289,29 @@
   .aetf-tag.reduce { background: rgba(38,166,154,0.12); color: var(--down); border: 1px solid rgba(38,166,154,0.28); }
   .aetf-tag.clear { background: rgba(38,166,154,0.22); color: #5eead4; border: 1px solid rgba(38,166,154,0.52); }
   .aetf-tag.hold { background: rgba(148,163,184,0.14); color: var(--text-secondary); border: 1px solid rgba(148,163,184,0.3); }
-  .aetf-tag.tw { background: rgba(41,98,255,0.18); color: #93b4ff; border: 1px solid rgba(41,98,255,0.4); }
-  .aetf-tag.us { background: rgba(245,158,11,0.18); color: #fcd34d; border: 1px solid rgba(245,158,11,0.42); }
+  .aetf-tag.tw { background: rgba(59,130,246,0.24); color: #bfdbfe; border: 1px solid rgba(59,130,246,0.62); }
+  .aetf-tag.us { background: rgba(245,158,11,0.24); color: #fde68a; border: 1px solid rgba(245,158,11,0.62); }
+  .aetf-tag.top5 { background: linear-gradient(135deg, rgba(245,158,11,0.36), rgba(217,119,6,0.28)); color: #fef08a; border: 1px solid rgba(251,191,36,0.72); }
+  .aetf-tag.core { background: rgba(168,85,247,0.22); color: #e9d5ff; border: 1px solid rgba(168,85,247,0.52); }
+  .aetf-tag.streak-up { background: rgba(239,83,80,0.22); color: #fecaca; border: 1px solid rgba(239,83,80,0.55); }
+  .aetf-tag.streak-dn { background: rgba(38,166,154,0.22); color: #99f6e4; border: 1px solid rgba(38,166,154,0.55); }
+  .aetf-tag.flow { background: rgba(148,163,184,0.12); color: #94a3b8; border: 1px solid rgba(148,163,184,0.28); }
+  .aetf-tag.warn { background: rgba(245,158,11,0.2); color: #fde68a; border: 1px solid rgba(245,158,11,0.55); }
+  .aetf-tag.p-red { background: rgba(239,83,80,0.25); color: #fecaca; border: 1px solid rgba(239,83,80,0.65); }
+  .aetf-tag.p-yellow { background: rgba(245,158,11,0.22); color: #fde68a; border: 1px solid rgba(245,158,11,0.6); }
+  .aetf-tag.p-green { background: rgba(38,166,154,0.18); color: #99f6e4; border: 1px solid rgba(38,166,154,0.45); }
+  .aetf-aum-line { font-size: 10.5px; color: #cbd5e1; padding-left: 15px; opacity: 0.9; margin-top: 1px; }
+  .aetf-chip.is-flow { opacity: 0.55; }
+  .aetf-sort-btn {
+    height: 24px; padding: 0 7px; border-radius: 4px; border: 1px solid var(--border);
+    background: var(--bg-elevated); color: var(--text-secondary); font-size: 11px; font-weight: 700;
+    font-family: inherit; cursor: pointer; white-space: nowrap;
+  }
+  .aetf-sort-btn:hover { color: var(--text-primary); border-color: var(--border-strong); }
+  .aetf-note-bar {
+    padding: 8px 11px; background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.34);
+    border-radius: 7px; font-size: 12px; color: #fde68a; line-height: 1.5;
+  }
   .aetf-stock-link {
     background: transparent; border: none; padding: 0; color: #f1f5f9; font-family: inherit; font-size: inherit;
     font-weight: 700; cursor: pointer; text-align: left; text-decoration: none; display: inline-flex; align-items: center; gap: 3px;
@@ -934,7 +962,10 @@
           <div class="pill-group" id="aetfViewGroup">
             <button class="pill-btn active" data-aview="overview">📊 總覽明細</button>
             <button class="pill-btn" data-aview="ranking">🏆 個股總榜</button>
+            <button class="pill-btn" data-aview="pressure">🚨 贖回賣壓雷達</button>
           </div>
+          <button id="aetfTop5Btn" class="aetf-filter-btn" title="只顯示台股/海外各自規模前 5 大旗艦 ETF">👑 只看前5大</button>
+          <button id="aetfNoiseBtn" class="aetf-filter-btn" title="隱藏因散戶申購/贖回造成的等比例微調">🎯 過濾申購雜訊</button>
           <button id="aetfWatchlistBtn" class="aetf-filter-btn">★ 只看自選</button>
           <button id="aetfNewClearBtn" class="aetf-filter-btn">🆕 新建倉/清倉</button>
           <input id="aetfSearchIn" class="aetf-search num" type="search" name="aetf_filter_nofill" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" readonly placeholder="搜尋代號/股名/ETF..." />
@@ -1173,7 +1204,7 @@
   const CACHE_PREFIX = 'twpro_v6_cache_';
   const AETF_CUSTOM_KEY = 'twpro_v6_aetf_custom';
   const PAD_TOP = 26;
-  const BUILTIN_AETF_DEMO = {"schemaVersion":1,"generatedAt":"2026-12-30T23:04:12+08:00","date":"2026-12-29","prevDate":"2026-12-28","source":"demo-seed","isDemo":true,"usdTwd":32.5,"etfs":[{"code":"00980A","name":"主動野村臺灣優選","shortName":"野村臺灣優選","issuer":"野村投信","market":"TW","unit":"張","asOfDate":"2026-12-29","prevDate":"2026-12-28","netEstValueYi":1.024,"holdingCount":3,"status":"ok","holdings":[{"code":"2330","name":"台積電","action":"add","shares":1580000,"prevShares":1500000,"diffShares":80000,"lots":1580,"prevLots":1500,"diffLots":80,"sharesChgPct":5.33,"weight":9.88,"prevWeight":9.4,"diffWeight":0.48,"price":1050.0,"estValueYi":0.84},{"code":"3443","name":"創意","action":"add","shares":165000,"prevShares":140000,"diffShares":25000,"lots":165,"prevLots":140,"diffLots":25,"sharesChgPct":17.86,"weight":3.46,"prevWeight":2.95,"diffWeight":0.51,"price":1360.0,"estValueYi":0.34},{"code":"2303","name":"聯電","action":"reduce","shares":1850000,"prevShares":2200000,"diffShares":-350000,"lots":1850,"prevLots":2200,"diffLots":-350,"sharesChgPct":-15.91,"weight":1.76,"prevWeight":2.1,"diffWeight":-0.34,"price":44.5,"estValueYi":-0.156}]},{"code":"00981A","name":"主動統一台股增長","shortName":"統一台股增長","issuer":"統一投信","market":"TW","unit":"張","asOfDate":"2026-12-29","prevDate":"2026-12-28","netEstValueYi":-0.994,"holdingCount":4,"status":"ok","holdings":[{"code":"3596","name":"智易","action":"clear","shares":0,"prevShares":360000,"diffShares":-360000,"lots":0,"prevLots":360,"diffLots":-360,"sharesChgPct":-100.0,"weight":0.0,"prevWeight":1.45,"diffWeight":-1.45,"price":165.0,"estValueYi":-0.594},{"code":"2049","name":"上銀","action":"clear","shares":0,"prevShares":220000,"diffShares":-220000,"lots":0,"prevLots":220,"diffLots":-220,"sharesChgPct":-100.0,"weight":0.0,"prevWeight":1.12,"diffWeight":-1.12,"price":260.0,"estValueYi":-0.572},{"code":"6223","name":"旺矽","action":"add","shares":120000,"prevShares":100000,"diffShares":20000,"lots":120,"prevLots":100,"diffLots":20,"sharesChgPct":20.0,"weight":2.78,"prevWeight":2.35,"diffWeight":0.43,"price":860.0,"estValueYi":0.172},{"code":"2330","name":"台積電","action":"hold","shares":1800000,"prevShares":1800000,"diffShares":0,"lots":1800,"prevLots":1800,"diffLots":0,"sharesChgPct":0.0,"weight":9.72,"prevWeight":9.65,"diffWeight":0.07,"price":1050.0,"estValueYi":0.0}]},{"code":"00982A","name":"主動群益台灣強棒","shortName":"群益台灣強棒","issuer":"群益投信","market":"TW","unit":"張","asOfDate":"2026-12-29","prevDate":"2026-12-28","netEstValueYi":-0.356,"holdingCount":4,"status":"ok","holdings":[{"code":"6510","name":"精測","action":"clear","shares":0,"prevShares":27000,"diffShares":-27000,"lots":0,"prevLots":27,"diffLots":-27,"sharesChgPct":-100.0,"weight":0.0,"prevWeight":0.92,"diffWeight":-0.92,"price":810.0,"estValueYi":-0.219},{"code":"5536","name":"聖暉*","action":"add","shares":276000,"prevShares":220000,"diffShares":56000,"lots":276,"prevLots":220,"diffLots":56,"sharesChgPct":25.45,"weight":2.34,"prevWeight":1.85,"diffWeight":0.49,"price":385.0,"estValueYi":0.216},{"code":"3105","name":"穩懋","action":"reduce","shares":364000,"prevShares":620000,"diffShares":-256000,"lots":364,"prevLots":620,"diffLots":-256,"sharesChgPct":-41.29,"weight":1.02,"prevWeight":1.75,"diffWeight":-0.73,"price":138.0,"estValueYi":-0.353},{"code":"2330","name":"台積電","action":"hold","shares":950000,"prevShares":950000,"diffShares":0,"lots":950,"prevLots":950,"diffLots":0,"sharesChgPct":0.0,"weight":8.95,"prevWeight":8.95,"diffWeight":0.0,"price":1050.0,"estValueYi":0.0}]},{"code":"00984A","name":"主動安聯台灣高息","shortName":"安聯台灣高息","issuer":"安聯投信","market":"TW","unit":"張","asOfDate":"2026-12-29","prevDate":"2026-12-28","netEstValueYi":-0.067,"holdingCount":3,"status":"ok","holdings":[{"code":"2886","name":"兆豐金","action":"add","shares":3600000,"prevShares":3200000,"diffShares":400000,"lots":3600,"prevLots":3200,"diffLots":400,"sharesChgPct":12.5,"weight":4.88,"prevWeight":4.35,"diffWeight":0.53,"price":40.4,"estValueYi":0.162},{"code":"2609","name":"陽明","action":"reduce","shares":1100000,"prevShares":1400000,"diffShares":-300000,"lots":1100,"prevLots":1400,"diffLots":-300,"sharesChgPct":-21.43,"weight":1.73,"prevWeight":2.2,"diffWeight":-0.47,"price":76.2,"estValueYi":-0.229},{"code":"2884","name":"玉山金","action":"hold","shares":4100000,"prevShares":4100000,"diffShares":0,"lots":4100,"prevLots":4100,"diffLots":0,"sharesChgPct":0.0,"weight":3.85,"prevWeight":3.85,"diffWeight":0.0,"price":28.1,"estValueYi":0.0}]},{"code":"00985A","name":"主動野村台灣50","shortName":"野村台灣50","issuer":"野村投信","market":"TW","unit":"張","asOfDate":"2026-12-29","prevDate":"2026-12-28","netEstValueYi":5.022,"holdingCount":4,"status":"ok","holdings":[{"code":"2353","name":"宏碁","action":"new","shares":9877000,"prevShares":0,"diffShares":9877000,"lots":9877,"prevLots":0,"diffLots":9877,"sharesChgPct":null,"weight":3.42,"prevWeight":0.0,"diffWeight":3.42,"price":41.5,"estValueYi":4.099},{"code":"3665","name":"貿聯-KY","action":"add","shares":406000,"prevShares":240000,"diffShares":166000,"lots":406,"prevLots":240,"diffLots":166,"sharesChgPct":69.17,"weight":3.64,"prevWeight":2.15,"diffWeight":1.49,"price":610.0,"estValueYi":1.013},{"code":"2027","name":"大成鋼","action":"reduce","shares":1351000,"prevShares":1600000,"diffShares":-249000,"lots":1351,"prevLots":1600,"diffLots":-249,"sharesChgPct":-15.56,"weight":1.67,"prevWeight":1.98,"diffWeight":-0.31,"price":36.2,"estValueYi":-0.09},{"code":"2330","name":"台積電","action":"hold","shares":2600000,"prevShares":2600000,"diffShares":0,"lots":2600,"prevLots":2600,"diffLots":0,"sharesChgPct":0.0,"weight":10.2,"prevWeight":10.2,"diffWeight":0.0,"price":1050.0,"estValueYi":0.0}]},{"code":"00987A","name":"主動台新優勢成長","shortName":"台新優勢成長","issuer":"台新投信","market":"TW","unit":"張","asOfDate":"2026-12-29","prevDate":"2026-12-28","netEstValueYi":0.705,"holdingCount":3,"status":"ok","holdings":[{"code":"3661","name":"世芯-KY","action":"add","shares":118000,"prevShares":95000,"diffShares":23000,"lots":118,"prevLots":95,"diffLots":23,"sharesChgPct":24.21,"weight":5.08,"prevWeight":4.12,"diffWeight":0.96,"price":3050.0,"estValueYi":0.702},{"code":"3324","name":"雙鴻","action":"add","shares":265000,"prevShares":210000,"diffShares":55000,"lots":265,"prevLots":210,"diffLots":55,"sharesChgPct":26.19,"weight":3.02,"prevWeight":2.4,"diffWeight":0.62,"price":685.0,"estValueYi":0.377},{"code":"3037","name":"欣興","action":"reduce","shares":740000,"prevShares":980000,"diffShares":-240000,"lots":740,"prevLots":980,"diffLots":-240,"sharesChgPct":-24.49,"weight":1.98,"prevWeight":2.65,"diffWeight":-0.67,"price":156.0,"estValueYi":-0.374}]},{"code":"00991A","name":"主動復華未來50","shortName":"復華未來50","issuer":"復華投信","market":"TW","unit":"張","asOfDate":"2026-12-29","prevDate":"2026-12-28","netEstValueYi":0.0,"holdingCount":2,"status":"ok","holdings":[{"code":"2330","name":"台積電","action":"hold","shares":1200000,"prevShares":1200000,"diffShares":0,"lots":1200,"prevLots":1200,"diffLots":0,"sharesChgPct":0.0,"weight":9.8,"prevWeight":9.8,"diffWeight":0.0,"price":1050.0,"estValueYi":0.0},{"code":"2454","name":"聯發科","action":"hold","shares":480000,"prevShares":480000,"diffShares":0,"lots":480,"prevLots":480,"diffLots":0,"sharesChgPct":0.0,"weight":6.4,"prevWeight":6.4,"diffWeight":0.0,"price":1350.0,"estValueYi":0.0}]},{"code":"00992A","name":"主動群益科技創新","shortName":"群益科技創新","issuer":"群益投信","market":"TW","unit":"張","asOfDate":"2026-12-29","prevDate":"2026-12-28","netEstValueYi":-0.66,"holdingCount":4,"status":"ok","holdings":[{"code":"2313","name":"華通","action":"new","shares":1900000,"prevShares":0,"diffShares":1900000,"lots":1900,"prevLots":0,"diffLots":1900,"sharesChgPct":null,"weight":3.65,"prevWeight":0.0,"diffWeight":3.65,"price":74.0,"estValueYi":1.406},{"code":"3665","name":"貿聯-KY","action":"clear","shares":0,"prevShares":384000,"diffShares":-384000,"lots":0,"prevLots":384,"diffLots":-384,"sharesChgPct":-100.0,"weight":0.0,"prevWeight":3.95,"diffWeight":-3.95,"price":610.0,"estValueYi":-2.342},{"code":"3653","name":"健策","action":"add","shares":105000,"prevShares":85000,"diffShares":20000,"lots":105,"prevLots":85,"diffLots":20,"sharesChgPct":23.53,"weight":3.84,"prevWeight":3.12,"diffWeight":0.72,"price":1380.0,"estValueYi":0.276},{"code":"3017","name":"奇鋐","action":"hold","shares":410000,"prevShares":410000,"diffShares":0,"lots":410,"prevLots":410,"diffLots":0,"sharesChgPct":0.0,"weight":5.2,"prevWeight":5.2,"diffWeight":0.0,"price":695.0,"estValueYi":0.0}]},{"code":"00400A","name":"主動國泰動能高息","shortName":"國泰動能高息","issuer":"國泰投信","market":"TW","unit":"張","asOfDate":"2026-12-29","prevDate":"2026-12-28","netEstValueYi":0.512,"holdingCount":3,"status":"ok","holdings":[{"code":"5536","name":"聖暉*","action":"add","shares":543000,"prevShares":410000,"diffShares":133000,"lots":543,"prevLots":410,"diffLots":133,"sharesChgPct":32.44,"weight":3.18,"prevWeight":2.4,"diffWeight":0.78,"price":385.0,"estValueYi":0.512},{"code":"2881","name":"富邦金","action":"hold","shares":3100000,"prevShares":3100000,"diffShares":0,"lots":3100,"prevLots":3100,"diffLots":0,"sharesChgPct":0.0,"weight":5.6,"prevWeight":5.6,"diffWeight":0.0,"price":91.2,"estValueYi":0.0},{"code":"2882","name":"國泰金","action":"hold","shares":2900000,"prevShares":2900000,"diffShares":0,"lots":2900,"prevLots":2900,"diffLots":0,"sharesChgPct":0.0,"weight":4.15,"prevWeight":4.15,"diffWeight":0.0,"price":68.8,"estValueYi":0.0}]},{"code":"00401A","name":"主動摩根台灣鑫收","shortName":"摩根台灣鑫收","issuer":"摩根投信","market":"TW","unit":"張","asOfDate":"2026-12-29","prevDate":"2026-12-28","netEstValueYi":0.122,"holdingCount":3,"status":"ok","holdings":[{"code":"2891","name":"中信金","action":"add","shares":4200000,"prevShares":3500000,"diffShares":700000,"lots":4200,"prevLots":3500,"diffLots":700,"sharesChgPct":20.0,"weight":4.96,"prevWeight":4.15,"diffWeight":0.81,"price":38.9,"estValueYi":0.272},{"code":"1216","name":"統一","action":"reduce","shares":920000,"prevShares":1100000,"diffShares":-180000,"lots":920,"prevLots":1100,"diffLots":-180,"sharesChgPct":-16.36,"weight":2.06,"prevWeight":2.48,"diffWeight":-0.42,"price":83.2,"estValueYi":-0.15},{"code":"2412","name":"中華電","action":"hold","shares":1600000,"prevShares":1600000,"diffShares":0,"lots":1600,"prevLots":1600,"diffLots":0,"sharesChgPct":0.0,"weight":5.2,"prevWeight":5.2,"diffWeight":0.0,"price":124.5,"estValueYi":0.0}]},{"code":"00403A","name":"主動統一升級50","shortName":"統一升級50","issuer":"統一投信","market":"TW","unit":"張","asOfDate":"2026-12-29","prevDate":"2026-12-28","netEstValueYi":1.934,"holdingCount":9,"status":"ok","holdings":[{"code":"2891","name":"中信金","action":"new","shares":1500000,"prevShares":0,"diffShares":1500000,"lots":1500,"prevLots":0,"diffLots":1500,"sharesChgPct":null,"weight":3.25,"prevWeight":0.0,"diffWeight":3.25,"price":38.9,"estValueYi":0.584},{"code":"2308","name":"台達電","action":"new","shares":50000,"prevShares":0,"diffShares":50000,"lots":50,"prevLots":0,"diffLots":50,"sharesChgPct":null,"weight":2.65,"prevWeight":0.0,"diffWeight":2.65,"price":940.0,"estValueYi":0.47},{"code":"2313","name":"華通","action":"new","shares":500000,"prevShares":0,"diffShares":500000,"lots":500,"prevLots":0,"diffLots":500,"sharesChgPct":null,"weight":2.12,"prevWeight":0.0,"diffWeight":2.12,"price":74.0,"estValueYi":0.37},{"code":"2059","name":"川湖","action":"new","shares":17000,"prevShares":0,"diffShares":17000,"lots":17,"prevLots":0,"diffLots":17,"sharesChgPct":null,"weight":1.48,"prevWeight":0.0,"diffWeight":1.48,"price":1580.0,"estValueYi":0.269},{"code":"6285","name":"啟碁","action":"clear","shares":0,"prevShares":190000,"diffShares":-190000,"lots":0,"prevLots":190,"diffLots":-190,"sharesChgPct":-100.0,"weight":0.0,"prevWeight":1.42,"diffWeight":-1.42,"price":148.0,"estValueYi":-0.281},{"code":"6196","name":"帆宣","action":"clear","shares":0,"prevShares":1000,"diffShares":-1000,"lots":0,"prevLots":1,"diffLots":-1,"sharesChgPct":-100.0,"weight":0.0,"prevWeight":0.01,"diffWeight":-0.01,"price":162.0,"estValueYi":-0.002},{"code":"2345","name":"智邦","action":"add","shares":370000,"prevShares":260000,"diffShares":110000,"lots":370,"prevLots":260,"diffLots":110,"sharesChgPct":42.31,"weight":6.85,"prevWeight":5.1,"diffWeight":1.75,"price":1580.0,"estValueYi":1.738},{"code":"8299","name":"群聯","action":"add","shares":101000,"prevShares":92000,"diffShares":9000,"lots":101,"prevLots":92,"diffLots":9,"sharesChgPct":9.78,"weight":3.16,"prevWeight":2.88,"diffWeight":0.28,"price":560.0,"estValueYi":0.05},{"code":"6805","name":"富世達","action":"reduce","shares":160000,"prevShares":320000,"diffShares":-160000,"lots":160,"prevLots":320,"diffLots":-160,"sharesChgPct":-50.0,"weight":1.28,"prevWeight":2.55,"diffWeight":-1.27,"price":790.0,"estValueYi":-1.264}]},{"code":"00406A","name":"主動中信台灣收益","shortName":"中信台灣收益","issuer":"中國信託投信","market":"TW","unit":"張","asOfDate":"2026-12-29","prevDate":"2026-12-28","netEstValueYi":24.583,"holdingCount":14,"status":"ok","holdings":[{"code":"2345","name":"智邦","action":"add","shares":700000,"prevShares":420000,"diffShares":280000,"lots":700,"prevLots":420,"diffLots":280,"sharesChgPct":66.67,"weight":5.95,"prevWeight":3.8,"diffWeight":2.15,"price":1580.0,"estValueYi":4.424},{"code":"2330","name":"台積電","action":"add","shares":2750000,"prevShares":2400000,"diffShares":350000,"lots":2750,"prevLots":2400,"diffLots":350,"sharesChgPct":14.58,"weight":8.95,"prevWeight":7.8,"diffWeight":1.15,"price":1050.0,"estValueYi":3.675},{"code":"2308","name":"台達電","action":"add","shares":1200000,"prevShares":900000,"diffShares":300000,"lots":1200,"prevLots":900,"diffLots":300,"sharesChgPct":33.33,"weight":5.42,"prevWeight":4.1,"diffWeight":1.32,"price":940.0,"estValueYi":2.82},{"code":"2454","name":"聯發科","action":"add","shares":830000,"prevShares":650000,"diffShares":180000,"lots":830,"prevLots":650,"diffLots":180,"sharesChgPct":27.69,"weight":6.45,"prevWeight":5.1,"diffWeight":1.35,"price":1350.0,"estValueYi":2.43},{"code":"2317","name":"鴻海","action":"add","shares":4400000,"prevShares":3200000,"diffShares":1200000,"lots":4400,"prevLots":3200,"diffLots":1200,"sharesChgPct":37.5,"weight":5.6,"prevWeight":4.2,"diffWeight":1.4,"price":198.0,"estValueYi":2.376},{"code":"6223","name":"旺矽","action":"add","shares":560000,"prevShares":310000,"diffShares":250000,"lots":560,"prevLots":310,"diffLots":250,"sharesChgPct":80.65,"weight":3.45,"prevWeight":1.95,"diffWeight":1.5,"price":860.0,"estValueYi":2.15},{"code":"2382","name":"廣達","action":"add","shares":2100000,"prevShares":1500000,"diffShares":600000,"lots":2100,"prevLots":1500,"diffLots":600,"sharesChgPct":40.0,"weight":4.7,"prevWeight":3.4,"diffWeight":1.3,"price":295.0,"estValueYi":1.77},{"code":"3017","name":"奇鋐","action":"add","shares":790000,"prevShares":540000,"diffShares":250000,"lots":790,"prevLots":540,"diffLots":250,"sharesChgPct":46.3,"weight":3.92,"prevWeight":2.75,"diffWeight":1.17,"price":695.0,"estValueYi":1.738},{"code":"6669","name":"緯穎","action":"add","shares":165000,"prevShares":110000,"diffShares":55000,"lots":165,"prevLots":110,"diffLots":55,"sharesChgPct":50.0,"weight":2.76,"prevWeight":1.85,"diffWeight":0.91,"price":2480.0,"estValueYi":1.364},{"code":"2383","name":"台光電","action":"add","shares":680000,"prevShares":480000,"diffShares":200000,"lots":680,"prevLots":480,"diffLots":200,"sharesChgPct":41.67,"weight":3.04,"prevWeight":2.15,"diffWeight":0.89,"price":618.0,"estValueYi":1.236},{"code":"2357","name":"華碩","action":"add","shares":520000,"prevShares":380000,"diffShares":140000,"lots":520,"prevLots":380,"diffLots":140,"sharesChgPct":36.84,"weight":2.85,"prevWeight":2.1,"diffWeight":0.75,"price":720.0,"estValueYi":1.008},{"code":"2603","name":"長榮","action":"add","shares":1560000,"prevShares":1200000,"diffShares":360000,"lots":1560,"prevLots":1200,"diffLots":360,"sharesChgPct":30.0,"weight":2.9,"prevWeight":2.25,"diffWeight":0.65,"price":224.0,"estValueYi":0.806},{"code":"2881","name":"富邦金","action":"add","shares":3600000,"prevShares":2800000,"diffShares":800000,"lots":3600,"prevLots":2800,"diffLots":800,"sharesChgPct":28.57,"weight":3.08,"prevWeight":2.4,"diffWeight":0.68,"price":91.2,"estValueYi":0.73},{"code":"1476","name":"儒鴻","action":"reduce","shares":220000,"prevShares":580000,"diffShares":-360000,"lots":220,"prevLots":580,"diffLots":-360,"sharesChgPct":-62.07,"weight":0.62,"prevWeight":1.62,"diffWeight":-1.0,"price":540.0,"estValueYi":-1.944}]},{"code":"00983A","name":"主動中信ARK創新","shortName":"中信ARK創新","issuer":"中國信託投信","market":"US","unit":"股","asOfDate":"2026-12-29","prevDate":"2026-12-28","netEstValueYi":0.003,"holdingCount":4,"status":"ok","holdings":[{"code":"ROKU","name":"Roku Inc.","action":"clear","shares":0,"prevShares":42000,"diffShares":-42000,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":-100.0,"weight":0.0,"prevWeight":2.15,"diffWeight":-2.15,"price":74.0,"estValueYi":-1.01},{"code":"TSLA","name":"Tesla Inc.","action":"add","shares":54500,"prevShares":48000,"diffShares":6500,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":13.54,"weight":10.35,"prevWeight":9.15,"diffWeight":1.2,"price":425.0,"estValueYi":0.898},{"code":"PLTR","name":"Palantir Tech","action":"add","shares":145000,"prevShares":120000,"diffShares":25000,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":20.83,"weight":6.95,"prevWeight":5.8,"diffWeight":1.15,"price":78.5,"estValueYi":0.638},{"code":"COIN","name":"Coinbase Global","action":"reduce","shares":29000,"prevShares":35000,"diffShares":-6000,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":-17.14,"weight":3.68,"prevWeight":4.45,"diffWeight":-0.77,"price":268.0,"estValueYi":-0.523}]},{"code":"00986A","name":"主動台新龍頭成長","shortName":"台新龍頭成長","issuer":"台新投信","market":"US","unit":"股","asOfDate":"2026-12-29","prevDate":"2026-12-28","netEstValueYi":1.909,"holdingCount":4,"status":"ok","holdings":[{"code":"TSM","name":"TSMC ADR","action":"new","shares":18000,"prevShares":0,"diffShares":18000,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":null,"weight":2.1,"prevWeight":0.0,"diffWeight":2.1,"price":202.0,"estValueYi":1.182},{"code":"NVDA","name":"NVIDIA Corp.","action":"add","shares":108000,"prevShares":95000,"diffShares":13000,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":13.68,"weight":9.95,"prevWeight":8.85,"diffWeight":1.1,"price":138.0,"estValueYi":0.583},{"code":"MSFT","name":"Microsoft Corp.","action":"add","shares":34500,"prevShares":32000,"diffShares":2500,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":7.81,"weight":7.72,"prevWeight":7.2,"diffWeight":0.52,"price":430.0,"estValueYi":0.349},{"code":"AAPL","name":"Apple Inc.","action":"reduce","shares":38500,"prevShares":41000,"diffShares":-2500,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":-6.1,"weight":4.96,"prevWeight":5.3,"diffWeight":-0.34,"price":252.0,"estValueYi":-0.205}]},{"code":"00988A","name":"主動統一全球創新","shortName":"統一全球創新","issuer":"統一投信","market":"US","unit":"股","asOfDate":"2026-12-29","prevDate":"2026-12-28","netEstValueYi":1.264,"holdingCount":4,"status":"ok","holdings":[{"code":"META","name":"Meta Platforms","action":"add","shares":18200,"prevShares":16000,"diffShares":2200,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":13.75,"weight":6.18,"prevWeight":5.45,"diffWeight":0.73,"price":608.0,"estValueYi":0.435},{"code":"AVGO","name":"Broadcom Inc.","action":"add","shares":33500,"prevShares":28000,"diffShares":5500,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":19.64,"weight":7.28,"prevWeight":6.1,"diffWeight":1.18,"price":238.0,"estValueYi":0.425},{"code":"NVDA","name":"NVIDIA Corp.","action":"add","shares":91000,"prevShares":82000,"diffShares":9000,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":10.98,"weight":9.25,"prevWeight":8.4,"diffWeight":0.85,"price":138.0,"estValueYi":0.404},{"code":"AMZN","name":"Amazon.com","action":"hold","shares":36000,"prevShares":36000,"diffShares":0,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":0.0,"weight":4.8,"prevWeight":4.8,"diffWeight":0.0,"price":224.0,"estValueYi":0.0}]},{"code":"00989A","name":"主動摩根大美國領先科技","shortName":"摩根美國科技","issuer":"摩根投信","market":"US","unit":"股","asOfDate":"2026-12-29","prevDate":"2026-12-28","netEstValueYi":0.481,"holdingCount":4,"status":"ok","holdings":[{"code":"INTC","name":"Intel Corp.","action":"clear","shares":0,"prevShares":55000,"diffShares":-55000,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":-100.0,"weight":0.0,"prevWeight":1.05,"diffWeight":-1.05,"price":20.5,"estValueYi":-0.366},{"code":"NVDA","name":"NVIDIA Corp.","action":"add","shares":122000,"prevShares":110000,"diffShares":12000,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":10.91,"weight":10.55,"prevWeight":9.6,"diffWeight":0.95,"price":138.0,"estValueYi":0.538},{"code":"AVGO","name":"Broadcom Inc.","action":"add","shares":26000,"prevShares":22000,"diffShares":4000,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":18.18,"weight":6.32,"prevWeight":5.35,"diffWeight":0.97,"price":238.0,"estValueYi":0.309},{"code":"MSFT","name":"Microsoft Corp.","action":"hold","shares":29000,"prevShares":29000,"diffShares":0,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":0.0,"weight":7.8,"prevWeight":7.8,"diffWeight":0.0,"price":430.0,"estValueYi":0.0}]},{"code":"00990A","name":"主動元大AI新經濟","shortName":"元大AI新經濟","issuer":"元大投信","market":"US","unit":"股","asOfDate":"2026-12-29","prevDate":"2026-12-28","netEstValueYi":1.216,"holdingCount":4,"status":"ok","holdings":[{"code":"PLTR","name":"Palantir Tech","action":"add","shares":118000,"prevShares":95000,"diffShares":23000,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":24.21,"weight":5.08,"prevWeight":4.1,"diffWeight":0.98,"price":78.5,"estValueYi":0.587},{"code":"NVDA","name":"NVIDIA Corp.","action":"add","shares":148000,"prevShares":135000,"diffShares":13000,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":9.63,"weight":10.05,"prevWeight":9.2,"diffWeight":0.85,"price":138.0,"estValueYi":0.583},{"code":"TSM","name":"TSMC ADR","action":"add","shares":29000,"prevShares":24000,"diffShares":5000,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":20.83,"weight":4.62,"prevWeight":3.85,"diffWeight":0.77,"price":202.0,"estValueYi":0.328},{"code":"AMD","name":"AMD Inc.","action":"reduce","shares":24000,"prevShares":31000,"diffShares":-7000,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":-22.58,"weight":2.12,"prevWeight":2.75,"diffWeight":-0.63,"price":124.0,"estValueYi":-0.282}]}],"meta":{"totalEtfs":17,"twCount":12,"usCount":5,"errors":[]}};
+  const BUILTIN_AETF_DEMO = {"schemaVersion":1,"generatedAt":"2026-12-31T00:29:28+08:00","date":"2026-12-29","prevDate":"2026-12-28","source":"demo-seed","isDemo":true,"usdTwd":32.5,"etfs":[{"code":"00981A","name":"主動統一台股增長","shortName":"統一台股增長","issuer":"統一投信","market":"TW","unit":"張","asOfDate":"2026-12-29","prevDate":"2026-12-28","aumYi":2461.4,"aumRank":1,"aumSharePct":34.31,"nav":20.4,"etfPrice":20.33,"premiumPct":-0.34,"beneficiaries":null,"units":12065686274.51,"unitChgPct":-0.45,"cashBufferPct":3.4,"broadSellRatio":0.5,"medianSharesChgPct":null,"pressureLevel":"yellow","netEstValueYi":-0.994,"holdingCount":4,"status":"ok","holdings":[{"code":"3596","name":"智易","action":"clear","shares":0,"prevShares":360000,"diffShares":-360000,"lots":0,"prevLots":360,"diffLots":-360,"sharesChgPct":-100.0,"weight":0.0,"prevWeight":1.45,"diffWeight":-1.45,"price":165.0,"estValueYi":-0.594,"isTwStock":true,"weightRank":null,"streakDays":-2,"nearCap":false,"dailyVolLots":2900,"stockChgPct":-3.12,"activeSignal":"active"},{"code":"2049","name":"上銀","action":"clear","shares":0,"prevShares":220000,"diffShares":-220000,"lots":0,"prevLots":220,"diffLots":-220,"sharesChgPct":-100.0,"weight":0.0,"prevWeight":1.12,"diffWeight":-1.12,"price":260.0,"estValueYi":-0.572,"isTwStock":true,"weightRank":null,"streakDays":0,"nearCap":false,"dailyVolLots":3100,"stockChgPct":-2.05,"activeSignal":"active"},{"code":"6223","name":"旺矽","action":"add","shares":120000,"prevShares":100000,"diffShares":20000,"lots":120,"prevLots":100,"diffLots":20,"sharesChgPct":20.0,"weight":2.78,"prevWeight":2.35,"diffWeight":0.43,"price":860.0,"estValueYi":0.172,"isTwStock":true,"weightRank":2,"streakDays":2,"nearCap":false,"dailyVolLots":1850,"stockChgPct":6.45,"activeSignal":"active"},{"code":"2330","name":"台積電","action":"hold","shares":1800000,"prevShares":1800000,"diffShares":0,"lots":1800,"prevLots":1800,"diffLots":0,"sharesChgPct":0.0,"weight":9.72,"prevWeight":9.65,"diffWeight":0.07,"price":1050.0,"estValueYi":0.0,"isTwStock":true,"weightRank":1,"streakDays":0,"nearCap":false,"dailyVolLots":42800,"stockChgPct":1.45,"activeSignal":"hold"}]},{"code":"00406A","name":"主動中信台灣收益","shortName":"中信台灣收益","issuer":"中國信託投信","market":"TW","unit":"張","asOfDate":"2026-12-29","prevDate":"2026-12-28","aumYi":2017.8,"aumRank":2,"aumSharePct":28.13,"nav":6.24,"etfPrice":6.26,"premiumPct":0.32,"beneficiaries":null,"units":32336538461.54,"unitChgPct":1.65,"cashBufferPct":5.8,"broadSellRatio":0.071,"medianSharesChgPct":null,"pressureLevel":"green","netEstValueYi":24.583,"holdingCount":14,"status":"ok","holdings":[{"code":"2345","name":"智邦","action":"add","shares":700000,"prevShares":420000,"diffShares":280000,"lots":700,"prevLots":420,"diffLots":280,"sharesChgPct":66.67,"weight":5.95,"prevWeight":3.8,"diffWeight":2.15,"price":1580.0,"estValueYi":4.424,"isTwStock":true,"weightRank":3,"streakDays":3,"nearCap":false,"dailyVolLots":5200,"stockChgPct":5.62,"activeSignal":"active"},{"code":"2330","name":"台積電","action":"add","shares":2750000,"prevShares":2400000,"diffShares":350000,"lots":2750,"prevLots":2400,"diffLots":350,"sharesChgPct":14.58,"weight":8.95,"prevWeight":7.8,"diffWeight":1.15,"price":1050.0,"estValueYi":3.675,"isTwStock":true,"weightRank":1,"streakDays":0,"nearCap":false,"dailyVolLots":42800,"stockChgPct":1.45,"activeSignal":"flow"},{"code":"2308","name":"台達電","action":"add","shares":1200000,"prevShares":900000,"diffShares":300000,"lots":1200,"prevLots":900,"diffLots":300,"sharesChgPct":33.33,"weight":5.42,"prevWeight":4.1,"diffWeight":1.32,"price":940.0,"estValueYi":2.82,"isTwStock":true,"weightRank":5,"streakDays":4,"nearCap":false,"dailyVolLots":14975,"stockChgPct":2.85,"activeSignal":"active"},{"code":"2454","name":"聯發科","action":"add","shares":830000,"prevShares":650000,"diffShares":180000,"lots":830,"prevLots":650,"diffLots":180,"sharesChgPct":27.69,"weight":6.45,"prevWeight":5.1,"diffWeight":1.35,"price":1350.0,"estValueYi":2.43,"isTwStock":true,"weightRank":2,"streakDays":0,"nearCap":false,"dailyVolLots":8900,"stockChgPct":1.12,"activeSignal":"flow"},{"code":"2317","name":"鴻海","action":"add","shares":4400000,"prevShares":3200000,"diffShares":1200000,"lots":4400,"prevLots":3200,"diffLots":1200,"sharesChgPct":37.5,"weight":5.6,"prevWeight":4.2,"diffWeight":1.4,"price":198.0,"estValueYi":2.376,"isTwStock":true,"weightRank":4,"streakDays":0,"nearCap":false,"dailyVolLots":51200,"stockChgPct":0.51,"activeSignal":"active"},{"code":"6223","name":"旺矽","action":"add","shares":560000,"prevShares":310000,"diffShares":250000,"lots":560,"prevLots":310,"diffLots":250,"sharesChgPct":80.65,"weight":3.45,"prevWeight":1.95,"diffWeight":1.5,"price":860.0,"estValueYi":2.15,"isTwStock":true,"weightRank":8,"streakDays":3,"nearCap":false,"dailyVolLots":1850,"stockChgPct":6.45,"activeSignal":"active"},{"code":"2382","name":"廣達","action":"add","shares":2100000,"prevShares":1500000,"diffShares":600000,"lots":2100,"prevLots":1500,"diffLots":600,"sharesChgPct":40.0,"weight":4.7,"prevWeight":3.4,"diffWeight":1.3,"price":295.0,"estValueYi":1.77,"isTwStock":true,"weightRank":6,"streakDays":0,"nearCap":false,"dailyVolLots":22400,"stockChgPct":1.38,"activeSignal":"active"},{"code":"3017","name":"奇鋐","action":"add","shares":790000,"prevShares":540000,"diffShares":250000,"lots":790,"prevLots":540,"diffLots":250,"sharesChgPct":46.3,"weight":3.92,"prevWeight":2.75,"diffWeight":1.17,"price":695.0,"estValueYi":1.738,"isTwStock":true,"weightRank":7,"streakDays":0,"nearCap":false,"dailyVolLots":9600,"stockChgPct":3.25,"activeSignal":"active"},{"code":"6669","name":"緯穎","action":"add","shares":165000,"prevShares":110000,"diffShares":55000,"lots":165,"prevLots":110,"diffLots":55,"sharesChgPct":50.0,"weight":2.76,"prevWeight":1.85,"diffWeight":0.91,"price":2480.0,"estValueYi":1.364,"isTwStock":true,"weightRank":13,"streakDays":0,"nearCap":false,"dailyVolLots":1950,"stockChgPct":4.85,"activeSignal":"active"},{"code":"2383","name":"台光電","action":"add","shares":680000,"prevShares":480000,"diffShares":200000,"lots":680,"prevLots":480,"diffLots":200,"sharesChgPct":41.67,"weight":3.04,"prevWeight":2.15,"diffWeight":0.89,"price":618.0,"estValueYi":1.236,"isTwStock":true,"weightRank":10,"streakDays":0,"nearCap":false,"dailyVolLots":7200,"stockChgPct":2.15,"activeSignal":"active"},{"code":"2357","name":"華碩","action":"add","shares":520000,"prevShares":380000,"diffShares":140000,"lots":520,"prevLots":380,"diffLots":140,"sharesChgPct":36.84,"weight":2.85,"prevWeight":2.1,"diffWeight":0.75,"price":720.0,"estValueYi":1.008,"isTwStock":true,"weightRank":12,"streakDays":0,"nearCap":false,"dailyVolLots":6400,"stockChgPct":0.98,"activeSignal":"active"},{"code":"2603","name":"長榮","action":"add","shares":1560000,"prevShares":1200000,"diffShares":360000,"lots":1560,"prevLots":1200,"diffLots":360,"sharesChgPct":30.0,"weight":2.9,"prevWeight":2.25,"diffWeight":0.65,"price":224.0,"estValueYi":0.806,"isTwStock":true,"weightRank":11,"streakDays":0,"nearCap":false,"dailyVolLots":18200,"stockChgPct":-0.88,"activeSignal":"flow"},{"code":"2881","name":"富邦金","action":"add","shares":3600000,"prevShares":2800000,"diffShares":800000,"lots":3600,"prevLots":2800,"diffLots":800,"sharesChgPct":28.57,"weight":3.08,"prevWeight":2.4,"diffWeight":0.68,"price":91.2,"estValueYi":0.73,"isTwStock":true,"weightRank":9,"streakDays":0,"nearCap":false,"dailyVolLots":31500,"stockChgPct":0.66,"activeSignal":"flow"},{"code":"1476","name":"儒鴻","action":"reduce","shares":220000,"prevShares":580000,"diffShares":-360000,"lots":220,"prevLots":580,"diffLots":-360,"sharesChgPct":-62.07,"weight":0.62,"prevWeight":1.62,"diffWeight":-1.0,"price":540.0,"estValueYi":-1.944,"isTwStock":true,"weightRank":14,"streakDays":0,"nearCap":false,"dailyVolLots":1620,"stockChgPct":-2.85,"activeSignal":"active"}]},{"code":"00403A","name":"主動統一升級50","shortName":"統一升級50","issuer":"統一投信","market":"TW","unit":"張","asOfDate":"2026-12-29","prevDate":"2026-12-28","aumYi":642.5,"aumRank":3,"aumSharePct":8.96,"nav":12.18,"etfPrice":12.21,"premiumPct":0.25,"beneficiaries":null,"units":5275041050.9,"unitChgPct":0.8,"cashBufferPct":4.9,"broadSellRatio":0.6,"medianSharesChgPct":null,"pressureLevel":"green","netEstValueYi":1.934,"holdingCount":9,"status":"ok","holdings":[{"code":"2891","name":"中信金","action":"new","shares":1500000,"prevShares":0,"diffShares":1500000,"lots":1500,"prevLots":0,"diffLots":1500,"sharesChgPct":null,"weight":3.25,"prevWeight":0.0,"diffWeight":3.25,"price":38.9,"estValueYi":0.584,"isTwStock":true,"weightRank":2,"streakDays":0,"nearCap":false,"dailyVolLots":44000,"stockChgPct":0.78,"activeSignal":"active"},{"code":"2308","name":"台達電","action":"new","shares":50000,"prevShares":0,"diffShares":50000,"lots":50,"prevLots":0,"diffLots":50,"sharesChgPct":null,"weight":2.65,"prevWeight":0.0,"diffWeight":2.65,"price":940.0,"estValueYi":0.47,"isTwStock":true,"weightRank":4,"streakDays":0,"nearCap":false,"dailyVolLots":14975,"stockChgPct":2.85,"activeSignal":"active"},{"code":"2313","name":"華通","action":"new","shares":500000,"prevShares":0,"diffShares":500000,"lots":500,"prevLots":0,"diffLots":500,"sharesChgPct":null,"weight":2.12,"prevWeight":0.0,"diffWeight":2.12,"price":74.0,"estValueYi":0.37,"isTwStock":true,"weightRank":5,"streakDays":0,"nearCap":false,"dailyVolLots":28500,"stockChgPct":3.12,"activeSignal":"active"},{"code":"2059","name":"川湖","action":"new","shares":17000,"prevShares":0,"diffShares":17000,"lots":17,"prevLots":0,"diffLots":17,"sharesChgPct":null,"weight":1.48,"prevWeight":0.0,"diffWeight":1.48,"price":1580.0,"estValueYi":0.269,"isTwStock":true,"weightRank":6,"streakDays":0,"nearCap":false,"dailyVolLots":1180,"stockChgPct":5.2,"activeSignal":"active"},{"code":"6285","name":"啟碁","action":"clear","shares":0,"prevShares":190000,"diffShares":-190000,"lots":0,"prevLots":190,"diffLots":-190,"sharesChgPct":-100.0,"weight":0.0,"prevWeight":1.42,"diffWeight":-1.42,"price":148.0,"estValueYi":-0.281,"isTwStock":true,"weightRank":null,"streakDays":0,"nearCap":false,"dailyVolLots":3850,"stockChgPct":-1.65,"activeSignal":"active"},{"code":"6196","name":"帆宣","action":"clear","shares":0,"prevShares":1000,"diffShares":-1000,"lots":0,"prevLots":1,"diffLots":-1,"sharesChgPct":-100.0,"weight":0.0,"prevWeight":0.01,"diffWeight":-0.01,"price":162.0,"estValueYi":-0.002,"isTwStock":true,"weightRank":null,"streakDays":0,"nearCap":false,"dailyVolLots":2400,"stockChgPct":-0.92,"activeSignal":"active"},{"code":"2345","name":"智邦","action":"add","shares":370000,"prevShares":260000,"diffShares":110000,"lots":370,"prevLots":260,"diffLots":110,"sharesChgPct":42.31,"weight":6.85,"prevWeight":5.1,"diffWeight":1.75,"price":1580.0,"estValueYi":1.738,"isTwStock":true,"weightRank":1,"streakDays":0,"nearCap":false,"dailyVolLots":5200,"stockChgPct":5.62,"activeSignal":"active"},{"code":"8299","name":"群聯","action":"add","shares":101000,"prevShares":92000,"diffShares":9000,"lots":101,"prevLots":92,"diffLots":9,"sharesChgPct":9.78,"weight":3.16,"prevWeight":2.88,"diffWeight":0.28,"price":560.0,"estValueYi":0.05,"isTwStock":true,"weightRank":3,"streakDays":0,"nearCap":false,"dailyVolLots":2650,"stockChgPct":1.95,"activeSignal":"active"},{"code":"6805","name":"富世達","action":"reduce","shares":160000,"prevShares":320000,"diffShares":-160000,"lots":160,"prevLots":320,"diffLots":-160,"sharesChgPct":-50.0,"weight":1.28,"prevWeight":2.55,"diffWeight":-1.27,"price":790.0,"estValueYi":-1.264,"isTwStock":true,"weightRank":7,"streakDays":0,"nearCap":false,"dailyVolLots":2280,"stockChgPct":-2.6,"activeSignal":"active"}]},{"code":"00982A","name":"主動群益台灣強棒","shortName":"群益台灣強棒","issuer":"群益投信","market":"TW","unit":"張","asOfDate":"2026-12-29","prevDate":"2026-12-28","aumYi":518.2,"aumRank":4,"aumSharePct":7.22,"nav":11.92,"etfPrice":11.84,"premiumPct":-0.67,"beneficiaries":null,"units":4347315436.24,"unitChgPct":-1.32,"cashBufferPct":2.9,"broadSellRatio":0.5,"medianSharesChgPct":null,"pressureLevel":"red","netEstValueYi":-0.356,"holdingCount":4,"status":"ok","holdings":[{"code":"6510","name":"精測","action":"clear","shares":0,"prevShares":27000,"diffShares":-27000,"lots":0,"prevLots":27,"diffLots":-27,"sharesChgPct":-100.0,"weight":0.0,"prevWeight":0.92,"diffWeight":-0.92,"price":810.0,"estValueYi":-0.219,"isTwStock":true,"weightRank":null,"streakDays":0,"nearCap":false,"dailyVolLots":980,"stockChgPct":-2.75,"activeSignal":"active"},{"code":"5536","name":"聖暉*","action":"add","shares":276000,"prevShares":220000,"diffShares":56000,"lots":276,"prevLots":220,"diffLots":56,"sharesChgPct":25.45,"weight":2.34,"prevWeight":1.85,"diffWeight":0.49,"price":385.0,"estValueYi":0.216,"isTwStock":true,"weightRank":2,"streakDays":3,"nearCap":false,"dailyVolLots":1420,"stockChgPct":4.18,"activeSignal":"active"},{"code":"3105","name":"穩懋","action":"reduce","shares":364000,"prevShares":620000,"diffShares":-256000,"lots":364,"prevLots":620,"diffLots":-256,"sharesChgPct":-41.29,"weight":1.02,"prevWeight":1.75,"diffWeight":-0.73,"price":138.0,"estValueYi":-0.353,"isTwStock":true,"weightRank":3,"streakDays":-3,"nearCap":false,"dailyVolLots":7400,"stockChgPct":-3.45,"activeSignal":"active"},{"code":"2330","name":"台積電","action":"hold","shares":950000,"prevShares":950000,"diffShares":0,"lots":950,"prevLots":950,"diffLots":0,"sharesChgPct":0.0,"weight":8.95,"prevWeight":8.95,"diffWeight":0.0,"price":1050.0,"estValueYi":0.0,"isTwStock":true,"weightRank":1,"streakDays":0,"nearCap":false,"dailyVolLots":42800,"stockChgPct":1.45,"activeSignal":"hold"}]},{"code":"00985A","name":"主動野村台灣50","shortName":"野村台灣50","issuer":"野村投信","market":"TW","unit":"張","asOfDate":"2026-12-29","prevDate":"2026-12-28","aumYi":388.0,"aumRank":5,"aumSharePct":5.41,"nav":11.45,"etfPrice":11.46,"premiumPct":0.09,"beneficiaries":null,"units":3388646288.21,"unitChgPct":0.3,"cashBufferPct":4.2,"broadSellRatio":0.333,"medianSharesChgPct":null,"pressureLevel":"green","netEstValueYi":5.022,"holdingCount":4,"status":"ok","holdings":[{"code":"2353","name":"宏碁","action":"new","shares":9877000,"prevShares":0,"diffShares":9877000,"lots":9877,"prevLots":0,"diffLots":9877,"sharesChgPct":null,"weight":3.42,"prevWeight":0.0,"diffWeight":3.42,"price":41.5,"estValueYi":4.099,"isTwStock":true,"weightRank":3,"streakDays":0,"nearCap":false,"dailyVolLots":68500,"stockChgPct":2.46,"activeSignal":"active"},{"code":"3665","name":"貿聯-KY","action":"add","shares":406000,"prevShares":240000,"diffShares":166000,"lots":406,"prevLots":240,"diffLots":166,"sharesChgPct":69.17,"weight":3.64,"prevWeight":2.15,"diffWeight":1.49,"price":610.0,"estValueYi":1.013,"isTwStock":true,"weightRank":2,"streakDays":0,"nearCap":false,"dailyVolLots":4120,"stockChgPct":-1.78,"activeSignal":"active"},{"code":"2027","name":"大成鋼","action":"reduce","shares":1351000,"prevShares":1600000,"diffShares":-249000,"lots":1351,"prevLots":1600,"diffLots":-249,"sharesChgPct":-15.56,"weight":1.67,"prevWeight":1.98,"diffWeight":-0.31,"price":36.2,"estValueYi":-0.09,"isTwStock":true,"weightRank":4,"streakDays":0,"nearCap":false,"dailyVolLots":15200,"stockChgPct":-1.36,"activeSignal":"active"},{"code":"2330","name":"台積電","action":"hold","shares":2600000,"prevShares":2600000,"diffShares":0,"lots":2600,"prevLots":2600,"diffLots":0,"sharesChgPct":0.0,"weight":10.2,"prevWeight":10.2,"diffWeight":0.0,"price":1050.0,"estValueYi":0.0,"isTwStock":true,"weightRank":1,"streakDays":0,"nearCap":false,"dailyVolLots":42800,"stockChgPct":1.45,"activeSignal":"hold"}]},{"code":"00980A","name":"主動野村臺灣優選","shortName":"野村臺灣優選","issuer":"野村投信","market":"TW","unit":"張","asOfDate":"2026-12-29","prevDate":"2026-12-28","aumYi":294.6,"aumRank":6,"aumSharePct":4.11,"nav":11.2,"etfPrice":11.19,"premiumPct":-0.09,"beneficiaries":null,"units":2630357142.86,"unitChgPct":0.12,"cashBufferPct":4.6,"broadSellRatio":0.333,"medianSharesChgPct":null,"pressureLevel":"green","netEstValueYi":1.024,"holdingCount":3,"status":"ok","holdings":[{"code":"2330","name":"台積電","action":"add","shares":1580000,"prevShares":1500000,"diffShares":80000,"lots":1580,"prevLots":1500,"diffLots":80,"sharesChgPct":5.33,"weight":9.88,"prevWeight":9.4,"diffWeight":0.48,"price":1050.0,"estValueYi":0.84,"isTwStock":true,"weightRank":1,"streakDays":0,"nearCap":false,"dailyVolLots":42800,"stockChgPct":1.45,"activeSignal":"active"},{"code":"3443","name":"創意","action":"add","shares":165000,"prevShares":140000,"diffShares":25000,"lots":165,"prevLots":140,"diffLots":25,"sharesChgPct":17.86,"weight":3.46,"prevWeight":2.95,"diffWeight":0.51,"price":1360.0,"estValueYi":0.34,"isTwStock":true,"weightRank":2,"streakDays":0,"nearCap":false,"dailyVolLots":3150,"stockChgPct":2.9,"activeSignal":"active"},{"code":"2303","name":"聯電","action":"reduce","shares":1850000,"prevShares":2200000,"diffShares":-350000,"lots":1850,"prevLots":2200,"diffLots":-350,"sharesChgPct":-15.91,"weight":1.76,"prevWeight":2.1,"diffWeight":-0.34,"price":44.5,"estValueYi":-0.156,"isTwStock":true,"weightRank":3,"streakDays":0,"nearCap":false,"dailyVolLots":48200,"stockChgPct":-1.11,"activeSignal":"active"}]},{"code":"00992A","name":"主動群益科技創新","shortName":"群益科技創新","issuer":"群益投信","market":"TW","unit":"張","asOfDate":"2026-12-29","prevDate":"2026-12-28","aumYi":215.4,"aumRank":7,"aumSharePct":3.0,"nav":11.65,"etfPrice":11.6,"premiumPct":-0.43,"beneficiaries":null,"units":1848927038.63,"unitChgPct":-0.58,"cashBufferPct":3.8,"broadSellRatio":0.333,"medianSharesChgPct":null,"pressureLevel":"yellow","netEstValueYi":-0.66,"holdingCount":4,"status":"ok","holdings":[{"code":"2313","name":"華通","action":"new","shares":1900000,"prevShares":0,"diffShares":1900000,"lots":1900,"prevLots":0,"diffLots":1900,"sharesChgPct":null,"weight":3.65,"prevWeight":0.0,"diffWeight":3.65,"price":74.0,"estValueYi":1.406,"isTwStock":true,"weightRank":3,"streakDays":0,"nearCap":false,"dailyVolLots":28500,"stockChgPct":3.12,"activeSignal":"active"},{"code":"3665","name":"貿聯-KY","action":"clear","shares":0,"prevShares":384000,"diffShares":-384000,"lots":0,"prevLots":384,"diffLots":-384,"sharesChgPct":-100.0,"weight":0.0,"prevWeight":3.95,"diffWeight":-3.95,"price":610.0,"estValueYi":-2.342,"isTwStock":true,"weightRank":null,"streakDays":0,"nearCap":false,"dailyVolLots":4120,"stockChgPct":-1.78,"activeSignal":"active"},{"code":"3653","name":"健策","action":"add","shares":105000,"prevShares":85000,"diffShares":20000,"lots":105,"prevLots":85,"diffLots":20,"sharesChgPct":23.53,"weight":3.84,"prevWeight":3.12,"diffWeight":0.72,"price":1380.0,"estValueYi":0.276,"isTwStock":true,"weightRank":2,"streakDays":0,"nearCap":false,"dailyVolLots":1680,"stockChgPct":3.45,"activeSignal":"active"},{"code":"3017","name":"奇鋐","action":"hold","shares":410000,"prevShares":410000,"diffShares":0,"lots":410,"prevLots":410,"diffLots":0,"sharesChgPct":0.0,"weight":5.2,"prevWeight":5.2,"diffWeight":0.0,"price":695.0,"estValueYi":0.0,"isTwStock":true,"weightRank":1,"streakDays":0,"nearCap":false,"dailyVolLots":9600,"stockChgPct":3.25,"activeSignal":"hold"}]},{"code":"00400A","name":"主動國泰動能高息","shortName":"國泰動能高息","issuer":"國泰投信","market":"TW","unit":"張","asOfDate":"2026-12-29","prevDate":"2026-12-28","aumYi":182.0,"aumRank":8,"aumSharePct":2.54,"nav":10.22,"etfPrice":10.23,"premiumPct":0.1,"beneficiaries":null,"units":1780821917.81,"unitChgPct":0.22,"cashBufferPct":6.1,"broadSellRatio":0.0,"medianSharesChgPct":null,"pressureLevel":"green","netEstValueYi":0.512,"holdingCount":3,"status":"ok","holdings":[{"code":"5536","name":"聖暉*","action":"add","shares":543000,"prevShares":410000,"diffShares":133000,"lots":543,"prevLots":410,"diffLots":133,"sharesChgPct":32.44,"weight":3.18,"prevWeight":2.4,"diffWeight":0.78,"price":385.0,"estValueYi":0.512,"isTwStock":true,"weightRank":3,"streakDays":2,"nearCap":false,"dailyVolLots":1420,"stockChgPct":4.18,"activeSignal":"active"},{"code":"2881","name":"富邦金","action":"hold","shares":3100000,"prevShares":3100000,"diffShares":0,"lots":3100,"prevLots":3100,"diffLots":0,"sharesChgPct":0.0,"weight":5.6,"prevWeight":5.6,"diffWeight":0.0,"price":91.2,"estValueYi":0.0,"isTwStock":true,"weightRank":1,"streakDays":0,"nearCap":false,"dailyVolLots":31500,"stockChgPct":0.66,"activeSignal":"hold"},{"code":"2882","name":"國泰金","action":"hold","shares":2900000,"prevShares":2900000,"diffShares":0,"lots":2900,"prevLots":2900,"diffLots":0,"sharesChgPct":0.0,"weight":4.15,"prevWeight":4.15,"diffWeight":0.0,"price":68.8,"estValueYi":0.0,"isTwStock":true,"weightRank":2,"streakDays":0,"nearCap":false,"dailyVolLots":26800,"stockChgPct":0.44,"activeSignal":"hold"}]},{"code":"00984A","name":"主動安聯台灣高息","shortName":"安聯台灣高息","issuer":"安聯投信","market":"TW","unit":"張","asOfDate":"2026-12-29","prevDate":"2026-12-28","aumYi":154.3,"aumRank":9,"aumSharePct":2.15,"nav":10.34,"etfPrice":10.33,"premiumPct":-0.1,"beneficiaries":null,"units":1492263056.09,"unitChgPct":-0.08,"cashBufferPct":5.5,"broadSellRatio":0.333,"medianSharesChgPct":null,"pressureLevel":"green","netEstValueYi":-0.067,"holdingCount":3,"status":"ok","holdings":[{"code":"2886","name":"兆豐金","action":"add","shares":3600000,"prevShares":3200000,"diffShares":400000,"lots":3600,"prevLots":3200,"diffLots":400,"sharesChgPct":12.5,"weight":4.88,"prevWeight":4.35,"diffWeight":0.53,"price":40.4,"estValueYi":0.162,"isTwStock":true,"weightRank":1,"streakDays":0,"nearCap":false,"dailyVolLots":19500,"stockChgPct":0.5,"activeSignal":"active"},{"code":"2609","name":"陽明","action":"reduce","shares":1100000,"prevShares":1400000,"diffShares":-300000,"lots":1100,"prevLots":1400,"diffLots":-300,"sharesChgPct":-21.43,"weight":1.73,"prevWeight":2.2,"diffWeight":-0.47,"price":76.2,"estValueYi":-0.229,"isTwStock":true,"weightRank":3,"streakDays":0,"nearCap":false,"dailyVolLots":24500,"stockChgPct":-2.15,"activeSignal":"active"},{"code":"2884","name":"玉山金","action":"hold","shares":4100000,"prevShares":4100000,"diffShares":0,"lots":4100,"prevLots":4100,"diffLots":0,"sharesChgPct":0.0,"weight":3.85,"prevWeight":3.85,"diffWeight":0.0,"price":28.1,"estValueYi":0.0,"isTwStock":true,"weightRank":2,"streakDays":0,"nearCap":false,"dailyVolLots":24100,"stockChgPct":0.36,"activeSignal":"hold"}]},{"code":"00991A","name":"主動復華未來50","shortName":"復華未來50","issuer":"復華投信","market":"TW","unit":"張","asOfDate":"2026-12-29","prevDate":"2026-12-28","aumYi":128.0,"aumRank":10,"aumSharePct":1.78,"nav":10.5,"etfPrice":10.49,"premiumPct":-0.1,"beneficiaries":null,"units":1219047619.05,"unitChgPct":0.0,"cashBufferPct":4.8,"broadSellRatio":0.0,"medianSharesChgPct":null,"pressureLevel":"green","netEstValueYi":0.0,"holdingCount":2,"status":"ok","holdings":[{"code":"2330","name":"台積電","action":"hold","shares":1200000,"prevShares":1200000,"diffShares":0,"lots":1200,"prevLots":1200,"diffLots":0,"sharesChgPct":0.0,"weight":9.8,"prevWeight":9.8,"diffWeight":0.0,"price":1050.0,"estValueYi":0.0,"isTwStock":true,"weightRank":1,"streakDays":0,"nearCap":false,"dailyVolLots":42800,"stockChgPct":1.45,"activeSignal":"hold"},{"code":"2454","name":"聯發科","action":"hold","shares":480000,"prevShares":480000,"diffShares":0,"lots":480,"prevLots":480,"diffLots":0,"sharesChgPct":0.0,"weight":6.4,"prevWeight":6.4,"diffWeight":0.0,"price":1350.0,"estValueYi":0.0,"isTwStock":true,"weightRank":2,"streakDays":0,"nearCap":false,"dailyVolLots":8900,"stockChgPct":1.12,"activeSignal":"hold"}]},{"code":"00401A","name":"主動摩根台灣鑫收","shortName":"摩根台灣鑫收","issuer":"摩根投信","market":"TW","unit":"張","asOfDate":"2026-12-29","prevDate":"2026-12-28","aumYi":96.5,"aumRank":11,"aumSharePct":1.35,"nav":10.12,"etfPrice":10.11,"premiumPct":-0.1,"beneficiaries":null,"units":953557312.25,"unitChgPct":0.05,"cashBufferPct":6.4,"broadSellRatio":0.333,"medianSharesChgPct":null,"pressureLevel":"green","netEstValueYi":0.122,"holdingCount":3,"status":"ok","holdings":[{"code":"2891","name":"中信金","action":"add","shares":4200000,"prevShares":3500000,"diffShares":700000,"lots":4200,"prevLots":3500,"diffLots":700,"sharesChgPct":20.0,"weight":4.96,"prevWeight":4.15,"diffWeight":0.81,"price":38.9,"estValueYi":0.272,"isTwStock":true,"weightRank":2,"streakDays":0,"nearCap":false,"dailyVolLots":44000,"stockChgPct":0.78,"activeSignal":"active"},{"code":"1216","name":"統一","action":"reduce","shares":920000,"prevShares":1100000,"diffShares":-180000,"lots":920,"prevLots":1100,"diffLots":-180,"sharesChgPct":-16.36,"weight":2.06,"prevWeight":2.48,"diffWeight":-0.42,"price":83.2,"estValueYi":-0.15,"isTwStock":true,"weightRank":3,"streakDays":0,"nearCap":false,"dailyVolLots":8600,"stockChgPct":-0.72,"activeSignal":"active"},{"code":"2412","name":"中華電","action":"hold","shares":1600000,"prevShares":1600000,"diffShares":0,"lots":1600,"prevLots":1600,"diffLots":0,"sharesChgPct":0.0,"weight":5.2,"prevWeight":5.2,"diffWeight":0.0,"price":124.5,"estValueYi":0.0,"isTwStock":true,"weightRank":1,"streakDays":0,"nearCap":false,"dailyVolLots":9800,"stockChgPct":0.4,"activeSignal":"hold"}]},{"code":"00987A","name":"主動台新優勢成長","shortName":"台新優勢成長","issuer":"台新投信","market":"TW","unit":"張","asOfDate":"2026-12-29","prevDate":"2026-12-28","aumYi":74.8,"aumRank":12,"aumSharePct":1.04,"nav":10.9,"etfPrice":10.92,"premiumPct":0.18,"beneficiaries":null,"units":686238532.11,"unitChgPct":0.42,"cashBufferPct":5.1,"broadSellRatio":0.333,"medianSharesChgPct":null,"pressureLevel":"green","netEstValueYi":0.705,"holdingCount":3,"status":"ok","holdings":[{"code":"3661","name":"世芯-KY","action":"add","shares":118000,"prevShares":95000,"diffShares":23000,"lots":118,"prevLots":95,"diffLots":23,"sharesChgPct":24.21,"weight":5.08,"prevWeight":4.12,"diffWeight":0.96,"price":3050.0,"estValueYi":0.702,"isTwStock":true,"weightRank":1,"streakDays":0,"nearCap":false,"dailyVolLots":2100,"stockChgPct":6.12,"activeSignal":"active"},{"code":"3324","name":"雙鴻","action":"add","shares":265000,"prevShares":210000,"diffShares":55000,"lots":265,"prevLots":210,"diffLots":55,"sharesChgPct":26.19,"weight":3.02,"prevWeight":2.4,"diffWeight":0.62,"price":685.0,"estValueYi":0.377,"isTwStock":true,"weightRank":2,"streakDays":0,"nearCap":false,"dailyVolLots":3400,"stockChgPct":2.68,"activeSignal":"active"},{"code":"3037","name":"欣興","action":"reduce","shares":740000,"prevShares":980000,"diffShares":-240000,"lots":740,"prevLots":980,"diffLots":-240,"sharesChgPct":-24.49,"weight":1.98,"prevWeight":2.65,"diffWeight":-0.67,"price":156.0,"estValueYi":-0.374,"isTwStock":true,"weightRank":3,"streakDays":0,"nearCap":false,"dailyVolLots":18400,"stockChgPct":-1.89,"activeSignal":"active"}]},{"code":"00988A","name":"主動統一全球創新","shortName":"統一全球創新","issuer":"統一投信","market":"US","unit":"股","asOfDate":"2026-12-29","prevDate":"2026-12-28","aumYi":367.3,"aumRank":1,"aumSharePct":44.04,"nav":13.68,"etfPrice":13.65,"premiumPct":-0.22,"beneficiaries":null,"units":2684941520.47,"unitChgPct":0.35,"cashBufferPct":4.2,"broadSellRatio":0.0,"medianSharesChgPct":null,"pressureLevel":"green","netEstValueYi":1.264,"holdingCount":4,"status":"ok","holdings":[{"code":"META","name":"Meta Platforms","action":"add","shares":18200,"prevShares":16000,"diffShares":2200,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":13.75,"weight":6.18,"prevWeight":5.45,"diffWeight":0.73,"price":608.0,"estValueYi":0.435,"isTwStock":false,"weightRank":3,"streakDays":0,"nearCap":false,"dailyVolLots":null,"stockChgPct":null,"activeSignal":"active"},{"code":"AVGO","name":"Broadcom Inc.","action":"add","shares":33500,"prevShares":28000,"diffShares":5500,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":19.64,"weight":7.28,"prevWeight":6.1,"diffWeight":1.18,"price":238.0,"estValueYi":0.425,"isTwStock":false,"weightRank":2,"streakDays":0,"nearCap":false,"dailyVolLots":null,"stockChgPct":null,"activeSignal":"active"},{"code":"NVDA","name":"NVIDIA Corp.","action":"add","shares":91000,"prevShares":82000,"diffShares":9000,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":10.98,"weight":9.25,"prevWeight":8.4,"diffWeight":0.85,"price":138.0,"estValueYi":0.404,"isTwStock":false,"weightRank":1,"streakDays":4,"nearCap":true,"dailyVolLots":null,"stockChgPct":null,"activeSignal":"active"},{"code":"AMZN","name":"Amazon.com","action":"hold","shares":36000,"prevShares":36000,"diffShares":0,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":0.0,"weight":4.8,"prevWeight":4.8,"diffWeight":0.0,"price":224.0,"estValueYi":0.0,"isTwStock":false,"weightRank":4,"streakDays":0,"nearCap":false,"dailyVolLots":null,"stockChgPct":null,"activeSignal":"hold"}]},{"code":"00990A","name":"主動元大AI新經濟","shortName":"元大AI新經濟","issuer":"元大投信","market":"US","unit":"股","asOfDate":"2026-12-29","prevDate":"2026-12-28","aumYi":248.6,"aumRank":2,"aumSharePct":29.8,"nav":11.35,"etfPrice":11.37,"premiumPct":0.18,"beneficiaries":null,"units":2190308370.04,"unitChgPct":0.72,"cashBufferPct":3.9,"broadSellRatio":0.25,"medianSharesChgPct":null,"pressureLevel":"green","netEstValueYi":1.216,"holdingCount":4,"status":"ok","holdings":[{"code":"PLTR","name":"Palantir Tech","action":"add","shares":118000,"prevShares":95000,"diffShares":23000,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":24.21,"weight":5.08,"prevWeight":4.1,"diffWeight":0.98,"price":78.5,"estValueYi":0.587,"isTwStock":false,"weightRank":2,"streakDays":3,"nearCap":false,"dailyVolLots":null,"stockChgPct":null,"activeSignal":"active"},{"code":"NVDA","name":"NVIDIA Corp.","action":"add","shares":148000,"prevShares":135000,"diffShares":13000,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":9.63,"weight":10.05,"prevWeight":9.2,"diffWeight":0.85,"price":138.0,"estValueYi":0.583,"isTwStock":false,"weightRank":1,"streakDays":0,"nearCap":true,"dailyVolLots":null,"stockChgPct":null,"activeSignal":"active"},{"code":"TSM","name":"TSMC ADR","action":"add","shares":29000,"prevShares":24000,"diffShares":5000,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":20.83,"weight":4.62,"prevWeight":3.85,"diffWeight":0.77,"price":202.0,"estValueYi":0.328,"isTwStock":false,"weightRank":3,"streakDays":0,"nearCap":false,"dailyVolLots":null,"stockChgPct":null,"activeSignal":"active"},{"code":"AMD","name":"AMD Inc.","action":"reduce","shares":24000,"prevShares":31000,"diffShares":-7000,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":-22.58,"weight":2.12,"prevWeight":2.75,"diffWeight":-0.63,"price":124.0,"estValueYi":-0.282,"isTwStock":false,"weightRank":4,"streakDays":0,"nearCap":false,"dailyVolLots":null,"stockChgPct":null,"activeSignal":"active"}]},{"code":"00989A","name":"主動摩根大美國領先科技","shortName":"摩根美國科技","issuer":"摩根投信","market":"US","unit":"股","asOfDate":"2026-12-29","prevDate":"2026-12-28","aumYi":142.0,"aumRank":3,"aumSharePct":17.02,"nav":10.82,"etfPrice":10.8,"premiumPct":-0.18,"beneficiaries":null,"units":1312384473.2,"unitChgPct":0.12,"cashBufferPct":4.5,"broadSellRatio":0.25,"medianSharesChgPct":null,"pressureLevel":"green","netEstValueYi":0.481,"holdingCount":4,"status":"ok","holdings":[{"code":"INTC","name":"Intel Corp.","action":"clear","shares":0,"prevShares":55000,"diffShares":-55000,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":-100.0,"weight":0.0,"prevWeight":1.05,"diffWeight":-1.05,"price":20.5,"estValueYi":-0.366,"isTwStock":false,"weightRank":null,"streakDays":0,"nearCap":false,"dailyVolLots":null,"stockChgPct":null,"activeSignal":"active"},{"code":"NVDA","name":"NVIDIA Corp.","action":"add","shares":122000,"prevShares":110000,"diffShares":12000,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":10.91,"weight":10.55,"prevWeight":9.6,"diffWeight":0.95,"price":138.0,"estValueYi":0.538,"isTwStock":false,"weightRank":1,"streakDays":3,"nearCap":true,"dailyVolLots":null,"stockChgPct":null,"activeSignal":"active"},{"code":"AVGO","name":"Broadcom Inc.","action":"add","shares":26000,"prevShares":22000,"diffShares":4000,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":18.18,"weight":6.32,"prevWeight":5.35,"diffWeight":0.97,"price":238.0,"estValueYi":0.309,"isTwStock":false,"weightRank":3,"streakDays":0,"nearCap":false,"dailyVolLots":null,"stockChgPct":null,"activeSignal":"active"},{"code":"MSFT","name":"Microsoft Corp.","action":"hold","shares":29000,"prevShares":29000,"diffShares":0,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":0.0,"weight":7.8,"prevWeight":7.8,"diffWeight":0.0,"price":430.0,"estValueYi":0.0,"isTwStock":false,"weightRank":2,"streakDays":0,"nearCap":false,"dailyVolLots":null,"stockChgPct":null,"activeSignal":"hold"}]},{"code":"00986A","name":"主動台新龍頭成長","shortName":"台新龍頭成長","issuer":"台新投信","market":"US","unit":"股","asOfDate":"2026-12-29","prevDate":"2026-12-28","aumYi":68.4,"aumRank":4,"aumSharePct":8.2,"nav":10.44,"etfPrice":10.4,"premiumPct":-0.38,"beneficiaries":null,"units":655172413.79,"unitChgPct":-0.25,"cashBufferPct":3.6,"broadSellRatio":0.333,"medianSharesChgPct":null,"pressureLevel":"yellow","netEstValueYi":1.909,"holdingCount":4,"status":"ok","holdings":[{"code":"TSM","name":"TSMC ADR","action":"new","shares":18000,"prevShares":0,"diffShares":18000,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":null,"weight":2.1,"prevWeight":0.0,"diffWeight":2.1,"price":202.0,"estValueYi":1.182,"isTwStock":false,"weightRank":4,"streakDays":0,"nearCap":false,"dailyVolLots":null,"stockChgPct":null,"activeSignal":"active"},{"code":"NVDA","name":"NVIDIA Corp.","action":"add","shares":108000,"prevShares":95000,"diffShares":13000,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":13.68,"weight":9.95,"prevWeight":8.85,"diffWeight":1.1,"price":138.0,"estValueYi":0.583,"isTwStock":false,"weightRank":1,"streakDays":0,"nearCap":true,"dailyVolLots":null,"stockChgPct":null,"activeSignal":"active"},{"code":"MSFT","name":"Microsoft Corp.","action":"add","shares":34500,"prevShares":32000,"diffShares":2500,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":7.81,"weight":7.72,"prevWeight":7.2,"diffWeight":0.52,"price":430.0,"estValueYi":0.349,"isTwStock":false,"weightRank":2,"streakDays":0,"nearCap":false,"dailyVolLots":null,"stockChgPct":null,"activeSignal":"active"},{"code":"AAPL","name":"Apple Inc.","action":"reduce","shares":38500,"prevShares":41000,"diffShares":-2500,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":-6.1,"weight":4.96,"prevWeight":5.3,"diffWeight":-0.34,"price":252.0,"estValueYi":-0.205,"isTwStock":false,"weightRank":3,"streakDays":0,"nearCap":false,"dailyVolLots":null,"stockChgPct":null,"activeSignal":"active"}]},{"code":"00983A","name":"主動中信ARK創新","shortName":"中信ARK創新","issuer":"中國信託投信","market":"US","unit":"股","asOfDate":"2026-12-29","prevDate":"2026-12-28","aumYi":7.8,"aumRank":5,"aumSharePct":0.94,"nav":11.64,"etfPrice":11.65,"premiumPct":0.09,"beneficiaries":null,"units":67010309.28,"unitChgPct":0.0,"cashBufferPct":4.1,"broadSellRatio":0.5,"medianSharesChgPct":null,"pressureLevel":"green","netEstValueYi":0.003,"holdingCount":4,"status":"ok","holdings":[{"code":"ROKU","name":"Roku Inc.","action":"clear","shares":0,"prevShares":42000,"diffShares":-42000,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":-100.0,"weight":0.0,"prevWeight":2.15,"diffWeight":-2.15,"price":74.0,"estValueYi":-1.01,"isTwStock":false,"weightRank":null,"streakDays":0,"nearCap":false,"dailyVolLots":null,"stockChgPct":null,"activeSignal":"active"},{"code":"TSLA","name":"Tesla Inc.","action":"add","shares":54500,"prevShares":48000,"diffShares":6500,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":13.54,"weight":10.35,"prevWeight":9.15,"diffWeight":1.2,"price":425.0,"estValueYi":0.898,"isTwStock":false,"weightRank":1,"streakDays":0,"nearCap":true,"dailyVolLots":null,"stockChgPct":null,"activeSignal":"active"},{"code":"PLTR","name":"Palantir Tech","action":"add","shares":145000,"prevShares":120000,"diffShares":25000,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":20.83,"weight":6.95,"prevWeight":5.8,"diffWeight":1.15,"price":78.5,"estValueYi":0.638,"isTwStock":false,"weightRank":2,"streakDays":0,"nearCap":false,"dailyVolLots":null,"stockChgPct":null,"activeSignal":"active"},{"code":"COIN","name":"Coinbase Global","action":"reduce","shares":29000,"prevShares":35000,"diffShares":-6000,"lots":null,"prevLots":null,"diffLots":null,"sharesChgPct":-17.14,"weight":3.68,"prevWeight":4.45,"diffWeight":-0.77,"price":268.0,"estValueYi":-0.523,"isTwStock":false,"weightRank":3,"streakDays":0,"nearCap":false,"dailyVolLots":null,"stockChgPct":null,"activeSignal":"active"}]}],"meta":{"totalEtfs":17,"twCount":12,"usCount":5,"errors":[]}};
 
   const FIB_LEVELS = [
     { ratio: 0,     label: '0',     color: '#94a3b8', on: true,  priority: 1 },
@@ -1641,7 +1672,11 @@
     aetf: {
       data: null, dates: [], selectedDate: 'latest', sourceLabel: 'demo',
       market: 'ALL', view: 'overview', onlyWatchlist: false, onlyNewClear: false,
-      query: '', sortBy: 'estValue', rankSide: 'all',
+      onlyTop5: false, filterNoise: false,
+      query: '', sortBy: 'estValue', rankDir: 'desc', rankSide: 'all',
+      coBuySort: 'etfCount', coBuyDir: 'desc',
+      etfSort: 'aumDesc',
+      pressurePct: 5, pressureScope: 'all', pressureSort: 'impactPct', pressureDir: 'desc',
       expandedEtfs: {}, detailMode: {}, detailSort: {}
     },
     lastSyncedAt: 0, syncTimer: null, isApplyingCloud: false,
@@ -3608,8 +3643,19 @@
         market: mkt,
         unit: e.unit || (mkt === 'TW' ? '張' : '股'),
         shortName: e.shortName || String(e.name || e.code).replace(/^主動/, ''),
+        aumYi: e.aumYi != null && Number.isFinite(Number(e.aumYi)) ? Number(e.aumYi) : null,
         holdings: Array.isArray(e.holdings) ? e.holdings : []
       };
+    });
+    // Ensure aumRank & aumSharePct exist per market even for older imported JSONs
+    ['TW', 'US'].forEach(mkt => {
+      const grp = etfs.filter(x => x.market === mkt && x.aumYi != null && x.aumYi > 0);
+      if (!grp.length) return;
+      const total = grp.reduce((s, x) => s + x.aumYi, 0);
+      grp.slice().sort((a, b) => b.aumYi - a.aumYi).forEach((x, idx) => {
+        if (x.aumRank == null) x.aumRank = idx + 1;
+        if (x.aumSharePct == null && total > 0) x.aumSharePct = Number(((x.aumYi / total) * 100).toFixed(2));
+      });
     });
     return {
       schemaVersion: obj.schemaVersion || 1,
@@ -3622,6 +3668,44 @@
       etfs,
       meta: obj.meta || { totalEtfs: etfs.length, twCount: etfs.filter(x => x.market === 'TW').length, usCount: etfs.filter(x => x.market === 'US').length, errors: [] }
     };
+  }
+  function isTwStockItem(code, etfMarket, h) {
+    if (h && typeof h.isTwStock === 'boolean') return h.isTwStock;
+    const c = String(code || '');
+    return /^\d{4,6}[A-Za-z]?$/.test(c) && (etfMarket === 'TW' || !!STOCK_DB[c]);
+  }
+  function fmtStockCompact(code, name, etfMarket, h) {
+    if (!isTwStockItem(code, etfMarket, h)) return String(code || name || '');
+    const nm = String(name || code || '');
+    return nm;
+  }
+  function fmtStockChangeBadge(h) {
+    const chg = h && h.stockChgPct != null ? Number(h.stockChgPct) : NaN;
+    if (!Number.isFinite(chg)) return '';
+    const cls = chg > 0 ? 'txt-up' : (chg < 0 ? 'txt-down' : 'txt-flat');
+    const warn = chg >= 5 ? '<span class="aetf-tag warn" title="當日已大漲，留意隔日追高風險">⚠️</span>' : '';
+    return `<span class="num ${cls}" style="font-size:10.5px;font-weight:700;margin-left:3px;">${chg > 0 ? '+' : ''}${chg.toFixed(1)}%</span>${warn}`;
+  }
+  function fmtStreakBadge(h) {
+    const sd = Number(h && h.streakDays) || 0;
+    if (sd >= 2) return `<span class="aetf-tag streak-up">🔥連買${sd}日</span>`;
+    if (sd <= -2) return `<span class="aetf-tag streak-dn">❄️連賣${Math.abs(sd)}日</span>`;
+    return '';
+  }
+  function fmtPressureBadge(level) {
+    if (level === 'red') return `<span class="aetf-tag p-red">🔴贖回中</span>`;
+    if (level === 'yellow') return `<span class="aetf-tag p-yellow">🟡折價警戒</span>`;
+    return `<span class="aetf-tag p-green">🟢正常</span>`;
+  }
+  function fmtAumLine(etf) {
+    if (etf.aumYi == null || !Number.isFinite(Number(etf.aumYi))) return '';
+    const aumStr = etf.aumYi >= 10 ? Math.round(etf.aumYi).toLocaleString() : etf.aumYi.toFixed(1);
+    const pctStr = etf.aumSharePct != null ? ` (占${etf.market === 'US' ? '海外' : '台股'}主動 ${Number(etf.aumSharePct).toFixed(1)}%)` : '';
+    return `<div class="aetf-aum-line num">規模 ${aumStr}億${pctStr}</div>`;
+  }
+  function sortArrow(activeKey, key, dir) {
+    if (activeKey !== key) return ' <span style="opacity:0.35;">↕</span>';
+    return dir === 'asc' ? ' ▲' : ' ▼';
   }
   function loadCustomAetf() {
     try {
@@ -3733,23 +3817,39 @@
 
   function computeAetfAggregates() {
     const data = state.aetf.data;
-    const empty = { filteredEtfs: [], coBuy: [], coSell: [], opposite: [], stockRanking: [], kpi: { etfCount: 0, activeEtfCount: 0, netYi: 0, newCount: 0, clearCount: 0, coBuyCount: 0, oppositeCount: 0 } };
+    const empty = { filteredEtfs: [], coBuy: [], coSell: [], opposite: [], stockRanking: [], holderCountByKey: {}, kpi: { etfCount: 0, activeEtfCount: 0, netYi: 0, newCount: 0, clearCount: 0, coBuyCount: 0, oppositeCount: 0 } };
     if (!data || !Array.isArray(data.etfs)) return empty;
 
     const mkt = state.aetf.market;
     const q = (state.aetf.query || '').trim().toLowerCase();
     const onlyWl = state.aetf.onlyWatchlist;
     const onlyNC = state.aetf.onlyNewClear;
+    const onlyTop5 = state.aetf.onlyTop5;
+    const filterNoise = state.aetf.filterNoise;
 
-    const marketEtfs = data.etfs.filter(e => mkt === 'ALL' || e.market === mkt);
+    const marketEtfs = data.etfs.filter(e => {
+      if (mkt !== 'ALL' && e.market !== mkt) return false;
+      if (onlyTop5 && !(e.aumRank >= 1 && e.aumRank <= 5)) return false;
+      return true;
+    });
     const filteredEtfs = [];
     const byStock = {};
+    const holderCountByKey = {};
 
     let newCount = 0, clearCount = 0, activeEtfCount = 0, totalNetYi = 0;
 
     marketEtfs.forEach(etf => {
+      // Count current holders per stock across scoped ETFs
+      (etf.holdings || []).forEach(h => {
+        if ((Number(h.shares) || 0) > 0) {
+          const isTw = isTwStockItem(h.code, etf.market, h);
+          const hk = `${isTw ? 'TW' : 'US'}:${h.code}`;
+          holderCountByKey[hk] = (holderCountByKey[hk] || 0) + 1;
+        }
+      });
+
       const etfMatch = !q || etf.code.toLowerCase().includes(q) || (etf.name || '').toLowerCase().includes(q) || (etf.shortName || '').toLowerCase().includes(q) || (etf.issuer || '').toLowerCase().includes(q);
-      const changed = etf.status === 'baseline' ? [] : (etf.holdings || []).filter(h => h.action !== 'hold');
+      const changed = etf.status === 'baseline' ? [] : (etf.holdings || []).filter(h => h.action !== 'hold' && (!filterNoise || h.activeSignal !== 'flow'));
       if (changed.length > 0) activeEtfCount++;
       if (etf.status !== 'baseline') totalNetYi += Number(etf.netEstValueYi || 0);
 
@@ -3762,9 +3862,9 @@
         }
         return true;
       });
-      const visChanged = etf.status === 'baseline' ? [] : visHoldings.filter(h => h.action !== 'hold');
-      if (!q && !onlyWl && !onlyNC) filteredEtfs.push({ ...etf, visHoldings, visChanged });
-      else if (etfMatch || visChanged.length > 0 || visHoldings.length > 0) {
+      const visChanged = etf.status === 'baseline' ? [] : visHoldings.filter(h => h.action !== 'hold' && (!filterNoise || h.activeSignal !== 'flow'));
+      if (!q && !onlyWl && !onlyNC && !filterNoise) filteredEtfs.push({ ...etf, visHoldings, visChanged });
+      else if (etfMatch || visChanged.length > 0 || (visHoldings.length > 0 && !filterNoise)) {
         filteredEtfs.push({ ...etf, visHoldings, visChanged });
       }
 
@@ -3772,12 +3872,15 @@
         if (h.action === 'new') newCount++;
         if (h.action === 'clear') clearCount++;
 
+        const isTw = isTwStockItem(h.code, etf.market, h);
         const key = `${etf.market}:${h.code}`;
         if (!byStock[key]) {
           byStock[key] = {
-            code: h.code, name: h.name || h.code, market: etf.market, unit: etf.unit,
-            price: h.price, netQty: 0, estYi: 0, hasEst: false,
+            code: h.code, name: h.name || h.code, market: etf.market, isTwStock: isTw,
+            unit: etf.unit, price: h.price, stockChgPct: h.stockChgPct ?? null,
+            netQty: 0, estYi: 0, hasEst: false,
             sumDiffWeight: 0, maxAbsPct: 0, maxPctVal: null,
+            maxStreak: 0, holderCount: 0,
             buyEtfs: [], sellEtfs: [], entries: []
           };
         }
@@ -3795,6 +3898,8 @@
             agg.maxPctVal = Number(h.sharesChgPct);
           }
         }
+        if (Math.abs(Number(h.streakDays || 0)) > Math.abs(agg.maxStreak)) agg.maxStreak = Number(h.streakDays || 0);
+        if (agg.stockChgPct == null && h.stockChgPct != null) agg.stockChgPct = h.stockChgPct;
         const ent = { etfCode: etf.code, etfShort: etf.shortName, unit: etf.unit, action: h.action, qtyDelta, diffWeight: h.diffWeight, sharesChgPct: h.sharesChgPct, estValueYi: h.estValueYi, weight: h.weight, h };
         agg.entries.push(ent);
         if (h.action === 'new' || h.action === 'add') agg.buyEtfs.push(ent);
@@ -3802,10 +3907,33 @@
       });
     });
 
+    // Attach holderCount to each aggregated stock
+    Object.values(byStock).forEach(agg => {
+      agg.holderCount = holderCountByKey[`${agg.isTwStock ? 'TW' : 'US'}:${agg.code}`] || 0;
+    });
+
+    // Sort filteredEtfs according to state.aetf.etfSort
+    const eSort = state.aetf.etfSort || 'aumDesc';
+    filteredEtfs.sort((a, b) => {
+      if (eSort === 'aumAsc') return (Number(a.aumYi ?? 1e12) - Number(b.aumYi ?? 1e12)) || a.code.localeCompare(b.code);
+      if (eSort === 'netDesc') return (Number(b.netEstValueYi || 0) - Number(a.netEstValueYi || 0)) || a.code.localeCompare(b.code);
+      if (eSort === 'netAsc') return (Number(a.netEstValueYi || 0) - Number(b.netEstValueYi || 0)) || a.code.localeCompare(b.code);
+      if (eSort === 'codeAsc') return a.code.localeCompare(b.code);
+      // default aumDesc (TW first when ALL? Keep pure market grouping optional; sort by AUM desc globally!)
+      return (Number(b.aumYi ?? -1) - Number(a.aumYi ?? -1)) || a.code.localeCompare(b.code);
+    });
+
     const allAgg = Object.values(byStock);
+    const cbMul = state.aetf.coBuyDir === 'asc' ? 1 : -1;
+    const cbKey = state.aetf.coBuySort || 'etfCount';
     const coBuy = allAgg
       .filter(s => s.buyEtfs.length >= 2)
-      .sort((a, b) => (b.buyEtfs.length - a.buyEtfs.length) || (b.estYi - a.estYi) || (b.netQty - a.netQty));
+      .sort((a, b) => {
+        if (cbKey === 'netQty') return cbMul * (a.netQty - b.netQty);
+        if (cbKey === 'estYi') return cbMul * ((a.estYi || 0) - (b.estYi || 0));
+        if (cbKey === 'weight') return cbMul * (a.sumDiffWeight - b.sumDiffWeight);
+        return cbMul * ((a.buyEtfs.length - b.buyEtfs.length) || ((a.estYi || 0) - (b.estYi || 0)));
+      });
     const coSell = allAgg
       .filter(s => s.sellEtfs.length >= 2)
       .sort((a, b) => (b.sellEtfs.length - a.sellEtfs.length) || (a.estYi - b.estYi) || (a.netQty - b.netQty));
@@ -3819,16 +3947,18 @@
       return true;
     });
     const sortBy = state.aetf.sortBy;
+    const rMul = state.aetf.rankDir === 'asc' ? 1 : -1;
     stockRanking.sort((a, b) => {
-      if (sortBy === 'netQty') return Math.abs(b.netQty) - Math.abs(a.netQty);
-      if (sortBy === 'pct') return b.maxAbsPct - a.maxAbsPct;
-      if (sortBy === 'weight') return Math.abs(b.sumDiffWeight) - Math.abs(a.sumDiffWeight);
-      if (sortBy === 'etfCount') return (b.entries.length - a.entries.length) || (Math.abs(b.estYi) - Math.abs(a.estYi));
-      return Math.abs(b.estYi) - Math.abs(a.estYi);
+      if (sortBy === 'netQty') return rMul * (Math.abs(a.netQty) - Math.abs(b.netQty));
+      if (sortBy === 'pct') return rMul * (a.maxAbsPct - b.maxAbsPct);
+      if (sortBy === 'weight') return rMul * (Math.abs(a.sumDiffWeight) - Math.abs(b.sumDiffWeight));
+      if (sortBy === 'etfCount') return rMul * ((a.entries.length - b.entries.length) || (Math.abs(a.estYi) - Math.abs(b.estYi)));
+      if (sortBy === 'holders') return rMul * (a.holderCount - b.holderCount);
+      return rMul * (Math.abs(a.estYi) - Math.abs(b.estYi));
     });
 
     return {
-      filteredEtfs, coBuy, coSell, opposite, stockRanking,
+      filteredEtfs, coBuy, coSell, opposite, stockRanking, holderCountByKey,
       kpi: {
         etfCount: marketEtfs.length, activeEtfCount, netYi: totalNetYi,
         newCount, clearCount, coBuyCount: coBuy.length, oppositeCount: opposite.length
@@ -3836,29 +3966,37 @@
     };
   }
 
-  function renderStockActionLink(code, name, market, extraCls = '') {
-    if (market === 'TW' && /^\d{4,6}[A-Za-z]?$/.test(code)) {
-      return `<button class="aetf-stock-link ${extraCls}" data-ajump="${escHtml(code)}" title="點擊切換至 ${escHtml(code)} K線圖">${escHtml(name)} <span class="num" style="opacity:0.78;font-weight:600;">${escHtml(code)}</span></button>`;
+  function renderStockActionLink(code, name, etfMarket, extraCls = '', h = null) {
+    if (isTwStockItem(code, etfMarket, h)) {
+      const displayName = name && name !== code ? `${escHtml(name)} <span class="num" style="opacity:0.75;font-weight:600;">${escHtml(code)}</span>` : `<span class="num">${escHtml(code)}</span>`;
+      return `<button class="aetf-stock-link ${extraCls}" data-ajump="${escHtml(code)}" title="點擊切換至 ${escHtml(code)} K線圖">${displayName}</button>${fmtStockChangeBadge(h)}`;
     }
     const yUrl = `https://finance.yahoo.com/quote/${encodeURIComponent(code)}`;
-    return `<a class="aetf-stock-link ${extraCls}" href="${yUrl}" target="_blank" rel="noopener noreferrer" title="在 Yahoo Finance 查看 ${escHtml(code)}">${escHtml(code)} <span style="opacity:0.75;font-weight:500;">${escHtml(name)}</span></a>`;
+    return `<a class="aetf-stock-link ${extraCls}" href="${yUrl}" target="_blank" rel="noopener noreferrer" title="${escHtml(name || code)}（點開 Yahoo Finance）">${escHtml(code)}</a>`;
   }
 
   function renderAetfDetailTable(etf) {
     const mode = state.aetf.detailMode[etf.code] || (etf.status === 'baseline' ? 'all' : 'changed');
     const sortKey = state.aetf.detailSort[etf.code] || 'default';
-    let rows = (etf.visHoldings || etf.holdings || []).filter(h => mode === 'all' ? true : h.action !== 'hold');
+    let rows = (etf.visHoldings || etf.holdings || []).filter(h => {
+      if (mode !== 'all' && h.action === 'hold') return false;
+      if (mode !== 'all' && state.aetf.filterNoise && h.activeSignal === 'flow') return false;
+      return true;
+    });
     if (sortKey === 'diffWeight') rows = [...rows].sort((a, b) => Math.abs(b.diffWeight || 0) - Math.abs(a.diffWeight || 0));
     else if (sortKey === 'sharesPct') rows = [...rows].sort((a, b) => Math.abs(b.sharesChgPct ?? 9999) - Math.abs(a.sharesChgPct ?? 9999));
     else if (sortKey === 'weight') rows = [...rows].sort((a, b) => (b.weight || 0) - (a.weight || 0));
     else if (sortKey === 'estYi') rows = [...rows].sort((a, b) => Math.abs(b.estValueYi || 0) - Math.abs(a.estValueYi || 0));
 
     const unit = etf.unit || (etf.market === 'TW' ? '張' : '股');
+    const topBadge = (etf.aumRank >= 1 && etf.aumRank <= 5) ? `<span class="aetf-tag top5">👑 TOP ${etf.aumRank}</span>` : '';
     return `
       <div class="aetf-detail-toolbar">
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
           <b style="font-size:12px;">${escHtml(etf.code)} ${escHtml(etf.name)}</b>
+          ${topBadge}
           <span class="aetf-tag ${etf.market === 'US' ? 'us' : 'tw'}">${etf.market === 'US' ? '海外/美股' : '台股'} · 單位:${escHtml(unit)}</span>
+          ${etf.aumYi != null ? `<span class="num" style="font-size:11px;color:#cbd5e1;">規模 ${etf.aumYi >= 10 ? Math.round(etf.aumYi).toLocaleString() : etf.aumYi.toFixed(1)}億</span>` : ''}
           <span style="font-size:11px;color:var(--text-muted);">共 ${etf.holdingCount || (etf.holdings || []).length} 檔</span>
         </div>
         <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
@@ -3880,7 +4018,7 @@
           <thead>
             <tr>
               <th>個股</th>
-              <th class="c">動作</th>
+              <th class="c">動作 / 訊號</th>
               <th>異動(${escHtml(unit)})</th>
               <th>${escHtml(unit)}數增減%</th>
               <th>最新權重%</th>
@@ -3892,11 +4030,15 @@
           <tbody>
             ${rows.length ? rows.map(h => {
               const cls = aetfActionCls(h.action);
+              const isTw = isTwStockItem(h.code, etf.market, h);
               const inWl = state.watchlist.includes(h.code);
-              const starBtn = etf.market === 'TW' ? `<button class="aetf-star-btn ${inWl ? 'on' : ''}" data-astar="${escHtml(h.code)}" title="加入/移出自選">${inWl ? '★' : '☆'}</button>` : '';
-              return `<tr>
-                <td>${starBtn}${renderStockActionLink(h.code, h.name, etf.market, h.action === 'new' || h.action === 'add' ? 'up' : (h.action === 'reduce' || h.action === 'clear' ? 'down' : ''))}</td>
-                <td class="c"><span class="aetf-tag ${escHtml(h.action)}">${aetfActionLabel(h.action)}</span></td>
+              const starBtn = isTw ? `<button class="aetf-star-btn ${inWl ? 'on' : ''}" data-astar="${escHtml(h.code)}" title="加入/移出自選">${inWl ? '★' : '☆'}</button>` : '';
+              const coreTag = (h.weightRank >= 1 && h.weightRank <= 5) ? `<span class="aetf-tag core" title="該 ETF 第 ${h.weightRank} 大重倉股">★前${h.weightRank}</span>` : '';
+              const capTag = h.nearCap ? `<span class="aetf-tag warn" title="權重逼近 10% 上限，留意被動調節">⚠️近上限</span>` : '';
+              const flowTag = h.activeSignal === 'flow' ? `<span class="aetf-tag flow" title="與基金整體申購/贖回比例相近">💧申購</span>` : '';
+              return `<tr class="${h.activeSignal === 'flow' ? 'is-flow' : ''}">
+                <td>${starBtn}${coreTag}${renderStockActionLink(h.code, h.name, etf.market, h.action === 'new' || h.action === 'add' ? 'up' : (h.action === 'reduce' || h.action === 'clear' ? 'down' : ''), h)}</td>
+                <td class="c"><span class="aetf-tag ${escHtml(h.action)}">${aetfActionLabel(h.action)}</span>${flowTag}${fmtStreakBadge(h)}${capTag}</td>
                 <td class="${cls}" style="font-weight:700;">${h.diffShares === 0 ? '—' : fmtAetfQty(h, true, unit)}</td>
                 <td class="${cls}" style="font-weight:700;">${fmtAetfSharesPct(h.sharesChgPct, h.action)}</td>
                 <td>${Number(h.weight || 0).toFixed(2)}%</td>
@@ -3910,28 +4052,211 @@
       </div>`;
   }
 
-  function renderBaselineChipList(list, totalCount) {
+  function renderBaselineChipList(list, totalCount, etfMarket) {
     if (!list.length) return `<span style="color:var(--text-muted);">—</span>`;
     const top = list.slice().sort((a, b) => (Number(b.weight) || 0) - (Number(a.weight) || 0));
-    const shown = top.slice(0, 5).map(h =>
-      `<span class="aetf-chip num" style="color:#cbd5e1;">${escHtml(h.name)} <b style="color:#f1f5f9;">${Number(h.weight || 0).toFixed(2)}%</b></span>`
-    ).join('');
+    const shown = top.slice(0, 5).map(h => {
+      const label = fmtStockCompact(h.code, h.name, etfMarket, h);
+      return `<span class="aetf-chip num" style="color:#cbd5e1;" title="${escHtml(h.name || h.code)}">${escHtml(label)} <b style="color:#f1f5f9;">${Number(h.weight || 0).toFixed(2)}%</b></span>`;
+    }).join('');
     const cnt = totalCount || list.length;
     return `<div class="aetf-chip-list"><span class="aetf-tag hold">首日基準</span>${shown}<span style="color:#93b4ff;font-size:11.5px;font-weight:700;">…共 ${cnt} 檔（點列展開全部）</span></div>`;
   }
 
-  function renderCompactChipList(list, unit) {
+  function renderCompactChipList(list, unit, etfMarket) {
     if (!list.length) return `<span style="color:var(--text-muted);">—</span>`;
     const limit = 8;
     const shown = list.slice(0, limit).map(h => {
       const isBuy = h.action === 'new' || h.action === 'add';
       const cls = isBuy ? 'txt-up' : 'txt-down';
       const tag = h.action === 'new' ? '<span class="aetf-tag new">新</span>' : (h.action === 'clear' ? '<span class="aetf-tag clear">清</span>' : '');
+      const core = (h.weightRank >= 1 && h.weightRank <= 5) ? '<span class="aetf-tag core" title="前5大重倉">★</span>' : '';
+      const flow = h.activeSignal === 'flow' ? '<span class="aetf-tag flow" title="申購/贖回等比例微調">💧</span>' : '';
+      const strk = Math.abs(Number(h.streakDays || 0)) >= 2 ? `<span style="font-size:10px;opacity:0.9;">${h.streakDays > 0 ? '連買' + h.streakDays : '連賣' + Math.abs(h.streakDays)}</span>` : '';
       const wStr = Math.abs(Number(h.diffWeight || 0)) >= 0.01 ? `<span style="opacity:0.75;font-size:10.5px;">(${Number(h.diffWeight) > 0 ? '+' : ''}${Number(h.diffWeight).toFixed(2)}%)</span>` : '';
-      return `<span class="aetf-chip ${cls} num">${tag}${escHtml(h.name)} <b>${fmtAetfQty(h, true, unit)}</b>${wStr}</span>`;
+      const label = fmtStockCompact(h.code, h.name, etfMarket, h);
+      return `<span class="aetf-chip ${cls} num ${h.activeSignal === 'flow' ? 'is-flow' : ''}" title="${escHtml(h.name || h.code)}">${tag}${core}${flow}${escHtml(label)} <b>${fmtAetfQty(h, true, unit)}</b>${wStr}${strk}</span>`;
     }).join('');
     const more = list.length > limit ? `<span style="color:#93b4ff;font-size:11.5px;font-weight:700;">…另 ${list.length - limit} 檔（點列展開）</span>` : '';
     return `<div class="aetf-chip-list">${shown}${more}</div>`;
+  }
+
+  function renderPressureRadar(bodyEl) {
+    const d = state.aetf.data;
+    const twEtfs = (d.etfs || []).filter(e => e.market === 'TW');
+    const allEtfsSorted = (d.etfs || [])
+      .filter(e => state.aetf.market === 'ALL' || e.market === state.aetf.market)
+      .slice()
+      .sort((a, b) => {
+        const pOrd = { red: 0, yellow: 1, green: 2 };
+        return (pOrd[a.pressureLevel] ?? 2) - (pOrd[b.pressureLevel] ?? 2) || (Number(b.aumYi || 0) - Number(a.aumYi || 0));
+      });
+
+    const pPct = Number(state.aetf.pressurePct) || 5;
+    const scope = state.aetf.pressureScope || 'all';
+    const scopedTw = twEtfs.filter(e => {
+      if (scope === 'stressed') return e.pressureLevel === 'red' || e.pressureLevel === 'yellow';
+      if (scope === 'top5') return e.aumRank >= 1 && e.aumRank <= 5;
+      return true;
+    });
+
+    const crowd = {};
+    scopedTw.forEach(etf => {
+      (etf.holdings || []).forEach(h => {
+        const lots = Number(h.lots ?? (h.shares / 1000)) || 0;
+        if (lots <= 0 || !isTwStockItem(h.code, etf.market, h)) return;
+        if (!crowd[h.code]) {
+          crowd[h.code] = {
+            code: h.code, name: h.name || h.code, totalLots: 0, holderCount: 0,
+            dailyVolLots: h.dailyVolLots != null ? Number(h.dailyVolLots) : null,
+            stockChgPct: h.stockChgPct != null ? Number(h.stockChgPct) : null,
+            maxWeight: 0, maxWeightEtf: '', etfs: []
+          };
+        }
+        const c = crowd[h.code];
+        c.totalLots += lots;
+        c.holderCount += 1;
+        if (c.dailyVolLots == null && h.dailyVolLots != null) c.dailyVolLots = Number(h.dailyVolLots);
+        if (c.stockChgPct == null && h.stockChgPct != null) c.stockChgPct = Number(h.stockChgPct);
+        const w = Number(h.weight || 0);
+        if (w > c.maxWeight) { c.maxWeight = w; c.maxWeightEtf = etf.code; }
+        c.etfs.push({ code: etf.code, lots, w, p: etf.pressureLevel });
+      });
+    });
+
+    const list = Object.values(crowd).map(c => {
+      const simSellLots = c.totalLots * (pPct / 100);
+      const daysToExit = c.dailyVolLots && c.dailyVolLots > 0 ? (c.totalLots / c.dailyVolLots) : null;
+      const impactPct = c.dailyVolLots && c.dailyVolLots > 0 ? (simSellLots / c.dailyVolLots) * 100 : null;
+      const nearCap = c.maxWeight >= 9.0 && c.code !== '2330';
+      return { ...c, simSellLots, daysToExit, impactPct, nearCap };
+    });
+    const pm = state.aetf.pressureDir === 'asc' ? 1 : -1;
+    const pk = state.aetf.pressureSort || 'impactPct';
+    list.sort((a, b) => {
+      if (pk === 'days') return pm * ((a.daysToExit ?? -1) - (b.daysToExit ?? -1));
+      if (pk === 'lots') return pm * (a.totalLots - b.totalLots);
+      if (pk === 'maxW') return pm * (a.maxWeight - b.maxWeight);
+      if (pk === 'holders') return pm * (a.holderCount - b.holderCount);
+      return pm * ((a.impactPct ?? -1) - (b.impactPct ?? -1));
+    });
+
+    bodyEl.innerHTML = `
+      <div class="aetf-note-bar">
+        💡 <b>風控判讀提示：</b>小額贖回第 1 天，經理人通常先用現金或賣出大型權值股（如台積電、鴻海）應付；若出現<b>連續 2~3 天折價＋發行單位數減少</b>，現金緩衝見底後，<b>高擁擠度（賣壓天數高）的中小型股</b>與<b>逼近 10% 權重上限</b>的個股最容易出現補跌與被迫調節！
+      </div>
+      <div class="aetf-card">
+        <div class="aetf-card-head">
+          <span>🌡️ 主動式 ETF 失血／折價溫度計（${allEtfsSorted.length} 檔）</span>
+          <span class="aetf-card-sub">🔴贖回中 · 🟡折價警戒 · 🟢正常（按風險優先排序）</span>
+        </div>
+        <div class="aetf-table-wrap">
+          <table class="aetf-table num">
+            <thead>
+              <tr>
+                <th>ETF</th>
+                <th class="c">狀態燈號</th>
+                <th class="r">規模(億)</th>
+                <th class="r">折溢價%</th>
+                <th class="r">單位數變動%</th>
+                <th class="r">現金緩衝估%</th>
+                <th class="r">普賣比例%</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${allEtfsSorted.map(e => {
+                const mCls = e.market === 'US' ? 'mkt-us' : 'mkt-tw';
+                const topTag = (e.aumRank >= 1 && e.aumRank <= 5) ? `<span class="aetf-tag top5">👑 TOP ${e.aumRank}</span>` : '';
+                const prem = e.premiumPct != null ? Number(e.premiumPct) : null;
+                const uChg = e.unitChgPct != null ? Number(e.unitChgPct) : null;
+                const cash = e.cashBufferPct != null ? Number(e.cashBufferPct) : null;
+                const bs = e.broadSellRatio != null ? Number(e.broadSellRatio) * 100 : null;
+                return `<tr class="aetf-etf-row ${mCls}">
+                  <td style="white-space:nowrap;">
+                    <b class="num">${escHtml(e.code)}</b> ${topTag} <span class="aetf-tag ${e.market === 'US' ? 'us' : 'tw'}">${e.market === 'US' ? '海外' : '台股'}</span>
+                    <div style="font-size:11px;color:var(--text-secondary);">${escHtml(e.shortName)}</div>
+                  </td>
+                  <td class="c">${fmtPressureBadge(e.pressureLevel)}</td>
+                  <td class="r">${e.aumYi != null ? (e.aumYi >= 10 ? Math.round(e.aumYi).toLocaleString() : e.aumYi.toFixed(1)) : '--'}</td>
+                  <td class="r ${prem != null && prem < 0 ? 'txt-down' : (prem > 0 ? 'txt-up' : 'txt-flat')}" style="font-weight:700;">${prem == null ? '--' : `${prem > 0 ? '+' : ''}${prem.toFixed(2)}%`}</td>
+                  <td class="r ${uChg != null && uChg < 0 ? 'txt-down' : (uChg > 0 ? 'txt-up' : 'txt-flat')}" style="font-weight:700;">${uChg == null ? '待累積' : `${uChg > 0 ? '+' : ''}${uChg.toFixed(2)}%`}</td>
+                  <td class="r ${cash != null && cash <= 4 ? 'txt-up' : ''}" style="font-weight:700;">${cash == null ? '--' : `${cash.toFixed(1)}%`}</td>
+                  <td class="r ${bs != null && bs >= 60 ? 'txt-down' : ''}">${bs == null || e.status === 'baseline' ? '--' : `${bs.toFixed(0)}%`}</td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="aetf-card">
+        <div class="aetf-card-head">
+          <span>⚠️ 個股強制調節＆流動性賣壓預警榜（${list.length} 檔台股）</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <div class="pill-group" id="aetfPressPctGrp">
+              ${[3, 5, 10].map(p => `<button class="pill-btn ${pPct === p ? 'active' : ''}" data-ppct="${p}">模擬贖回 ${p}%</button>`).join('')}
+            </div>
+            <div class="pill-group" id="aetfPressScopeGrp">
+              <button class="pill-btn ${scope === 'all' ? 'active' : ''}" data-pscope="all">全部台股</button>
+              <button class="pill-btn ${scope === 'stressed' ? 'active' : ''}" data-pscope="stressed">僅折價/贖回中</button>
+              <button class="pill-btn ${scope === 'top5' ? 'active' : ''}" data-pscope="top5">僅前5大旗艦</button>
+            </div>
+            <button id="aetfPressDirBtn" class="aetf-sort-btn">${state.aetf.pressureDir === 'asc' ? '▲ 最小→最大' : '▼ 最大→最小'}</button>
+          </div>
+        </div>
+        <div class="aetf-table-wrap">
+          <table class="aetf-table num">
+            <thead>
+              <tr>
+                <th>個股</th>
+                <th class="c">風險警示</th>
+                <th class="r aetf-th-sort ${pk === 'impactPct' ? 'active' : ''}" data-psort="impactPct">模擬${pPct}%賣壓/日量${sortArrow(pk, 'impactPct', state.aetf.pressureDir)}</th>
+                <th class="r aetf-th-sort ${pk === 'days' ? 'active' : ''}" data-psort="days">賣壓天數${sortArrow(pk, 'days', state.aetf.pressureDir)}</th>
+                <th class="r aetf-th-sort ${pk === 'lots' ? 'active' : ''}" data-psort="lots">ETF總持股(張)${sortArrow(pk, 'lots', state.aetf.pressureDir)}</th>
+                <th class="r">日成交量(張)</th>
+                <th class="r aetf-th-sort ${pk === 'maxW' ? 'active' : ''}" data-psort="maxW">最高單一權重${sortArrow(pk, 'maxW', state.aetf.pressureDir)}</th>
+                <th class="c aetf-th-sort ${pk === 'holders' ? 'active' : ''}" data-psort="holders">持有檔數${sortArrow(pk, 'holders', state.aetf.pressureDir)}</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${list.length ? list.slice(0, 60).map(c => {
+                const riskTags = [];
+                if (c.impactPct != null && c.impactPct >= 15) riskTags.push('<span class="aetf-tag p-red">🔴高賣壓</span>');
+                else if (c.impactPct != null && c.impactPct >= 7) riskTags.push('<span class="aetf-tag p-yellow">🟡中賣壓</span>');
+                if (c.nearCap) riskTags.push('<span class="aetf-tag warn">⚠️近10%上限</span>');
+                if (!riskTags.length) riskTags.push('<span class="aetf-tag hold">正常</span>');
+                const inWl = state.watchlist.includes(c.code);
+                return `<tr>
+                  <td><button class="aetf-star-btn ${inWl ? 'on' : ''}" data-astar="${escHtml(c.code)}">${inWl ? '★' : '☆'}</button>${renderStockActionLink(c.code, c.name, 'TW', '', c)}</td>
+                  <td class="c">${riskTags.join('')}</td>
+                  <td class="r ${c.impactPct >= 15 ? 'txt-up' : (c.impactPct >= 7 ? '' : 'txt-flat')}" style="font-weight:800;">${c.impactPct == null ? '--' : `${c.impactPct.toFixed(1)}% <span style="font-size:10.5px;color:var(--text-muted);">(${Math.round(c.simSellLots).toLocaleString()}張)</span>`}</td>
+                  <td class="r" style="font-weight:700;">${c.daysToExit == null ? '--' : `${c.daysToExit.toFixed(2)} 天`}</td>
+                  <td class="r">${Math.round(c.totalLots).toLocaleString()}</td>
+                  <td class="r" style="color:var(--text-secondary);">${c.dailyVolLots == null ? '--' : Math.round(c.dailyVolLots).toLocaleString()}</td>
+                  <td class="r ${c.nearCap ? 'txt-up' : ''}" style="font-weight:700;">${c.maxWeight.toFixed(2)}% <span style="font-size:10.5px;color:var(--text-muted);">(${escHtml(c.maxWeightEtf)})</span></td>
+                  <td class="c">${c.holderCount}</td>
+                </tr>`;
+              }).join('') : `<tr><td colspan="8" class="aetf-empty">目前篩選範圍無台股持股資料（可切換「全部台股」）</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+
+    document.querySelectorAll('#aetfPressPctGrp [data-ppct]').forEach(b => {
+      b.onclick = () => { state.aetf.pressurePct = parseInt(b.dataset.ppct, 10); renderAetfPage(); };
+    });
+    document.querySelectorAll('#aetfPressScopeGrp [data-pscope]').forEach(b => {
+      b.onclick = () => { state.aetf.pressureScope = b.dataset.pscope; renderAetfPage(); };
+    });
+    const pdBtn = document.getElementById('aetfPressDirBtn');
+    if (pdBtn) pdBtn.onclick = () => { state.aetf.pressureDir = state.aetf.pressureDir === 'desc' ? 'asc' : 'desc'; renderAetfPage(); };
+    bodyEl.querySelectorAll('[data-psort]').forEach(th => {
+      th.onclick = () => {
+        const k = th.dataset.psort;
+        if (state.aetf.pressureSort === k) state.aetf.pressureDir = state.aetf.pressureDir === 'desc' ? 'asc' : 'desc';
+        else { state.aetf.pressureSort = k; state.aetf.pressureDir = 'desc'; }
+        renderAetfPage();
+      };
+    });
   }
 
   function renderAetfPage() {
@@ -3957,27 +4282,31 @@
       <div class="aetf-kpi"><span class="aetf-kpi-lbl">共同買進標的</span><span class="aetf-kpi-val txt-up">${kpi.coBuyCount}</span></div>
       <div class="aetf-kpi"><span class="aetf-kpi-lbl">意見相反標的</span><span class="aetf-kpi-val" style="color:#fbbf24;">${kpi.oppositeCount}</span></div>`;
 
-    if (state.aetf.view === 'overview') {
+    if (state.aetf.view === 'pressure') {
+      renderPressureRadar(bodyEl);
+    } else if (state.aetf.view === 'overview') {
+      const cbKey = state.aetf.coBuySort || 'etfCount';
+      const cbDir = state.aetf.coBuyDir || 'desc';
       const coBuyHtml = coBuy.length ? `
         <div class="aetf-table-wrap">
           <table class="aetf-table num">
             <thead>
               <tr>
-                <th style="width:155px;">個股</th>
-                <th>同步買進 ETF 明細（張/股 · 權重Δ%）</th>
-                <th class="r" style="width:105px;">合計淨量</th>
-                <th class="r" style="width:95px;">估算金額</th>
+                <th style="width:140px;">個股</th>
+                <th class="aetf-th-sort ${cbKey === 'etfCount' ? 'active' : ''}" data-cbsort="etfCount">同步買進 ETF 明細（張/股 · 權重Δ%）${sortArrow(cbKey, 'etfCount', cbDir)}</th>
+                <th class="r aetf-th-sort ${cbKey === 'netQty' ? 'active' : ''}" data-cbsort="netQty" style="width:118px;">合計淨量${sortArrow(cbKey, 'netQty', cbDir)}</th>
+                <th class="r aetf-th-sort ${cbKey === 'estYi' ? 'active' : ''}" data-cbsort="estYi" style="width:105px;">估算金額${sortArrow(cbKey, 'estYi', cbDir)}</th>
               </tr>
             </thead>
             <tbody>
-              ${coBuy.slice(0, 12).map(s => `<tr>
-                <td>${renderStockActionLink(s.code, s.name, s.market, 'up')}</td>
+              ${coBuy.slice(0, 15).map(s => `<tr>
+                <td>${renderStockActionLink(s.code, s.name, s.market, 'up', s)}</td>
                 <td><div class="aetf-chip-list">${s.buyEtfs.map(e => {
                   const tag = e.action === 'new' ? `<span class="aetf-tag new">新建倉</span>` : '';
                   const pct = e.sharesChgPct != null ? `${e.sharesChgPct > 0 ? '+' : ''}${e.sharesChgPct.toFixed(0)}%` : '';
                   return `<span class="aetf-chip">${escHtml(e.etfCode)} ${tag}<b class="txt-up">${fmtAetfQty(e.h, true, e.unit)}</b> <span style="font-size:10.5px;color:var(--text-secondary);">(${pct ? pct + ' / ' : ''}Δ${fmtAetfWeightDelta(e.diffWeight)})</span></span>`;
                 }).join('')}</div></td>
-                <td class="r txt-up" style="font-weight:800;">+${s.market === 'TW' ? Math.round(s.netQty).toLocaleString() : Math.round(s.netQty).toLocaleString()} ${escHtml(s.unit)}</td>
+                <td class="r txt-up" style="font-weight:800;">+${Math.round(s.netQty).toLocaleString()} ${escHtml(s.unit)}</td>
                 <td class="r txt-up" style="font-weight:700;">${s.hasEst ? fmtYi(s.estYi) : '--'}</td>
               </tr>`).join('')}
             </tbody>
@@ -3985,12 +4314,18 @@
         </div>` : `<div class="aetf-empty">目前篩選條件下無 ≥2 檔主動 ETF 同步買進標的</div>`;
 
       const coSellStr = coSell.length
-        ? coSell.slice(0, 6).map(s => `${escHtml(s.name)} ${escHtml(s.code)} (<span class="txt-down">${s.sellEtfs.length}檔 ${Math.round(s.netQty).toLocaleString()}${escHtml(s.unit)}</span>)`).join('、')
+        ? coSell.slice(0, 8).map(s => {
+            const lbl = fmtStockCompact(s.code, s.name, s.market, s);
+            const codeHint = s.isTwStock && s.name !== s.code ? ` ${escHtml(s.code)}` : '';
+            return `<span title="${escHtml(s.name || s.code)}">${escHtml(lbl)}${codeHint} (<span class="txt-down">${s.sellEtfs.length}檔 ${Math.round(s.netQty).toLocaleString()}${escHtml(s.unit)}</span>)</span>`;
+          }).join('、')
         : '無';
       const oppStr = opposite.length
-        ? opposite.slice(0, 6).map(s => {
+        ? opposite.slice(0, 8).map(s => {
+            const lbl = fmtStockCompact(s.code, s.name, s.market, s);
+            const codeHint = s.isTwStock && s.name !== s.code ? ` ${escHtml(s.code)}` : '';
             const parts = s.entries.map(e => `<span class="${e.action === 'new' || e.action === 'add' ? 'txt-up' : 'txt-down'}">${escHtml(e.etfCode)} ${aetfActionLabel(e.action)} ${fmtAetfQty(e.h, true, e.unit)}</span>`).join('、');
-            return `<b>${escHtml(s.name)} ${escHtml(s.code)}</b>：${parts}`;
+            return `<b title="${escHtml(s.name || s.code)}">${escHtml(lbl)}${codeHint}</b>：${parts}`;
           }).join(' ｜ ')
         : '無';
 
@@ -4001,24 +4336,30 @@
 
       const etfRowsDesk = filteredEtfs.map(etf => {
         const isBase = etf.status === 'baseline';
+        const mCls = etf.market === 'US' ? 'mkt-us' : 'mkt-tw';
+        const topTag = (etf.aumRank >= 1 && etf.aumRank <= 5) ? `<span class="aetf-tag top5">👑 TOP ${etf.aumRank}</span>` : '';
+        const pTag = (etf.pressureLevel === 'red' || etf.pressureLevel === 'yellow') ? fmtPressureBadge(etf.pressureLevel) : '';
         const buys = (etf.visChanged || []).filter(h => h.action === 'new' || h.action === 'add');
         const sells = (etf.visChanged || []).filter(h => h.action === 'clear' || h.action === 'reduce');
         const exp = !!state.aetf.expandedEtfs[etf.code];
         const netV = Number(etf.netEstValueYi || 0);
         const nCls = isBase ? 'txt-flat' : (netV > 0.01 ? 'txt-up' : (netV < -0.01 ? 'txt-down' : 'txt-flat'));
-        const buyCell = isBase ? renderBaselineChipList(etf.visHoldings || etf.holdings || [], etf.holdingCount) : renderCompactChipList(buys, etf.unit);
+        const buyCell = isBase ? renderBaselineChipList(etf.visHoldings || etf.holdings || [], etf.holdingCount, etf.market) : renderCompactChipList(buys, etf.unit, etf.market);
         return `
-          <tr class="aetf-etf-row ${exp ? 'expanded' : ''}" data-aexpand="${escHtml(etf.code)}">
+          <tr class="aetf-etf-row ${mCls} ${exp ? 'expanded' : ''}" data-aexpand="${escHtml(etf.code)}">
             <td style="white-space:nowrap;">
-              <div style="display:flex;align-items:center;gap:5px;">
+              <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;">
                 <span style="color:var(--text-muted);font-size:11px;">${exp ? '▼' : '▸'}</span>
                 <b class="num">${escHtml(etf.code)}</b>
+                ${topTag}
                 <span class="aetf-tag ${etf.market === 'US' ? 'us' : 'tw'}">${etf.market === 'US' ? '美股/海外' : '台股'}</span>
+                ${pTag}
               </div>
               <div style="font-size:11.5px;color:var(--text-secondary);padding-left:15px;">${escHtml(etf.shortName)}</div>
+              ${fmtAumLine(etf)}
             </td>
             <td>${buyCell}</td>
-            <td>${isBase ? '<span style="color:var(--text-muted);">—</span>' : renderCompactChipList(sells, etf.unit)}</td>
+            <td>${isBase ? '<span style="color:var(--text-muted);">—</span>' : renderCompactChipList(sells, etf.unit, etf.market)}</td>
             <td class="r num ${nCls}" style="font-weight:800;white-space:nowrap;">${isBase ? '基準日' : (etf.visChanged.length ? fmtYi(netV) : '無異動')}</td>
           </tr>
           ${exp ? `<tr class="aetf-detail-row"><td colspan="4">${renderAetfDetailTable(etf)}</td></tr>` : ''}`;
@@ -4026,26 +4367,32 @@
 
       const etfCardsMob = filteredEtfs.map(etf => {
         const isBase = etf.status === 'baseline';
+        const mCls = etf.market === 'US' ? 'mkt-us' : 'mkt-tw';
+        const topTag = (etf.aumRank >= 1 && etf.aumRank <= 5) ? `<span class="aetf-tag top5">👑${etf.aumRank}</span>` : '';
+        const pTag = (etf.pressureLevel === 'red' || etf.pressureLevel === 'yellow') ? fmtPressureBadge(etf.pressureLevel) : '';
         const buys = (etf.visChanged || []).filter(h => h.action === 'new' || h.action === 'add');
         const sells = (etf.visChanged || []).filter(h => h.action === 'clear' || h.action === 'reduce');
         const exp = !!state.aetf.expandedEtfs[etf.code];
         const netV = Number(etf.netEstValueYi || 0);
         const nCls = isBase ? 'txt-flat' : (netV > 0.01 ? 'txt-up' : (netV < -0.01 ? 'txt-down' : 'txt-flat'));
-        const buyCell = isBase ? renderBaselineChipList(etf.visHoldings || etf.holdings || [], etf.holdingCount) : renderCompactChipList(buys, etf.unit);
+        const buyCell = isBase ? renderBaselineChipList(etf.visHoldings || etf.holdings || [], etf.holdingCount, etf.market) : renderCompactChipList(buys, etf.unit, etf.market);
         return `
-          <div class="aetf-m-card">
+          <div class="aetf-m-card ${mCls}">
             <div class="aetf-m-card-top" data-aexpand="${escHtml(etf.code)}">
               <div>
-                <div style="display:flex;align-items:center;gap:5px;">
+                <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;">
                   <b class="num" style="font-size:14px;">${escHtml(etf.code)}</b>
-                  <span style="font-size:12.5px;color:var(--text-secondary);">${escHtml(etf.shortName)}</span>
+                  ${topTag}
+                  <span style="font-size:12px;color:var(--text-secondary);">${escHtml(etf.shortName)}</span>
                   <span class="aetf-tag ${etf.market === 'US' ? 'us' : 'tw'}">${etf.market === 'US' ? '海外' : '台股'}</span>
+                  ${pTag}
                 </div>
+                ${etf.aumYi != null ? `<div class="num" style="font-size:11px;color:#cbd5e1;margin-top:2px;">規模 ${etf.aumYi >= 10 ? Math.round(etf.aumYi).toLocaleString() : etf.aumYi.toFixed(1)}億${etf.aumSharePct != null ? ` (${Number(etf.aumSharePct).toFixed(1)}%)` : ''}</div>` : ''}
               </div>
               <div class="num ${nCls}" style="font-weight:800;font-size:13px;white-space:nowrap;">${isBase ? '基準日' : (etf.visChanged.length ? fmtYi(netV) : '無異動')} ${exp ? '▲' : '▾'}</div>
             </div>
             <div class="aetf-m-card-row"><span class="aetf-m-card-lbl ${isBase ? '' : 'txt-up'}">${isBase ? '前五大' : '增/新'}</span><div style="flex:1;min-width:0;">${buyCell}</div></div>
-            ${isBase ? '' : `<div class="aetf-m-card-row"><span class="aetf-m-card-lbl txt-down">減/清</span><div style="flex:1;min-width:0;">${renderCompactChipList(sells, etf.unit)}</div></div>`}
+            ${isBase ? '' : `<div class="aetf-m-card-row"><span class="aetf-m-card-lbl txt-down">減/清</span><div style="flex:1;min-width:0;">${renderCompactChipList(sells, etf.unit, etf.market)}</div></div>`}
             ${exp ? `<div style="margin-top:4px;padding-top:7px;border-top:1px solid var(--border-strong);">${renderAetfDetailTable(etf)}</div>` : ''}
           </div>`;
       }).join('');
@@ -4055,7 +4402,15 @@
         <div class="aetf-card">
           <div class="aetf-card-head">
             <span>🔥 跨 ETF 共同買進共識排行（≥2 檔同步買進）</span>
-            <span class="aetf-card-sub num">${aetfShortDate(d.date)}${d.prevDate ? ` vs ${aetfShortDate(d.prevDate)}` : ''} · 紅買綠賣</span>
+            <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
+              <select id="aetfCoBuySortSel" class="aetf-select" style="height:24px;font-size:11.5px;">
+                <option value="etfCount" ${cbKey === 'etfCount' ? 'selected' : ''}>排序：參與檔數</option>
+                <option value="netQty" ${cbKey === 'netQty' ? 'selected' : ''}>排序：合計淨量</option>
+                <option value="estYi" ${cbKey === 'estYi' ? 'selected' : ''}>排序：估算金額</option>
+                <option value="weight" ${cbKey === 'weight' ? 'selected' : ''}>排序：權重Δ%</option>
+              </select>
+              <button id="aetfCoBuyDirBtn" class="aetf-sort-btn">${cbDir === 'asc' ? '▲ 最小→最大' : '▼ 最大→最小'}</button>
+            </div>
           </div>
           ${coBuyHtml}
           <div class="aetf-summary-bar">
@@ -4066,13 +4421,22 @@
         <div class="aetf-card">
           <div class="aetf-card-head">
             <span>📋 逐檔主動式 ETF 進出明細（${aetfShortDate(d.date)}${d.prevDate ? ` vs ${aetfShortDate(d.prevDate)}` : ''}）</span>
-            <span class="aetf-card-sub">點擊任一 ETF 列展開完整「張/股數增減%」＋「權重Δ%」明細</span>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <select id="aetfEtfSortSel" class="aetf-select" style="height:24px;font-size:11.5px;">
+                <option value="aumDesc" ${state.aetf.etfSort === 'aumDesc' ? 'selected' : ''}>排序：規模 大→小</option>
+                <option value="aumAsc" ${state.aetf.etfSort === 'aumAsc' ? 'selected' : ''}>排序：規模 小→大</option>
+                <option value="netDesc" ${state.aetf.etfSort === 'netDesc' ? 'selected' : ''}>排序：淨額 大→小</option>
+                <option value="netAsc" ${state.aetf.etfSort === 'netAsc' ? 'selected' : ''}>排序：淨額 小→大</option>
+                <option value="codeAsc" ${state.aetf.etfSort === 'codeAsc' ? 'selected' : ''}>排序：代號</option>
+              </select>
+              <span class="aetf-card-sub">點列展開「張/股%」＋「權重Δ%」</span>
+            </div>
           </div>
           <div class="aetf-table-wrap aetf-etf-table-desk">
             <table class="aetf-table">
               <thead>
                 <tr>
-                  <th style="width:170px;">ETF</th>
+                  <th style="width:235px;">ETF（左條：藍台股／橘海外）</th>
                   <th>新增／加碼</th>
                   <th>剔除／減碼</th>
                   <th class="r" style="width:102px;">淨額 (估)</th>
@@ -4083,7 +4447,24 @@
           </div>
           <div class="aetf-etf-cards-mob">${etfCardsMob || `<div class="aetf-empty">無符合篩選條件的 ETF</div>`}</div>
         </div>`;
+
+      const cbSel = document.getElementById('aetfCoBuySortSel');
+      if (cbSel) cbSel.onchange = e => { state.aetf.coBuySort = e.target.value; renderAetfPage(); };
+      const cbBtn = document.getElementById('aetfCoBuyDirBtn');
+      if (cbBtn) cbBtn.onclick = () => { state.aetf.coBuyDir = state.aetf.coBuyDir === 'desc' ? 'asc' : 'desc'; renderAetfPage(); };
+      bodyEl.querySelectorAll('[data-cbsort]').forEach(th => {
+        th.onclick = () => {
+          const k = th.dataset.cbsort;
+          if (state.aetf.coBuySort === k) state.aetf.coBuyDir = state.aetf.coBuyDir === 'desc' ? 'asc' : 'desc';
+          else { state.aetf.coBuySort = k; state.aetf.coBuyDir = 'desc'; }
+          renderAetfPage();
+        };
+      });
+      const esSel = document.getElementById('aetfEtfSortSel');
+      if (esSel) esSel.onchange = e => { state.aetf.etfSort = e.target.value; renderAetfPage(); };
     } else {
+      const rKey = state.aetf.sortBy;
+      const rDir = state.aetf.rankDir || 'desc';
       bodyEl.innerHTML = `
         <div class="aetf-card">
           <div class="aetf-card-head">
@@ -4095,12 +4476,14 @@
                 <button class="pill-btn ${state.aetf.rankSide === 'sell' ? 'active' : ''}" data-arside="sell">淨賣超</button>
               </div>
               <select id="aetfRankSortSel" class="aetf-select" style="height:24px;">
-                <option value="estValue" ${state.aetf.sortBy === 'estValue' ? 'selected' : ''}>排序：估算金額</option>
-                <option value="netQty" ${state.aetf.sortBy === 'netQty' ? 'selected' : ''}>排序：淨買賣量</option>
-                <option value="pct" ${state.aetf.sortBy === 'pct' ? 'selected' : ''}>排序：持股增減%</option>
-                <option value="weight" ${state.aetf.sortBy === 'weight' ? 'selected' : ''}>排序：合計權重Δ%</option>
-                <option value="etfCount" ${state.aetf.sortBy === 'etfCount' ? 'selected' : ''}>排序：同步檔數</option>
+                <option value="estValue" ${rKey === 'estValue' ? 'selected' : ''}>排序：估算金額</option>
+                <option value="netQty" ${rKey === 'netQty' ? 'selected' : ''}>排序：淨買賣量</option>
+                <option value="pct" ${rKey === 'pct' ? 'selected' : ''}>排序：持股增減%</option>
+                <option value="weight" ${rKey === 'weight' ? 'selected' : ''}>排序：合計權重Δ%</option>
+                <option value="etfCount" ${rKey === 'etfCount' ? 'selected' : ''}>排序：同步檔數</option>
+                <option value="holders" ${rKey === 'holders' ? 'selected' : ''}>排序：目前持有家數</option>
               </select>
+              <button id="aetfRankDirBtn" class="aetf-sort-btn">${rDir === 'asc' ? '▲ 最小→最大' : '▼ 最大→最小'}</button>
             </div>
           </div>
           <div class="aetf-table-wrap">
@@ -4109,11 +4492,12 @@
                 <tr>
                   <th>個股</th>
                   <th class="c">市場</th>
-                  <th class="r">合計淨量</th>
-                  <th class="r">最大張/股增減%</th>
-                  <th class="r">合計權重Δ%</th>
-                  <th class="r">估算金額</th>
-                  <th class="c">買/賣檔數</th>
+                  <th class="r aetf-th-sort ${rKey === 'netQty' ? 'active' : ''}" data-rsort="netQty">合計淨量${sortArrow(rKey, 'netQty', rDir)}</th>
+                  <th class="r aetf-th-sort ${rKey === 'pct' ? 'active' : ''}" data-rsort="pct">最大張/股%${sortArrow(rKey, 'pct', rDir)}</th>
+                  <th class="r aetf-th-sort ${rKey === 'weight' ? 'active' : ''}" data-rsort="weight">合計權重Δ%${sortArrow(rKey, 'weight', rDir)}</th>
+                  <th class="r aetf-th-sort ${rKey === 'estValue' ? 'active' : ''}" data-rsort="estValue">估算金額${sortArrow(rKey, 'estValue', rDir)}</th>
+                  <th class="c aetf-th-sort ${rKey === 'holders' ? 'active' : ''}" data-rsort="holders">持有家數${sortArrow(rKey, 'holders', rDir)}</th>
+                  <th class="c aetf-th-sort ${rKey === 'etfCount' ? 'active' : ''}" data-rsort="etfCount">買/賣檔數${sortArrow(rKey, 'etfCount', rDir)}</th>
                   <th>參與 ETF</th>
                 </tr>
               </thead>
@@ -4121,21 +4505,22 @@
                 ${stockRanking.length ? stockRanking.map(s => {
                   const nCls = s.netQty > 0 ? 'txt-up' : (s.netQty < 0 ? 'txt-down' : 'txt-flat');
                   const inWl = state.watchlist.includes(s.code);
-                  const starBtn = s.market === 'TW' ? `<button class="aetf-star-btn ${inWl ? 'on' : ''}" data-astar="${escHtml(s.code)}">${inWl ? '★' : '☆'}</button>` : '';
+                  const starBtn = s.isTwStock ? `<button class="aetf-star-btn ${inWl ? 'on' : ''}" data-astar="${escHtml(s.code)}">${inWl ? '★' : '☆'}</button>` : '';
                   const maxPctStr = s.entries.some(e => e.action === 'new') && s.maxPctVal == null
                     ? '新建倉'
                     : (s.maxPctVal == null ? '--' : `${s.maxPctVal > 0 ? '+' : ''}${s.maxPctVal.toFixed(1)}%`);
                   return `<tr>
-                    <td>${starBtn}${renderStockActionLink(s.code, s.name, s.market, s.netQty > 0 ? 'up' : (s.netQty < 0 ? 'down' : ''))}</td>
-                    <td class="c"><span class="aetf-tag ${s.market === 'US' ? 'us' : 'tw'}">${s.market === 'US' ? '海外' : '台股'}</span></td>
+                    <td>${starBtn}${renderStockActionLink(s.code, s.name, s.market, s.netQty > 0 ? 'up' : (s.netQty < 0 ? 'down' : ''), s)}</td>
+                    <td class="c"><span class="aetf-tag ${s.isTwStock ? 'tw' : 'us'}">${s.isTwStock ? '台股' : '海外'}</span></td>
                     <td class="r ${nCls}" style="font-weight:800;">${s.netQty > 0 ? '+' : ''}${Math.round(s.netQty).toLocaleString()} ${escHtml(s.unit)}</td>
                     <td class="r ${nCls}" style="font-weight:700;">${maxPctStr}</td>
                     <td class="r ${s.sumDiffWeight > 0 ? 'txt-up' : (s.sumDiffWeight < 0 ? 'txt-down' : 'txt-flat')}" style="font-weight:700;">${fmtAetfWeightDelta(s.sumDiffWeight)}</td>
                     <td class="r ${s.estYi > 0 ? 'txt-up' : (s.estYi < 0 ? 'txt-down' : 'txt-flat')}" style="font-weight:700;">${s.hasEst ? fmtYi(s.estYi) : '--'}</td>
+                    <td class="c" style="font-weight:700;color:#cbd5e1;">${s.holderCount} 檔</td>
                     <td class="c"><span class="txt-up">${s.buyEtfs.length}</span> / <span class="txt-down">${s.sellEtfs.length}</span></td>
                     <td><div class="aetf-chip-list">${s.entries.map(e => `<span class="aetf-chip ${e.action === 'new' || e.action === 'add' ? 'txt-up' : 'txt-down'}">${escHtml(e.etfCode)} ${e.action === 'new' ? '新' : (e.action === 'clear' ? '清' : '')}${fmtAetfQty(e.h, true, e.unit)}</span>`).join('')}</div></td>
                   </tr>`;
-                }).join('') : `<tr><td colspan="8" class="aetf-empty">無符合篩選條件的個股異動</td></tr>`}
+                }).join('') : `<tr><td colspan="9" class="aetf-empty">無符合篩選條件的個股異動</td></tr>`}
               </tbody>
             </table>
           </div>
@@ -4147,6 +4532,16 @@
       });
       const sortSel = document.getElementById('aetfRankSortSel');
       if (sortSel) sortSel.onchange = e => { state.aetf.sortBy = e.target.value; renderAetfPage(); };
+      const dirBtn = document.getElementById('aetfRankDirBtn');
+      if (dirBtn) dirBtn.onclick = () => { state.aetf.rankDir = state.aetf.rankDir === 'desc' ? 'asc' : 'desc'; renderAetfPage(); };
+      bodyEl.querySelectorAll('[data-rsort]').forEach(th => {
+        th.onclick = () => {
+          const k = th.dataset.rsort;
+          if (state.aetf.sortBy === k) state.aetf.rankDir = state.aetf.rankDir === 'desc' ? 'asc' : 'desc';
+          else { state.aetf.sortBy = k; state.aetf.rankDir = 'desc'; }
+          renderAetfPage();
+        };
+      });
     }
 
     // Bind dynamic handlers inside #aetfBody
@@ -4886,6 +5281,16 @@
       document.querySelectorAll('#aetfViewGroup .pill-btn').forEach(x => x.classList.toggle('active', x === b));
       renderAetfPage();
     });
+    document.getElementById('aetfTop5Btn').onclick = e => {
+      state.aetf.onlyTop5 = !state.aetf.onlyTop5;
+      e.currentTarget.classList.toggle('active', state.aetf.onlyTop5);
+      renderAetfPage();
+    };
+    document.getElementById('aetfNoiseBtn').onclick = e => {
+      state.aetf.filterNoise = !state.aetf.filterNoise;
+      e.currentTarget.classList.toggle('active', state.aetf.filterNoise);
+      renderAetfPage();
+    };
     document.getElementById('aetfWatchlistBtn').onclick = e => {
       state.aetf.onlyWatchlist = !state.aetf.onlyWatchlist;
       e.currentTarget.classList.toggle('active', state.aetf.onlyWatchlist);
