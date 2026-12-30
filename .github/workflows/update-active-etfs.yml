@@ -1,0 +1,47 @@
+name: Update Active ETF Holdings
+
+on:
+  schedule:
+    # 台灣時間平日 19:30 與 21:30（UTC+8 -> UTC 11:30 / 13:30）
+    - cron: '30 11 * * 1-5'
+    - cron: '30 13 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-aetf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: scripts/requirements.txt
+
+      - name: Install dependencies
+        run: pip install -r scripts/requirements.txt
+
+      - name: Fetch Active ETF daily holdings and compute diff
+        env:
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+        run: python scripts/fetch_active_etfs.py --out-dir data/aetf
+
+      - name: Commit and push updated JSON files
+        run: |
+          if [ -n "$(git status --porcelain data/aetf)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/aetf
+            git commit -m "chore(aetf): update active ETF holdings $(TZ=Asia/Taipei date +%Y-%m-%d)"
+            git push
+          else
+            echo "No changes in data/aetf"
+          fi
