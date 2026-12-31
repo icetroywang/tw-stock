@@ -3966,12 +3966,29 @@
     };
   }
 
+  function toYahooTicker(code) {
+    const s = String(code || '').trim().toUpperCase();
+    const m = s.match(/^([A-Z0-9._-]+)\s+([A-Z0-9]{2})$/);
+    if (!m) return s;
+    const base = m[1], suf = m[2];
+    const map = {
+      JP: '.T', JT: '.T', KS: '.KS', KP: '.KS', HK: '.HK',
+      GY: '.DE', GR: '.DE', IM: '.MI', SE: '.SW', LN: '.L',
+      FP: '.PA', NA: '.AS', C1: '.SS', C2: '.SZ', CN: '.TO',
+      AU: '.AX', SG: '.SI', GA: '.AT'
+    };
+    return map[suf] ? `${base}${map[suf]}` : base;
+  }
+  function fmtEtfDatePill(etf, mainDate) {
+    if (!etf || !etf.asOfDate || !mainDate || etf.asOfDate === mainDate) return '';
+    return `<span class="aetf-tag hold" title="該檔最新揭露日期為 ${escHtml(etf.asOfDate)}">📅 ${aetfShortDate(etf.asOfDate)}</span>`;
+  }
   function renderStockActionLink(code, name, etfMarket, extraCls = '', h = null) {
     if (isTwStockItem(code, etfMarket, h)) {
       const displayName = name && name !== code ? `${escHtml(name)} <span class="num" style="opacity:0.75;font-weight:600;">${escHtml(code)}</span>` : `<span class="num">${escHtml(code)}</span>`;
       return `<button class="aetf-stock-link ${extraCls}" data-ajump="${escHtml(code)}" title="點擊切換至 ${escHtml(code)} K線圖">${displayName}</button>${fmtStockChangeBadge(h)}`;
     }
-    const yUrl = `https://finance.yahoo.com/quote/${encodeURIComponent(code)}`;
+    const yUrl = `https://finance.yahoo.com/quote/${encodeURIComponent(toYahooTicker(code))}`;
     return `<a class="aetf-stock-link ${extraCls}" href="${yUrl}" target="_blank" rel="noopener noreferrer" title="${escHtml(name || code)}（點開 Yahoo Finance）">${escHtml(code)}</a>`;
   }
 
@@ -4173,7 +4190,7 @@
                 const bs = e.broadSellRatio != null ? Number(e.broadSellRatio) * 100 : null;
                 return `<tr class="aetf-etf-row ${mCls}">
                   <td style="white-space:nowrap;">
-                    <b class="num">${escHtml(e.code)}</b> ${topTag} <span class="aetf-tag ${e.market === 'US' ? 'us' : 'tw'}">${e.market === 'US' ? '海外' : '台股'}</span>
+                    <b class="num">${escHtml(e.code)}</b> ${topTag} <span class="aetf-tag ${e.market === 'US' ? 'us' : 'tw'}">${e.market === 'US' ? '海外' : '台股'}</span>${fmtEtfDatePill(e, d.date)}
                     <div style="font-size:11px;color:var(--text-secondary);">${escHtml(e.shortName)}</div>
                   </td>
                   <td class="c">${fmtPressureBadge(e.pressureLevel)}</td>
@@ -4353,6 +4370,7 @@
                 <b class="num">${escHtml(etf.code)}</b>
                 ${topTag}
                 <span class="aetf-tag ${etf.market === 'US' ? 'us' : 'tw'}">${etf.market === 'US' ? '美股/海外' : '台股'}</span>
+                ${fmtEtfDatePill(etf, d.date)}
                 ${pTag}
               </div>
               <div style="font-size:11.5px;color:var(--text-secondary);padding-left:15px;">${escHtml(etf.shortName)}</div>
@@ -4385,6 +4403,7 @@
                   ${topTag}
                   <span style="font-size:12px;color:var(--text-secondary);">${escHtml(etf.shortName)}</span>
                   <span class="aetf-tag ${etf.market === 'US' ? 'us' : 'tw'}">${etf.market === 'US' ? '海外' : '台股'}</span>
+                  ${fmtEtfDatePill(etf, d.date)}
                   ${pTag}
                 </div>
                 ${etf.aumYi != null ? `<div class="num" style="font-size:11px;color:#cbd5e1;margin-top:2px;">規模 ${etf.aumYi >= 10 ? Math.round(etf.aumYi).toLocaleString() : etf.aumYi.toFixed(1)}億${etf.aumSharePct != null ? ` (${Number(etf.aumSharePct).toFixed(1)}%)` : ''}</div>` : ''}
