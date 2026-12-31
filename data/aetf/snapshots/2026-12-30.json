@@ -3906,123 +3906,123 @@
       "name": "主動中信ARK創新",
       "market": "US",
       "source": "etfinfo",
-      "asOfDate": "2026-12-29",
+      "asOfDate": "2026-12-30",
       "marketInfo": {
-        "aumYi": 7.82,
-        "nav": 11.64,
-        "etfPrice": 11.65,
-        "premiumPct": 0.09,
+        "aumYi": 7.8,
+        "nav": 11.54,
+        "etfPrice": 11.58,
+        "premiumPct": 0.35,
         "beneficiaries": 7898,
-        "units": 67182130.58
+        "units": 67590987.87
       },
       "holdings": [
         {
           "code": "SPCX",
           "name": "太空探索科技公司",
-          "shares": 13788,
-          "weight": 9.01
+          "shares": 13757,
+          "weight": 8.85
         },
         {
           "code": "TSLA",
           "name": "特斯拉公司",
           "shares": 5342,
-          "weight": 8.69
+          "weight": 8.8
         },
         {
           "code": "SHOP",
           "name": "Shopify公司",
-          "shares": 7686,
-          "weight": 5.77
+          "shares": 7472,
+          "weight": 5.59
         },
         {
           "code": "AMZN",
           "name": "亞馬遜公司",
           "shares": 4823,
-          "weight": 5.6
+          "weight": 5.58
         },
         {
           "code": "META",
           "name": "Meta平台公司",
           "shares": 1716,
-          "weight": 5.25
-        },
-        {
-          "code": "AMD",
-          "name": "超微半導體公司",
-          "shares": 2523,
-          "weight": 5.1
+          "weight": 5.15
         },
         {
           "code": "PLTR",
           "name": "帕蘭提爾科技公司",
           "shares": 5649,
-          "weight": 4.99
+          "weight": 5.11
+        },
+        {
+          "code": "AMD",
+          "name": "超微半導體公司",
+          "shares": 2523,
+          "weight": 5.08
         },
         {
           "code": "TEM",
           "name": "Tempus AI Inc",
           "shares": 16411,
-          "weight": 4.51
+          "weight": 4.52
         },
         {
           "code": "TSM",
           "name": "台積電",
           "shares": 2974,
-          "weight": 4.31
+          "weight": 4.32
         },
         {
           "code": "MSFT",
           "name": "微軟",
           "shares": 2153,
-          "weight": 4.21
+          "weight": 4.23
         },
         {
           "code": "GOOG",
           "name": "Alphabet公司 Class C",
           "shares": 3073,
-          "weight": 3.67
+          "weight": 3.64
         },
         {
           "code": "TWST",
           "name": "Twist Bioscience Corp",
           "shares": 6671,
-          "weight": 3.48
+          "weight": 3.41
         },
         {
           "code": "NET",
           "name": "Cloudflare公司",
           "shares": 1771,
-          "weight": 2.98
+          "weight": 3.14
         },
         {
           "code": "TXG",
           "name": "10X Genomics Inc",
           "shares": 9347,
-          "weight": 2.88
+          "weight": 2.86
         },
         {
           "code": "ANT",
           "name": "Anthropic PBC",
           "shares": 3835,
-          "weight": 2.44
+          "weight": 2.5
         },
         {
           "code": "HOOD",
           "name": "羅賓漢市場公司",
           "shares": 7037,
-          "weight": 2.15
+          "weight": 2.1
         },
         {
           "code": "AVGO",
           "name": "博通公司",
           "shares": 1216,
-          "weight": 2.05
+          "weight": 2.04
         },
         {
           "code": "ESLT",
           "name": "埃爾比系統公司",
           "shares": 535,
-          "weight": 1.9
+          "weight": 1.94
         },
         {
           "code": "XYZ",
@@ -4040,25 +4040,25 @@
           "code": "BEAM",
           "name": "光束治療公司",
           "shares": 10908,
-          "weight": 1.25
+          "weight": 1.23
         },
         {
           "code": "CRWD",
           "name": "Crowdstrike控股公司",
           "shares": 1014,
-          "weight": 1.13
+          "weight": 1.17
         },
         {
           "code": "CRSP",
           "name": "CRISPR治療公司",
           "shares": 6386,
-          "weight": 1.08
+          "weight": 1.06
         },
         {
           "code": "NTRA",
           "name": "那提拉公司",
           "shares": 806,
-          "weight": 1.05
+          "weight": 1.06
         },
         {
           "code": "LLY",
@@ -4070,43 +4070,43 @@
           "code": "HEI",
           "name": "HEICO公司",
           "shares": 644,
-          "weight": 0.94
-        },
-        {
-          "code": "RXRX",
-          "name": "利可迅生技公司",
-          "shares": 72553,
-          "weight": 0.93
+          "weight": 0.95
         },
         {
           "code": "BWXT",
           "name": "BWX科技股份有限公司",
           "shares": 1437,
-          "weight": 0.85
+          "weight": 0.84
         },
         {
           "code": "NTLA",
           "name": "英特利亞治療公司",
           "shares": 18701,
-          "weight": 0.76
-        },
-        {
-          "code": "GOOGL",
-          "name": "Alphabet公司 Class A",
-          "shares": 509,
-          "weight": 0.62
+          "weight": 0.75
         },
         {
           "code": "SNOW",
           "name": "Snowflake公司",
           "shares": 476,
+          "weight": 0.62
+        },
+        {
+          "code": "GOOGL",
+          "name": "Alphabet公司 Class A",
+          "shares": 509,
           "weight": 0.61
+        },
+        {
+          "code": "RXRX",
+          "name": "利可迅生技公司",
+          "shares": 46808,
+          "weight": 0.58
         },
         {
           "code": "BLSH",
           "name": "Bullish",
           "shares": 5634,
-          "weight": 0.57
+          "weight": 0.55
         },
         {
           "code": "TDY",
@@ -4118,19 +4118,19 @@
           "code": "DE",
           "name": "迪爾",
           "shares": 181,
-          "weight": 0.49
+          "weight": 0.48
         },
         {
           "code": "WGS",
           "name": "GeneDx控股公司",
           "shares": 2064,
-          "weight": 0.44
+          "weight": 0.43
         },
         {
           "code": "ABSI",
           "name": "Absci公司",
           "shares": 8233,
-          "weight": 0.28
+          "weight": 0.27
         }
       ]
     },
@@ -8484,123 +8484,123 @@
       "name": "主動野村亞洲科技",
       "market": "US",
       "source": "etfinfo",
-      "asOfDate": "2026-12-29",
+      "asOfDate": "2026-12-30",
       "marketInfo": {
-        "aumYi": 4.67,
-        "nav": 9.79,
-        "etfPrice": 9.75,
-        "premiumPct": -0.41,
+        "aumYi": 4.84,
+        "nav": 9.73,
+        "etfPrice": 9.72,
+        "premiumPct": -0.1,
         "beneficiaries": 3119,
-        "units": 47701736.47
+        "units": 49743062.69
       },
       "holdings": [
         {
           "code": "2330",
           "name": "台積電",
           "shares": 22000,
-          "weight": 9.73
+          "weight": 9.89
         },
         {
           "code": "009150 KS",
           "name": "三星電機",
           "shares": 1407,
-          "weight": 6.65
+          "weight": 6.4
         },
         {
           "code": "6857 JP",
           "name": "愛德萬測試",
           "shares": 5500,
-          "weight": 6.27
-        },
-        {
-          "code": "3017",
-          "name": "奇鋐",
-          "shares": 11000,
-          "weight": 5.71
+          "weight": 6.29
         },
         {
           "code": "3037",
           "name": "欣興",
           "shares": 45000,
-          "weight": 5.66
+          "weight": 5.87
+        },
+        {
+          "code": "3017",
+          "name": "奇鋐",
+          "shares": 11000,
+          "weight": 5.55
         },
         {
           "code": "3081",
           "name": "聯亞",
           "shares": 17000,
-          "weight": 4.88
+          "weight": 4.92
         },
         {
           "code": "6701 JP",
           "name": "日本電氣公司",
-          "shares": 18800,
-          "weight": 4.75
+          "shares": 17700,
+          "weight": 4.61
         },
         {
           "code": "3653",
           "name": "健策",
           "shares": 4000,
-          "weight": 4.56
+          "weight": 4.6
         },
         {
           "code": "3443",
           "name": "創意",
           "shares": 3000,
-          "weight": 4.11
-        },
-        {
-          "code": "5801 JP",
-          "name": "古河電氣工業",
-          "shares": 46600,
-          "weight": 4.1
+          "weight": 4.25
         },
         {
           "code": "4004 JP",
           "name": "Resonac",
           "shares": 6700,
-          "weight": 4.06
+          "weight": 4.08
+        },
+        {
+          "code": "5801 JP",
+          "name": "古河電氣工業",
+          "shares": 46600,
+          "weight": 4.08
         },
         {
           "code": "6981 JP",
           "name": "村田製作所",
           "shares": 17500,
-          "weight": 3.91
+          "weight": 3.89
         },
         {
           "code": "2383",
           "name": "台光電",
           "shares": 5000,
-          "weight": 3.58
+          "weight": 3.53
         },
         {
           "code": "3711",
           "name": "日月光投控",
           "shares": 33000,
-          "weight": 3.55
+          "weight": 3.5
         },
         {
           "code": "000660 KS",
           "name": "愛思開海力士公司",
           "shares": 582,
-          "weight": 3.45
+          "weight": 3.35
         },
         {
           "code": "005930 KS",
           "name": "三星電子",
           "shares": 3513,
-          "weight": 3.26
+          "weight": 3.17
         },
         {
           "code": "2454",
           "name": "聯發科",
           "shares": 4000,
-          "weight": 3.04
+          "weight": 3.07
         },
         {
           "code": "2455",
           "name": "全新",
           "shares": 32000,
-          "weight": 1.88
+          "weight": 1.87
         },
         {
           "code": "6890 JP",
@@ -8618,25 +8618,31 @@
           "code": "AVGO",
           "name": "博通公司",
           "shares": 633,
-          "weight": 1.72
+          "weight": 1.7
         },
         {
           "code": "FORM",
           "name": "福達電子公司",
           "shares": 3225,
-          "weight": 1.58
+          "weight": 1.57
         },
         {
           "code": "AMD",
           "name": "超微半導體公司",
           "shares": 456,
-          "weight": 1.48
+          "weight": 1.47
+        },
+        {
+          "code": "688072 C1",
+          "name": "拓荊科技",
+          "shares": 2600,
+          "weight": 1.34
         },
         {
           "code": "6223",
           "name": "旺矽",
           "shares": 2000,
-          "weight": 1.29
+          "weight": 1.26
         },
         {
           "code": "4958",
@@ -8648,19 +8654,13 @@
           "code": "688200 C1",
           "name": "北京華峰測控技術",
           "shares": 4562,
-          "weight": 1.02
+          "weight": 1.03
         },
         {
           "code": "688256 C1",
           "name": "中科寒武紀科技",
           "shares": 1159,
           "weight": 1.0
-        },
-        {
-          "code": "688072 C1",
-          "name": "拓荊科技",
-          "shares": 1902,
-          "weight": 0.98
         }
       ]
     },
@@ -8669,93 +8669,93 @@
       "name": "主動摩根日本鑫收",
       "market": "US",
       "source": "etfinfo",
-      "asOfDate": "2026-12-29",
+      "asOfDate": "2026-12-30",
       "marketInfo": {
-        "aumYi": 3.24,
-        "nav": 10.05,
-        "etfPrice": 10.03,
-        "premiumPct": -0.15,
+        "aumYi": 3.27,
+        "nav": 9.96,
+        "etfPrice": 10.01,
+        "premiumPct": 0.45,
         "beneficiaries": 525,
-        "units": 32238805.97
+        "units": 32831325.3
       },
       "holdings": [
         {
           "code": "8306",
           "name": "MITSUBISHI UFJ FINANCIAL GRO",
           "shares": 22800,
-          "weight": 4.39
+          "weight": 4.36
         },
         {
           "code": "7203",
           "name": "TOYOTA MOTOR CORP",
           "shares": 19300,
-          "weight": 4.26
+          "weight": 4.32
         },
         {
           "code": "6501",
           "name": "HITACHI LTD",
           "shares": 9200,
-          "weight": 3.4
+          "weight": 3.41
         },
         {
           "code": "6758",
           "name": "SONY GROUP CORP",
           "shares": 12500,
-          "weight": 3.31
+          "weight": 3.3
         },
         {
           "code": "6098",
           "name": "RECRUIT HOLDINGS CO LTD",
           "shares": 2800,
-          "weight": 2.84
+          "weight": 2.88
         },
         {
           "code": "8316",
           "name": "SUMITOMO MITSUI FINANCIAL GR",
           "shares": 15200,
-          "weight": 2.83
+          "weight": 2.81
         },
         {
           "code": "6857",
           "name": "ADVANTEST CORP",
           "shares": 1500,
-          "weight": 2.53
+          "weight": 2.52
         },
         {
           "code": "8035",
           "name": "TOKYO ELECTRON LTD",
           "shares": 4600,
-          "weight": 2.35
-        },
-        {
-          "code": "6861",
-          "name": "睿生光電",
-          "shares": 2300,
-          "weight": 2.23
+          "weight": 2.31
         },
         {
           "code": "8766",
           "name": "TOKIO MARINE HOLDINGS INC",
           "shares": 60300,
-          "weight": 2.2
+          "weight": 2.22
+        },
+        {
+          "code": "6861",
+          "name": "睿生光電",
+          "shares": 2300,
+          "weight": 2.21
         },
         {
           "code": "9983",
           "name": "FAST RETAILING CO LTD",
           "shares": 420,
-          "weight": 1.99
+          "weight": 1.98
         },
         {
           "code": "9984",
           "name": "SOFTBANK GROUP CORP",
           "shares": 7000,
-          "weight": 1.9
+          "weight": 1.89
         },
         {
           "code": "8411",
           "name": "福貞-KY",
           "shares": 3900,
-          "weight": 1.85
+          "weight": 1.84
         },
         {
           "code": "8001",
@@ -8767,61 +8767,61 @@
           "code": "4502",
           "name": "健信",
           "shares": 3900,
-          "weight": 1.69
+          "weight": 1.7
         },
         {
           "code": "8031",
           "name": "MITSUI & CO LTD",
           "shares": 5400,
-          "weight": 1.63
-        },
-        {
-          "code": "6503",
-          "name": "MITSUBISHI ELECTRIC CORP",
-          "shares": 4700,
-          "weight": 1.58
+          "weight": 1.65
         },
         {
           "code": "8058",
           "name": "耐特",
           "shares": 4900,
-          "weight": 1.58
+          "weight": 1.6
+        },
+        {
+          "code": "6503",
+          "name": "MITSUBISHI ELECTRIC CORP",
+          "shares": 4700,
+          "weight": 1.55
         },
         {
           "code": "9433",
           "name": "KDDI CORP",
           "shares": 8500,
-          "weight": 1.52
+          "weight": 1.54
         },
         {
           "code": "7741",
           "name": "HOYA CORP",
           "shares": 900,
-          "weight": 1.4
-        },
-        {
-          "code": "4063",
-          "name": "SHIN-ETSU CHEMICAL CO LTD",
-          "shares": 3800,
-          "weight": 1.32
+          "weight": 1.38
         },
         {
           "code": "285A",
           "name": "KIOXIA HOLDINGS CORP",
           "shares": 2400,
-          "weight": 1.3
+          "weight": 1.34
+        },
+        {
+          "code": "4063",
+          "name": "SHIN-ETSU CHEMICAL CO LTD",
+          "shares": 3800,
+          "weight": 1.31
         },
         {
           "code": "7974",
           "name": "NINTENDO CO LTD",
           "shares": 2000,
-          "weight": 1.19
+          "weight": 1.2
         },
         {
           "code": "7267",
           "name": "HONDA MOTOR CO LTD",
           "shares": 9400,
-          "weight": 1.1
+          "weight": 1.12
         },
         {
           "code": "6752",
@@ -8833,25 +8833,19 @@
           "code": "7011",
           "name": "MITSUBISHI HEAVY INDUSTRIES",
           "shares": 4700,
-          "weight": 1.04
+          "weight": 1.03
         },
         {
           "code": "6981",
           "name": "MURATA MANUFACTURING CO LTD",
           "shares": 3100,
-          "weight": 1.02
+          "weight": 1.01
         },
         {
           "code": "6702",
           "name": "FUJITSU LIMITED",
           "shares": 3600,
-          "weight": 0.94
-        },
-        {
-          "code": "7182",
-          "name": "JAPAN POST BANK CO LTD",
-          "shares": 5100,
-          "weight": 0.91
+          "weight": 0.96
         },
         {
           "code": "9022",
@@ -8860,10 +8854,16 @@
           "weight": 0.91
         },
         {
+          "code": "7182",
+          "name": "JAPAN POST BANK CO LTD",
+          "shares": 5100,
+          "weight": 0.9
+        },
+        {
           "code": "8725",
           "name": "MS&AD INSURANCE GROUP HOLDIN",
           "shares": 2700,
-          "weight": 0.89
+          "weight": 0.9
         },
         {
           "code": "8015",
@@ -8911,13 +8911,13 @@
           "code": "8591",
           "name": "ORIX CORP",
           "shares": 2100,
-          "weight": 0.71
+          "weight": 0.72
         },
         {
           "code": "6954",
           "name": "FANUC CORP",
           "shares": 1800,
-          "weight": 0.71
+          "weight": 0.7
         },
         {
           "code": "4901",
@@ -8932,40 +8932,46 @@
           "weight": 0.69
         },
         {
-          "code": "5802",
-          "name": "SUMITOMO ELECTRIC INDUSTRIES",
-          "shares": 6900,
-          "weight": 0.68
-        },
-        {
           "code": "2914",
           "name": "JAPAN TOBACCO INC",
           "shares": 1800,
           "weight": 0.68
         },
         {
+          "code": "5802",
+          "name": "SUMITOMO ELECTRIC INDUSTRIES",
+          "shares": 6900,
+          "weight": 0.68
+        },
+        {
           "code": "9104",
           "name": "MITSUI OSK LINES LTD",
           "shares": 4200,
-          "weight": 0.64
+          "weight": 0.67
         },
         {
           "code": "7013",
           "name": "IHI CORP",
           "shares": 3600,
-          "weight": 0.64
-        },
-        {
-          "code": "6723",
-          "name": "RENESAS ELECTRONICS CORP",
-          "shares": 3900,
-          "weight": 0.62
+          "weight": 0.63
         },
         {
           "code": "8308",
           "name": "RESONA HOLDINGS INC",
           "shares": 5000,
           "weight": 0.61
+        },
+        {
+          "code": "6723",
+          "name": "RENESAS ELECTRONICS CORP",
+          "shares": 3900,
+          "weight": 0.61
+        },
+        {
+          "code": "9766",
+          "name": "KONAMI GROUP CORP",
+          "shares": 300,
+          "weight": 0.6
         },
         {
           "code": "8801",
@@ -8977,25 +8983,19 @@
           "code": "1812",
           "name": "KAJIMA CORP",
           "shares": 1900,
-          "weight": 0.6
-        },
-        {
-          "code": "9766",
-          "name": "KONAMI GROUP CORP",
-          "shares": 300,
-          "weight": 0.6
+          "weight": 0.59
         },
         {
           "code": "6146",
           "name": "耕興",
           "shares": 200,
-          "weight": 0.58
+          "weight": 0.57
         },
         {
           "code": "9020",
           "name": "EAST JAPAN RAILWAY CO",
           "shares": 2200,
-          "weight": 0.55
+          "weight": 0.56
         },
         {
           "code": "1605",
@@ -9004,15 +9004,15 @@
           "weight": 0.55
         },
         {
-          "code": "6326",
-          "name": "KUBOTA CORP",
-          "shares": 3300,
-          "weight": 0.53
-        },
-        {
           "code": "6701",
           "name": "NEC CORP",
           "shares": 1400,
+          "weight": 0.54
+        },
+        {
+          "code": "6326",
+          "name": "KUBOTA CORP",
+          "shares": 3300,
           "weight": 0.52
         },
         {
@@ -9025,24 +9025,24 @@
           "code": "8053",
           "name": "SUMITOMO CORP",
           "shares": 4600,
-          "weight": 0.48
+          "weight": 0.49
         },
         {
           "code": "9432",
           "name": "NIPPON TELEGRAPH & TELEPHONE",
           "shares": 41800,
-          "weight": 0.47
-        },
-        {
-          "code": "4578",
-          "name": "OTSUKA HOLDINGS CO LTD",
-          "shares": 600,
-          "weight": 0.45
+          "weight": 0.48
         },
         {
           "code": "4568",
           "name": "科際精密",
           "shares": 2400,
+          "weight": 0.45
+        },
+        {
+          "code": "4578",
+          "name": "OTSUKA HOLDINGS CO LTD",
+          "shares": 600,
           "weight": 0.45
         },
         {
@@ -9076,15 +9076,15 @@
           "weight": 0.41
         },
         {
-          "code": "6762",
-          "name": "達亞",
-          "shares": 2400,
-          "weight": 0.41
-        },
-        {
           "code": "9697",
           "name": "CAPCOM CO LTD",
           "shares": 1400,
+          "weight": 0.41
+        },
+        {
+          "code": "6762",
+          "name": "達亞",
+          "shares": 2400,
           "weight": 0.4
         },
         {
@@ -9097,7 +9097,7 @@
           "code": "4519",
           "name": "CHUGAI PHARMACEUTICAL CO LTD",
           "shares": 900,
-          "weight": 0.4
+          "weight": 0.39
         },
         {
           "code": "8697",
@@ -9118,33 +9118,27 @@
           "weight": 0.38
         },
         {
-          "code": "5108",
-          "name": "BRIDGESTONE CORP",
-          "shares": 1400,
-          "weight": 0.38
-        },
-        {
           "code": "5803",
           "name": "FUJIKURA LTD",
           "shares": 2400,
           "weight": 0.38
         },
         {
+          "code": "5108",
+          "name": "BRIDGESTONE CORP",
+          "shares": 1400,
+          "weight": 0.38
+        },
+        {
           "code": "7453",
           "name": "RYOHIN KEIKAKU CO LTD",
           "shares": 1300,
-          "weight": 0.37
+          "weight": 0.38
         },
         {
           "code": "5401",
           "name": "NIPPON STEEL CORP",
           "shares": 7700,
-          "weight": 0.35
-        },
-        {
-          "code": "9532",
-          "name": "OSAKA GAS CO LTD",
-          "shares": 900,
           "weight": 0.35
         },
         {
@@ -9154,10 +9148,10 @@
           "weight": 0.35
         },
         {
-          "code": "8331",
-          "name": "CHIBA BANK LTD/THE",
-          "shares": 2300,
-          "weight": 0.34
+          "code": "9532",
+          "name": "OSAKA GAS CO LTD",
+          "shares": 900,
+          "weight": 0.35
         },
         {
           "code": "4091",
@@ -9169,6 +9163,12 @@
           "code": "4307",
           "name": "NOMURA RESEARCH INSTITUTE LT",
           "shares": 700,
+          "weight": 0.33
+        },
+        {
+          "code": "8331",
+          "name": "CHIBA BANK LTD/THE",
+          "shares": 2300,
           "weight": 0.33
         },
         {
@@ -9199,7 +9199,7 @@
           "code": "3407",
           "name": "ASAHI KASEI CORP",
           "shares": 2800,
-          "weight": 0.29
+          "weight": 0.28
         },
         {
           "code": "8750",
@@ -9238,12 +9238,6 @@
           "weight": 0.24
         },
         {
-          "code": "6920",
-          "name": "LASERTEC CORP",
-          "shares": 100,
-          "weight": 0.24
-        },
-        {
           "code": "7733",
           "name": "OLYMPUS CORP",
           "shares": 1900,
@@ -9256,21 +9250,27 @@
           "weight": 0.23
         },
         {
+          "code": "6920",
+          "name": "LASERTEC CORP",
+          "shares": 100,
+          "weight": 0.23
+        },
+        {
           "code": "4523",
           "name": "永彰",
           "shares": 700,
           "weight": 0.23
         },
         {
-          "code": "6971",
-          "name": "惠民實業",
-          "shares": 1200,
-          "weight": 0.22
-        },
-        {
           "code": "7550",
           "name": "ZENSHO HOLDINGS CO LTD",
           "shares": 300,
+          "weight": 0.22
+        },
+        {
+          "code": "6971",
+          "name": "惠民實業",
+          "shares": 1200,
           "weight": 0.22
         },
         {
@@ -9301,7 +9301,7 @@
           "code": "4507",
           "name": "SHIONOGI & CO LTD",
           "shares": 900,
-          "weight": 0.18
+          "weight": 0.19
         },
         {
           "code": "5801",
@@ -9367,18 +9367,18 @@
           "code": "5713",
           "name": "SUMITOMO METAL MINING CO LTD",
           "shares": 300,
-          "weight": 0.12
-        },
-        {
-          "code": "1802",
-          "name": "台玻",
-          "shares": 500,
           "weight": 0.11
         },
         {
           "code": "7202",
           "name": "ISUZU MOTORS LTD",
           "shares": 800,
+          "weight": 0.11
+        },
+        {
+          "code": "1802",
+          "name": "台玻",
+          "shares": 500,
           "weight": 0.11
         },
         {
@@ -9500,12 +9500,12 @@
       "name": "主動聯博全球高息",
       "market": "US",
       "source": "etfinfo",
-      "asOfDate": "2026-12-29",
+      "asOfDate": "2026-12-30",
       "marketInfo": {
         "aumYi": null,
-        "nav": 10.1521,
-        "etfPrice": 10.12,
-        "premiumPct": -0.32,
+        "nav": 10.0497,
+        "etfPrice": 10.07,
+        "premiumPct": 0.2,
         "beneficiaries": null,
         "units": null
       },
@@ -9514,73 +9514,79 @@
           "code": "2330",
           "name": "台積電",
           "shares": 11060,
-          "weight": 7.34
+          "weight": 7.48
         },
         {
           "code": "AAPL",
           "name": "APPLE INC COM NPV",
           "shares": 1049,
-          "weight": 3.69
+          "weight": 3.67
         },
         {
           "code": "NVDA",
           "name": "NVIDIA CORPORATION",
           "shares": 2421,
-          "weight": 3.47
+          "weight": 3.4
         },
         {
           "code": "MSFT",
           "name": "MICROSOFT CORP",
           "shares": 452,
-          "weight": 2.14
+          "weight": 2.15
         },
         {
           "code": "LLY",
           "name": "ELI LILLY & CO",
           "shares": 115,
-          "weight": 1.59
+          "weight": 1.58
         },
         {
           "code": "AMZN",
           "name": "AMAZON COM INC COM USD0.01",
           "shares": 566,
-          "weight": 1.59
+          "weight": 1.58
         },
         {
           "code": "GOOGL",
           "name": "ALPHABET INC-CL A COM USD0.001",
           "shares": 500,
-          "weight": 1.46
+          "weight": 1.45
         },
         {
           "code": "MU",
           "name": "MICRON TECHNOLOGY",
           "shares": 187,
-          "weight": 1.36
+          "weight": 1.34
         },
         {
           "code": "PLTR",
           "name": "PALANTIR TECHNOLOGIES INC COM USD0.001",
           "shares": 559,
-          "weight": 1.19
+          "weight": 1.22
         },
         {
           "code": "MA",
           "name": "MASTERCARD INCORPORATED A SHRS COM USD0.0001",
           "shares": 168,
-          "weight": 1.18
-        },
-        {
-          "code": "6479 JT",
-          "name": "MINEBEA MITSUMI INC",
-          "shares": 4000,
-          "weight": 0.97
+          "weight": 1.17
         },
         {
           "code": "APP",
           "name": "APPLOVIN CORP-CLASS A COM USD.000030000",
           "shares": 190,
-          "weight": 0.96
+          "weight": 0.97
+        },
+        {
+          "code": "FTNT",
+          "name": "FORTINET INC COM USD0.001",
+          "shares": 426,
+          "weight": 0.94
+        },
+        {
+          "code": "6479 JT",
+          "name": "MINEBEA MITSUMI INC",
+          "shares": 3900,
+          "weight": 0.94
         },
         {
           "code": "DIS",
@@ -9589,22 +9595,22 @@
           "weight": 0.91
         },
         {
-          "code": "FTNT",
-          "name": "FORTINET INC COM USD0.001",
-          "shares": 426,
-          "weight": 0.91
-        },
-        {
           "code": "APH",
           "name": "AMPHENOL CORPORATION CLASS A",
           "shares": 1042,
-          "weight": 0.84
+          "weight": 0.83
+        },
+        {
+          "code": "WDC",
+          "name": "WESTERN DIGITAL CORPORATION",
+          "shares": 225,
+          "weight": 0.82
         },
         {
           "code": "HWM",
           "name": "HOWMET AEROSPACE INC COM NPV",
           "shares": 322,
-          "weight": 0.82
+          "weight": 0.81
         },
         {
           "code": "1801 JT",
@@ -9619,21 +9625,15 @@
           "weight": 0.81
         },
         {
-          "code": "WDC",
-          "name": "WESTERN DIGITAL CORPORATION",
-          "shares": 225,
-          "weight": 0.81
+          "code": "CME",
+          "name": "CME GROUP INC COM USD0.01",
+          "shares": 240,
+          "weight": 0.8
         },
         {
           "code": "KLAC",
           "name": "KLA CORP COM USD0.001",
           "shares": 564,
-          "weight": 0.81
-        },
-        {
-          "code": "CME",
-          "name": "CME GROUP INC COM USD0.01",
-          "shares": 240,
           "weight": 0.8
         },
         {
@@ -9652,7 +9652,7 @@
           "code": "MO",
           "name": "ALTRIA GROUP INC COM USD 0.333",
           "shares": 975,
-          "weight": 0.78
+          "weight": 0.77
         },
         {
           "code": "SAN FP",
@@ -9667,15 +9667,21 @@
           "weight": 0.77
         },
         {
-          "code": "ABBV",
-          "name": "ABBVIE INC COM USD 0.01",
-          "shares": 252,
-          "weight": 0.76
+          "code": "9104 JT",
+          "name": "MITSUI O.S.K. LINES LIMITED",
+          "shares": 4700,
+          "weight": 0.77
         },
         {
           "code": "BR",
           "name": "BROADRIDGE FINANCIAL SOLUTIONS INC COM USD0.01",
           "shares": 375,
+          "weight": 0.76
+        },
+        {
+          "code": "ABBV",
+          "name": "ABBVIE INC COM USD 0.01",
+          "shares": 252,
           "weight": 0.76
         },
         {
@@ -9685,45 +9691,27 @@
           "weight": 0.75
         },
         {
-          "code": "1802 JT",
-          "name": "OBAYASHI CORPORATION ORD NPV",
-          "shares": 3300,
+          "code": "TEF SQ",
+          "name": "TELEFONICA SA",
+          "shares": 18187,
           "weight": 0.75
         },
         {
           "code": "IQV",
           "name": "IQVIA HOLDINGS INC COM USD0.01",
           "shares": 264,
-          "weight": 0.75
+          "weight": 0.74
         },
         {
           "code": "CW",
           "name": "CURTISS-WRIGHT CORP COM USD1",
           "shares": 144,
-          "weight": 0.75
-        },
-        {
-          "code": "9104 JT",
-          "name": "MITSUI O.S.K. LINES LIMITED",
-          "shares": 4800,
           "weight": 0.74
         },
         {
-          "code": "DBS SP",
-          "name": "DBS GROUP HOLDINGS LTD ORD NPV",
-          "shares": 1520,
-          "weight": 0.74
-        },
-        {
-          "code": "TEF SQ",
-          "name": "TELEFONICA SA",
-          "shares": 18187,
-          "weight": 0.74
-        },
-        {
-          "code": "MQG AT",
-          "name": "MACQUARIE GROUP LTD ORD NPV",
-          "shares": 464,
+          "code": "1802 JT",
+          "name": "OBAYASHI CORPORATION ORD NPV",
+          "shares": 3200,
           "weight": 0.73
         },
         {
@@ -9751,33 +9739,9 @@
           "weight": 0.73
         },
         {
-          "code": "QBE AT",
-          "name": "Q B E INSURANCE GROUP LIMITED",
-          "shares": 3699,
-          "weight": 0.72
-        },
-        {
-          "code": "AVGO",
-          "name": "BROADCOM INC COM NPV",
-          "shares": 177,
-          "weight": 0.72
-        },
-        {
-          "code": "SOON SE",
-          "name": "SONOVA HOLDING AG - REG ORD CHF0.05",
-          "shares": 191,
-          "weight": 0.72
-        },
-        {
-          "code": "CL",
-          "name": "COLGATE PALMOLIVE COMPANY",
-          "shares": 731,
-          "weight": 0.72
-        },
-        {
-          "code": "3659 JT",
-          "name": "NEXON CO LTD",
-          "shares": 3400,
+          "code": "DBS SP",
+          "name": "DBS GROUP HOLDINGS LTD ORD NPV",
+          "shares": 1480,
           "weight": 0.72
         },
         {
@@ -9787,15 +9751,51 @@
           "weight": 0.72
         },
         {
+          "code": "SOON SE",
+          "name": "SONOVA HOLDING AG - REG ORD CHF0.05",
+          "shares": 191,
+          "weight": 0.72
+        },
+        {
+          "code": "AVGO",
+          "name": "BROADCOM INC COM NPV",
+          "shares": 177,
+          "weight": 0.72
+        },
+        {
           "code": "BIM FP",
           "name": "BIOMERIEUX ORD NPV",
           "shares": 675,
           "weight": 0.71
         },
         {
-          "code": "CNC",
-          "name": "CENTENE CORP COM USD0.001",
-          "shares": 1054,
+          "code": "3659 JT",
+          "name": "NEXON CO LTD",
+          "shares": 3300,
+          "weight": 0.71
+        },
+        {
+          "code": "QBE AT",
+          "name": "Q B E INSURANCE GROUP LIMITED",
+          "shares": 3599,
+          "weight": 0.71
+        },
+        {
+          "code": "MQG AT",
+          "name": "MACQUARIE GROUP LTD ORD NPV",
+          "shares": 451,
+          "weight": 0.71
+        },
+        {
+          "code": "CL",
+          "name": "COLGATE PALMOLIVE COMPANY",
+          "shares": 731,
+          "weight": 0.71
+        },
+        {
+          "code": "CNA LN",
+          "name": "CENTRICA PLC",
+          "shares": 33048,
           "weight": 0.7
         },
         {
@@ -9805,27 +9805,21 @@
           "weight": 0.7
         },
         {
-          "code": "ADBE",
-          "name": "ADOBE INC COM USD.0001",
-          "shares": 335,
-          "weight": 0.7
-        },
-        {
-          "code": "CNA LN",
-          "name": "CENTRICA PLC",
-          "shares": 33048,
-          "weight": 0.7
-        },
-        {
-          "code": "CRM",
-          "name": "SALESFORCE INC",
-          "shares": 435,
-          "weight": 0.7
-        },
-        {
           "code": "REP SQ",
           "name": "REPSOL ORD EUR1",
           "shares": 2208,
+          "weight": 0.7
+        },
+        {
+          "code": "CNC",
+          "name": "CENTENE CORP COM USD0.001",
+          "shares": 1054,
+          "weight": 0.7
+        },
+        {
+          "code": "ADBE",
+          "name": "ADOBE INC COM USD.0001",
+          "shares": 335,
           "weight": 0.69
         },
         {
@@ -9841,33 +9835,15 @@
           "weight": 0.69
         },
         {
-          "code": "WN CT",
-          "name": "GEORGE WESTON LTD COM NPV",
-          "shares": 807,
-          "weight": 0.69
-        },
-        {
           "code": "SGE LN",
           "name": "SAGE GROUP PLC ORD GBP0.01",
           "shares": 4451,
-          "weight": 0.68
+          "weight": 0.69
         },
         {
-          "code": "HIG",
-          "name": "THE HARTFORD INSURANCE GROUP INC COM USD.010000000",
-          "shares": 515,
-          "weight": 0.68
-        },
-        {
-          "code": "3402 JT",
-          "name": "TORAY INDUSTRIES INC ORD NPV",
-          "shares": 7500,
-          "weight": 0.68
-        },
-        {
-          "code": "PNDORA DC",
-          "name": "PANDORA ORD NPV",
-          "shares": 501,
+          "code": "CRM",
+          "name": "SALESFORCE INC",
+          "shares": 435,
           "weight": 0.68
         },
         {
@@ -9877,15 +9853,33 @@
           "weight": 0.68
         },
         {
-          "code": "6178 JT",
-          "name": "JAPAN POST HOLDINGS CO LTD ORD NPV",
-          "shares": 4700,
+          "code": "WN CT",
+          "name": "GEORGE WESTON LTD COM NPV",
+          "shares": 807,
           "weight": 0.68
         },
         {
-          "code": "IMO CT",
-          "name": "IMPERIAL OIL LTD COM NPV",
-          "shares": 550,
+          "code": "PNDORA DC",
+          "name": "PANDORA ORD NPV",
+          "shares": 501,
+          "weight": 0.68
+        },
+        {
+          "code": "6 HK",
+          "name": "POWER ASSETS HOLDINGS LTD ORD HKD1",
+          "shares": 8000,
+          "weight": 0.68
+        },
+        {
+          "code": "HIG",
+          "name": "THE HARTFORD INSURANCE GROUP INC COM USD.010000000",
+          "shares": 515,
+          "weight": 0.68
+        },
+        {
+          "code": "EG",
+          "name": "EVEREST GROUP LTD ORD USD.010000000",
+          "shares": 162,
           "weight": 0.68
         },
         {
@@ -9898,18 +9892,18 @@
           "code": "NTGY SQ",
           "name": "NATURGY ENERGY GROUP SA ORD EUR1",
           "shares": 1951,
-          "weight": 0.68
+          "weight": 0.67
         },
         {
-          "code": "6 HK",
-          "name": "POWER ASSETS HOLDINGS LTD ORD HKD1",
-          "shares": 8000,
-          "weight": 0.68
+          "code": "6178 JT",
+          "name": "JAPAN POST HOLDINGS CO LTD ORD NPV",
+          "shares": 4600,
+          "weight": 0.67
         },
         {
-          "code": "EG",
-          "name": "EVEREST GROUP LTD ORD USD.010000000",
-          "shares": 162,
+          "code": "IMO CT",
+          "name": "IMPERIAL OIL LTD COM NPV",
+          "shares": 550,
           "weight": 0.67
         },
         {
@@ -9919,39 +9913,27 @@
           "weight": 0.67
         },
         {
-          "code": "4188 JT",
-          "name": "MITSUBISHI CHEMICAL GROUP CORPORATION ORD NPV",
-          "shares": 10000,
-          "weight": 0.66
+          "code": "3402 JT",
+          "name": "TORAY INDUSTRIES INC ORD NPV",
+          "shares": 7300,
+          "weight": 0.67
         },
         {
           "code": "TEAM",
           "name": "ATLASSIAN CORP PLC-CLASS A COM USD.100000000",
           "shares": 498,
-          "weight": 0.66
+          "weight": 0.65
+        },
+        {
+          "code": "4188 JT",
+          "name": "MITSUBISHI CHEMICAL GROUP CORPORATION ORD NPV",
+          "shares": 9700,
+          "weight": 0.65
         },
         {
           "code": "2503 JT",
           "name": "KIRIN HOLDINGS COMPANY LIMITED ORD NPV",
-          "shares": 3500,
-          "weight": 0.64
-        },
-        {
-          "code": "ULTA",
-          "name": "ULTA BEAUTY INC",
-          "shares": 103,
-          "weight": 0.64
-        },
-        {
-          "code": "EXPE",
-          "name": "EXPEDIA GROUP INC COM USD0.001",
-          "shares": 266,
-          "weight": 0.63
-        },
-        {
-          "code": "APA AT",
-          "name": "APA GR STAPLED SECURITY (EACH UNIT CONSIST OF 1 AUSTRALIAN PIPELINE TST & 1 APT INV TST)",
-          "shares": 9046,
+          "shares": 3400,
           "weight": 0.63
         },
         {
@@ -9961,28 +9943,46 @@
           "weight": 0.63
         },
         {
-          "code": "BBY",
-          "name": "BEST BUY COMPANY INC",
-          "shares": 642,
+          "code": "EXPE",
+          "name": "EXPEDIA GROUP INC COM USD0.001",
+          "shares": 266,
           "weight": 0.63
         },
         {
-          "code": "META",
-          "name": "META PLATFORMS INC COM USD.000006",
-          "shares": 82,
+          "code": "ULTA",
+          "name": "ULTA BEAUTY INC",
+          "shares": 103,
+          "weight": 0.63
+        },
+        {
+          "code": "BBY",
+          "name": "BEST BUY COMPANY INC",
+          "shares": 642,
+          "weight": 0.62
+        },
+        {
+          "code": "7550 JT",
+          "name": "ZENSHO HOLDINGS CO LTD ORD NPV",
+          "shares": 800,
           "weight": 0.61
         },
         {
           "code": "CRDO",
           "name": "CREDO TECHNOLOGY GROUP HOLDI ORD USD.000050000",
           "shares": 661,
-          "weight": 0.61
+          "weight": 0.6
         },
         {
-          "code": "7550 JT",
-          "name": "ZENSHO HOLDINGS CO LTD ORD NPV",
-          "shares": 800,
+          "code": "APA AT",
+          "name": "APA GR STAPLED SECURITY (EACH UNIT CONSIST OF 1 AUSTRALIAN PIPELINE TST & 1 APT INV TST)",
+          "shares": 8801,
           "weight": 0.6
+        },
+        {
+          "code": "META",
+          "name": "META PLATFORMS INC COM USD.000006",
+          "shares": 82,
+          "weight": 0.59
         },
         {
           "code": "AMGN",
@@ -9994,25 +9994,25 @@
           "code": "MPWR",
           "name": "MONOLITHIC POWER SYSTEMS INC COM USD0.001",
           "shares": 34,
-          "weight": 0.5
-        },
-        {
-          "code": "SNDK",
-          "name": "SANDISK CORP/DE COM USD 0.01",
-          "shares": 550,
           "weight": 0.49
         },
         {
           "code": "2454",
           "name": "聯發科",
           "shares": 420,
+          "weight": 0.49
+        },
+        {
+          "code": "SNDK",
+          "name": "SANDISK CORP/DE COM USD 0.01",
+          "shares": 550,
           "weight": 0.48
         },
         {
           "code": "GOOG",
           "name": "ALPHABET INC COM USD 0.001",
           "shares": 165,
-          "weight": 0.48
+          "weight": 0.47
         },
         {
           "code": "GILD",
@@ -10023,8 +10023,8 @@
         {
           "code": "1605 JT",
           "name": "INPEX CORP ORD NPV",
-          "shares": 2000,
-          "weight": 0.43
+          "shares": 1900,
+          "weight": 0.41
         },
         {
           "code": "REGN",
@@ -10033,45 +10033,45 @@
           "weight": 0.41
         },
         {
-          "code": "GLE FP",
-          "name": "SOCIETE GENERALE DE PARIS ORD EUR1.25",
-          "shares": 520,
-          "weight": 0.4
-        },
-        {
           "code": "CBOE",
           "name": "CBOE GLOBAL MARKETS INC",
           "shares": 103,
           "weight": 0.4
         },
         {
-          "code": "7272 JT",
-          "name": "YAMAHA MOTOR COMPANY LIMITED ORD NPV",
-          "shares": 3500,
-          "weight": 0.38
+          "code": "GLE FP",
+          "name": "SOCIETE GENERALE DE PARIS ORD EUR1.25",
+          "shares": 520,
+          "weight": 0.4
         },
         {
-          "code": "6723 JT",
-          "name": "RENESAS ELECTRONICS CORPORATION ORD NPV",
-          "shares": 2300,
-          "weight": 0.37
+          "code": "7272 JT",
+          "name": "YAMAHA MOTOR COMPANY LIMITED ORD NPV",
+          "shares": 3400,
+          "weight": 0.38
         },
         {
           "code": "2885",
           "name": "元大金",
           "shares": 20000,
-          "weight": 0.36
+          "weight": 0.37
         },
         {
-          "code": "3231",
-          "name": "緯創",
-          "shares": 7400,
+          "code": "6723 JT",
+          "name": "RENESAS ELECTRONICS CORPORATION ORD NPV",
+          "shares": 2200,
           "weight": 0.35
         },
         {
           "code": "CM CT",
           "name": "CANADIAN IMPERIAL BANK OF COMMERCE",
           "shares": 322,
+          "weight": 0.34
+        },
+        {
+          "code": "3231",
+          "name": "緯創",
+          "shares": 7400,
           "weight": 0.34
         },
         {
@@ -10084,7 +10084,13 @@
           "code": "2357",
           "name": "華碩",
           "shares": 1300,
-          "weight": 0.33
+          "weight": 0.32
+        },
+        {
+          "code": "3443",
+          "name": "創意",
+          "shares": 150,
+          "weight": 0.32
         },
         {
           "code": "UTHR",
@@ -10093,9 +10099,9 @@
           "weight": 0.32
         },
         {
-          "code": "3443",
-          "name": "創意",
-          "shares": 150,
+          "code": "2603",
+          "name": "長榮",
+          "shares": 3700,
           "weight": 0.31
         },
         {
@@ -10105,15 +10111,9 @@
           "weight": 0.31
         },
         {
-          "code": "2603",
-          "name": "長榮",
-          "shares": 3700,
-          "weight": 0.3
-        },
-        {
-          "code": "AMP",
-          "name": "AMERIPRISE FINANCIAL INC COM USD0.01",
-          "shares": 57,
+          "code": "2006",
+          "name": "東和鋼鐵",
+          "shares": 10000,
           "weight": 0.28
         },
         {
@@ -10129,6 +10129,12 @@
           "weight": 0.28
         },
         {
+          "code": "AMP",
+          "name": "AMERIPRISE FINANCIAL INC COM USD0.01",
+          "shares": 57,
+          "weight": 0.28
+        },
+        {
           "code": "2377",
           "name": "微星",
           "shares": 7000,
@@ -10138,30 +10144,12 @@
           "code": "2851",
           "name": "中再保",
           "shares": 18000,
-          "weight": 0.28
-        },
-        {
-          "code": "2006",
-          "name": "東和鋼鐵",
-          "shares": 10000,
-          "weight": 0.28
+          "weight": 0.27
         },
         {
           "code": "4961",
           "name": "天鈺",
           "shares": 4700,
-          "weight": 0.27
-        },
-        {
-          "code": "3036",
-          "name": "文曄",
-          "shares": 4000,
-          "weight": 0.27
-        },
-        {
-          "code": "CF",
-          "name": "CF INDS HLDGS INC COM USD0.01",
-          "shares": 231,
           "weight": 0.27
         },
         {
@@ -10171,34 +10159,46 @@
           "weight": 0.26
         },
         {
+          "code": "CF",
+          "name": "CF INDS HLDGS INC COM USD0.01",
+          "shares": 231,
+          "weight": 0.26
+        },
+        {
           "code": "4967",
           "name": "十銓",
           "shares": 4000,
           "weight": 0.26
         },
         {
-          "code": "6173",
-          "name": "信昌電",
-          "shares": 6000,
-          "weight": 0.26
-        },
-        {
-          "code": "6414",
-          "name": "樺漢",
-          "shares": 2200,
+          "code": "3036",
+          "name": "文曄",
+          "shares": 4000,
           "weight": 0.26
         },
         {
           "code": "6213",
           "name": "聯茂",
           "shares": 1900,
+          "weight": 0.26
+        },
+        {
+          "code": "6414",
+          "name": "樺漢",
+          "shares": 2200,
+          "weight": 0.25
+        },
+        {
+          "code": "6173",
+          "name": "信昌電",
+          "shares": 6000,
           "weight": 0.25
         },
         {
           "code": "2618",
           "name": "長榮航",
           "shares": 16000,
-          "weight": 0.23
+          "weight": 0.24
         },
         {
           "code": "TEL",
@@ -10240,7 +10240,7 @@
           "code": "VRT",
           "name": "VERTIV HOLDINGS CO COM USD.000100000",
           "shares": 72,
-          "weight": 0.14
+          "weight": 0.13
         },
         {
           "code": "FPH NZ",
@@ -10258,7 +10258,7 @@
           "code": "LUG CT",
           "name": "LUNDIN GOLD INC COM NPV",
           "shares": 123,
-          "weight": 0.09
+          "weight": 0.08
         },
         {
           "code": "6446",
@@ -10333,63 +10333,69 @@
       "name": "主動聯博未來龍頭",
       "market": "US",
       "source": "etfinfo",
-      "asOfDate": "2026-12-29",
+      "asOfDate": "2026-12-30",
       "marketInfo": {
         "aumYi": null,
-        "nav": 10.52,
-        "etfPrice": 10.5,
-        "premiumPct": -0.19,
+        "nav": 10.4679,
+        "etfPrice": 10.48,
+        "premiumPct": 0.12,
         "beneficiaries": null,
         "units": null
       },
       "holdings": [
         {
-          "code": "META",
-          "name": "META PLATFORMS INC COM USD.000006",
-          "shares": 408,
-          "weight": 3.33
-        },
-        {
           "code": "AVGO",
           "name": "BROADCOM INC COM NPV",
           "shares": 731,
-          "weight": 3.29
+          "weight": 3.26
         },
         {
           "code": "NVDA",
           "name": "NVIDIA CORPORATION",
           "shares": 2054,
-          "weight": 3.25
+          "weight": 3.18
+        },
+        {
+          "code": "META",
+          "name": "META PLATFORMS INC COM USD.000006",
+          "shares": 376,
+          "weight": 3.0
         },
         {
           "code": "SPCX",
           "name": "SPACE EXPLORATION TECHNOLOGIES CORP COM USD .001",
           "shares": 1424,
-          "weight": 2.49
+          "weight": 2.43
         },
         {
           "code": "AMZN",
           "name": "AMAZON COM INC COM USD0.01",
           "shares": 748,
-          "weight": 2.32
+          "weight": 2.3
         },
         {
           "code": "LLY",
           "name": "ELI LILLY & CO",
           "shares": 147,
-          "weight": 2.24
+          "weight": 2.23
         },
         {
           "code": "PANW",
           "name": "PALO ALTO NETWORKS INC COM USD0.0001",
           "shares": 366,
-          "weight": 2.1
+          "weight": 2.17
         },
         {
           "code": "CRWD",
           "name": "CROWDSTRIKE HOLDINGS INC COM NPV",
           "shares": 628,
-          "weight": 1.87
+          "weight": 1.93
+        },
+        {
+          "code": "PLTR",
+          "name": "PALANTIR TECHNOLOGIES INC COM USD0.001",
+          "shares": 712,
+          "weight": 1.72
         },
         {
           "code": "MSFT",
@@ -10398,34 +10404,22 @@
           "weight": 1.7
         },
         {
-          "code": "PLTR",
-          "name": "PALANTIR TECHNOLOGIES INC COM USD0.001",
-          "shares": 712,
-          "weight": 1.68
-        },
-        {
           "code": "2330",
           "name": "台積電",
           "shares": 2180,
-          "weight": 1.6
+          "weight": 1.62
         },
         {
           "code": "ANT",
           "name": "ANTHROPIC PBC COM USD .00001",
           "shares": 899,
-          "weight": 1.53
+          "weight": 1.56
         },
         {
           "code": "LSCC",
           "name": "LATTICE SEMICONDUCTOR CORP COM USD .01",
           "shares": 719,
-          "weight": 1.47
-        },
-        {
-          "code": "MU",
-          "name": "MICRON TECHNOLOGY",
-          "shares": 180,
-          "weight": 1.45
+          "weight": 1.46
         },
         {
           "code": "ANET",
@@ -10434,10 +10428,16 @@
           "weight": 1.44
         },
         {
+          "code": "MU",
+          "name": "MICRON TECHNOLOGY",
+          "shares": 180,
+          "weight": 1.42
+        },
+        {
           "code": "AMD",
           "name": "ADVANCED MICRO DEVICES INC",
           "shares": 255,
-          "weight": 1.37
+          "weight": 1.36
         },
         {
           "code": "LONN SE",
@@ -10446,46 +10446,46 @@
           "weight": 1.28
         },
         {
+          "code": "CSCO",
+          "name": "CISCO SYSTEMS INC COM USD 0.001",
+          "shares": 800,
+          "weight": 1.24
+        },
+        {
           "code": "TSLA",
           "name": "TESLA INC COM USD0.001",
           "shares": 281,
-          "weight": 1.22
+          "weight": 1.23
         },
         {
           "code": "BA/ LN",
           "name": "BAE SYSTEMS PLC ORD GBp 2.5",
           "shares": 3889,
-          "weight": 1.22
+          "weight": 1.21
         },
         {
           "code": "EQIX",
           "name": "EQUINIX INC REIT COM USD0.001",
           "shares": 94,
-          "weight": 1.14
-        },
-        {
-          "code": "CSCO",
-          "name": "CISCO SYSTEMS INC COM USD 0.001",
-          "shares": 705,
-          "weight": 1.07
+          "weight": 1.13
         },
         {
           "code": "SHOP",
           "name": "SHOPIFY INC - CLASS A",
           "shares": 527,
-          "weight": 1.06
+          "weight": 1.05
         },
         {
-          "code": "HON",
-          "name": "HONEYWELL INTERNATIONAL INC COM NPV",
-          "shares": 389,
-          "weight": 1.04
+          "code": "OKTA",
+          "name": "OKTA INC COM NPV",
+          "shares": 365,
+          "weight": 1.05
         },
         {
-          "code": "ARM",
-          "name": "ARM HOLDINGS PLC ADR (1 ADR REPS 1.000000 ORD SHRS)",
-          "shares": 510,
-          "weight": 1.04
+          "code": "NET",
+          "name": "CLOUDFLARE INC - CLASS A COM USD.001000000",
+          "shares": 222,
+          "weight": 1.05
         },
         {
           "code": "RTX",
@@ -10494,135 +10494,129 @@
           "weight": 1.03
         },
         {
-          "code": "OKTA",
-          "name": "OKTA INC COM NPV",
-          "shares": 365,
-          "weight": 1.0
+          "code": "DDOG",
+          "name": "DATADOG INC - CLASS A COM USD.000010000",
+          "shares": 449,
+          "weight": 1.03
         },
         {
-          "code": "NET",
-          "name": "CLOUDFLARE INC - CLASS A COM USD.001000000",
-          "shares": 222,
-          "weight": 1.0
+          "code": "HON",
+          "name": "HONEYWELL INTERNATIONAL INC COM NPV",
+          "shares": 389,
+          "weight": 1.03
+        },
+        {
+          "code": "ARM",
+          "name": "ARM HOLDINGS PLC ADR (1 ADR REPS 1.000000 ORD SHRS)",
+          "shares": 510,
+          "weight": 1.01
         },
         {
           "code": "2454",
           "name": "聯發科",
           "shares": 790,
-          "weight": 0.99
+          "weight": 1.01
         },
         {
-          "code": "DDOG",
-          "name": "DATADOG INC - CLASS A COM USD.000010000",
-          "shares": 449,
-          "weight": 0.99
+          "code": "RBRK",
+          "name": "RUBRIK INC-A COM USD.000025000",
+          "shares": 538,
+          "weight": 1.0
         },
         {
           "code": "NOC",
           "name": "NORTHROP GRUMMAN CORPORATION",
           "shares": 150,
+          "weight": 1.0
+        },
+        {
+          "code": "BAH",
+          "name": "BOOZ ALLEN HAMILTON HOLDING CO COM USD0.01",
+          "shares": 788,
           "weight": 0.99
         },
         {
           "code": "GILD",
           "name": "GILEAD SCIENCES INC",
           "shares": 521,
-          "weight": 0.98
-        },
-        {
-          "code": "BAH",
-          "name": "BOOZ ALLEN HAMILTON HOLDING CO COM USD0.01",
-          "shares": 788,
           "weight": 0.97
-        },
-        {
-          "code": "KLAC",
-          "name": "KLA CORP COM USD0.001",
-          "shares": 607,
-          "weight": 0.96
         },
         {
           "code": "FWONK",
           "name": "LIBERTY MEDIA CORPORATION SERIES C COM NPV",
           "shares": 750,
-          "weight": 0.95
+          "weight": 0.96
         },
         {
           "code": "ASML",
           "name": "ASML HOLDING NV - NY REG SHS EUR0.09 (1 ADR REPS 1 ORD SHR)",
           "shares": 61,
-          "weight": 0.95
+          "weight": 0.94
+        },
+        {
+          "code": "KLAC",
+          "name": "KLA CORP COM USD0.001",
+          "shares": 607,
+          "weight": 0.94
         },
         {
           "code": "ROK",
           "name": "ROCKWELL AUTOMATION INC",
           "shares": 207,
-          "weight": 0.95
+          "weight": 0.93
         },
         {
           "code": "GOOGL",
           "name": "ALPHABET INC-CL A COM USD0.001",
           "shares": 290,
-          "weight": 0.94
+          "weight": 0.93
         },
         {
           "code": "LDO IM",
           "name": "LEONARDO SPA",
           "shares": 1222,
-          "weight": 0.93
-        },
-        {
-          "code": "RBRK",
-          "name": "RUBRIK INC-A COM USD.000025000",
-          "shares": 538,
-          "weight": 0.91
+          "weight": 0.92
         },
         {
           "code": "MRK",
           "name": "MERCK & CO INC COM USD 0.5",
           "shares": 581,
-          "weight": 0.91
-        },
-        {
-          "code": "005930 KP",
-          "name": "SAMSUNG ELECTRONICS CO LTD ORD KRW100",
-          "shares": 588,
           "weight": 0.9
         },
         {
           "code": "INTC",
           "name": "INTEL CORP",
           "shares": 1391,
-          "weight": 0.9
-        },
-        {
-          "code": "SPOT",
-          "name": "SPOTIFY TECHNOLOGY SA COM USD0.000625",
-          "shares": 127,
-          "weight": 0.9
+          "weight": 0.89
         },
         {
           "code": "AAPL",
           "name": "APPLE INC COM NPV",
           "shares": 230,
-          "weight": 0.89
+          "weight": 0.88
+        },
+        {
+          "code": "005930 KP",
+          "name": "SAMSUNG ELECTRONICS CO LTD ORD KRW100",
+          "shares": 588,
+          "weight": 0.88
         },
         {
           "code": "SNOW",
           "name": "SNOWFLAKE INC-CLASS A COM 1.000000000",
           "shares": 239,
-          "weight": 0.82
-        },
-        {
-          "code": "EW",
-          "name": "EDWARDS LIFESCIENCES CORP ORD USD1",
-          "shares": 666,
-          "weight": 0.79
+          "weight": 0.83
         },
         {
           "code": "ABT",
           "name": "ABBOTT LABORATORIES",
           "shares": 655,
+          "weight": 0.83
+        },
+        {
+          "code": "EW",
+          "name": "EDWARDS LIFESCIENCES CORP ORD USD1",
+          "shares": 666,
           "weight": 0.79
         },
         {
@@ -10635,13 +10629,13 @@
           "code": "SAABB SS",
           "name": "SAAB AB",
           "shares": 948,
-          "weight": 0.79
+          "weight": 0.78
         },
         {
           "code": "ITT",
           "name": "ITT INC COM USD1.0",
           "shares": 301,
-          "weight": 0.78
+          "weight": 0.77
         },
         {
           "code": "SU FP",
@@ -10650,21 +10644,27 @@
           "weight": 0.77
         },
         {
-          "code": "MPWR",
-          "name": "MONOLITHIC POWER SYSTEMS INC COM USD0.001",
-          "shares": 47,
+          "code": "SPOT",
+          "name": "SPOTIFY TECHNOLOGY SA COM USD0.000625",
+          "shares": 108,
           "weight": 0.76
-        },
-        {
-          "code": "BKR",
-          "name": "BAKER HUGHES CO COM USD0.0001",
-          "shares": 1350,
-          "weight": 0.75
         },
         {
           "code": "FFIV",
           "name": "F5 INC COM NPV",
           "shares": 144,
+          "weight": 0.76
+        },
+        {
+          "code": "MPWR",
+          "name": "MONOLITHIC POWER SYSTEMS INC COM USD0.001",
+          "shares": 47,
+          "weight": 0.75
+        },
+        {
+          "code": "BKR",
+          "name": "BAKER HUGHES CO COM USD0.0001",
+          "shares": 1350,
           "weight": 0.74
         },
         {
@@ -10683,7 +10683,7 @@
           "code": "DHR",
           "name": "DANAHER CORPORATION",
           "shares": 268,
-          "weight": 0.73
+          "weight": 0.72
         },
         {
           "code": "ENR GY",
@@ -10695,7 +10695,7 @@
           "code": "A",
           "name": "AGILENT TECHNOLOGIES INC",
           "shares": 342,
-          "weight": 0.72
+          "weight": 0.71
         },
         {
           "code": "DIM FP",
@@ -10710,10 +10710,16 @@
           "weight": 0.7
         },
         {
+          "code": "P",
+          "name": "EVERPURE INC COM USD 0.0001",
+          "shares": 441,
+          "weight": 0.69
+        },
+        {
           "code": "ABB SS",
           "name": "ABB LTD ORD CHF0.86",
           "shares": 755,
-          "weight": 0.7
+          "weight": 0.69
         },
         {
           "code": "MRVL",
@@ -10722,40 +10728,22 @@
           "weight": 0.69
         },
         {
-          "code": "AMAT",
-          "name": "APPLIED MATERIALS INC COM USD0.01",
-          "shares": 202,
-          "weight": 0.68
-        },
-        {
-          "code": "P",
-          "name": "EVERPURE INC COM USD 0.0001",
-          "shares": 441,
-          "weight": 0.68
-        },
-        {
           "code": "QNT",
           "name": "QUANTINUUM INC COM USD .0001",
           "shares": 996,
-          "weight": 0.66
+          "weight": 0.67
         },
         {
-          "code": "CARR",
-          "name": "CARRIER GLOBAL CORP-WI COM USD.010000000",
-          "shares": 1156,
-          "weight": 0.66
+          "code": "AMAT",
+          "name": "APPLIED MATERIALS INC COM USD0.01",
+          "shares": 202,
+          "weight": 0.67
         },
         {
-          "code": "CLS",
-          "name": "CELESTICA INC COM NPV",
-          "shares": 254,
+          "code": "NTAP",
+          "name": "NETAPP INC COM USD0.001",
+          "shares": 284,
           "weight": 0.66
-        },
-        {
-          "code": "IFX GY",
-          "name": "INFINEON TECHNOLOGIES AG",
-          "shares": 1100,
-          "weight": 0.65
         },
         {
           "code": "6857 JT",
@@ -10764,22 +10752,34 @@
           "weight": 0.65
         },
         {
-          "code": "NTAP",
-          "name": "NETAPP INC COM USD0.001",
-          "shares": 284,
+          "code": "IFX GY",
+          "name": "INFINEON TECHNOLOGIES AG",
+          "shares": 1100,
+          "weight": 0.65
+        },
+        {
+          "code": "CLS",
+          "name": "CELESTICA INC COM NPV",
+          "shares": 254,
+          "weight": 0.65
+        },
+        {
+          "code": "CARR",
+          "name": "CARRIER GLOBAL CORP-WI COM USD.010000000",
+          "shares": 1156,
           "weight": 0.65
         },
         {
           "code": "PRY IM",
           "name": "PRYSMIAN SPA ORD EUR0.1",
           "shares": 496,
-          "weight": 0.64
+          "weight": 0.63
         },
         {
           "code": "CIEN",
           "name": "CIENA CORP COM USD0.01",
           "shares": 210,
-          "weight": 0.63
+          "weight": 0.62
         },
         {
           "code": "LITE",
@@ -10794,27 +10794,27 @@
           "weight": 0.57
         },
         {
+          "code": "DT",
+          "name": "DYNATRACE INC COM USD.001000000",
+          "shares": 888,
+          "weight": 0.56
+        },
+        {
           "code": "U",
           "name": "UNITY SOFTWARE INC COM NPV",
           "shares": 903,
-          "weight": 0.55
+          "weight": 0.54
         },
         {
           "code": "RGEN",
           "name": "REPLIGEN CORP COM USD 0.01",
           "shares": 264,
-          "weight": 0.54
+          "weight": 0.53
         },
         {
           "code": "SN",
           "name": "SHARKNINJA INC ORD NPV",
           "shares": 192,
-          "weight": 0.54
-        },
-        {
-          "code": "DT",
-          "name": "DYNATRACE INC COM USD.001000000",
-          "shares": 888,
           "weight": 0.53
         },
         {
@@ -10830,6 +10830,12 @@
           "weight": 0.53
         },
         {
+          "code": "AXON",
+          "name": "AXON ENTERPRISE INC COM USD0.00001",
+          "shares": 104,
+          "weight": 0.51
+        },
+        {
           "code": "DASH",
           "name": "DOORDASH INC - A COM USD.000010000",
           "shares": 260,
@@ -10842,21 +10848,15 @@
           "weight": 0.51
         },
         {
-          "code": "AXON",
-          "name": "AXON ENTERPRISE INC COM USD0.00001",
-          "shares": 104,
-          "weight": 0.5
+          "code": "SNDK",
+          "name": "SANDISK CORP/DE COM USD 0.01",
+          "shares": 522,
+          "weight": 0.51
         },
         {
-          "code": "EBAY",
-          "name": "EBAY INC",
-          "shares": 451,
-          "weight": 0.5
-        },
-        {
-          "code": "TXG",
-          "name": "10X GENOMICS INC-CLASS A COM NPV",
-          "shares": 611,
+          "code": "SITM",
+          "name": "SITIME CORP COM USD.000100000",
+          "shares": 293,
           "weight": 0.5
         },
         {
@@ -10872,33 +10872,39 @@
           "weight": 0.5
         },
         {
-          "code": "SITM",
-          "name": "SITIME CORP COM USD.000100000",
-          "shares": 293,
+          "code": "TXG",
+          "name": "10X GENOMICS INC-CLASS A COM NPV",
+          "shares": 611,
           "weight": 0.5
         },
         {
           "code": "VRTX",
           "name": "VERTEX PHARMACEUTICALS INC COM USD0.01",
           "shares": 84,
-          "weight": 0.5
-        },
-        {
-          "code": "CVNA",
-          "name": "CARVANA CO COM USD0.001",
-          "shares": 546,
           "weight": 0.49
         },
         {
-          "code": "RVTY",
-          "name": "REVVITY INC COM USD1",
-          "shares": 272,
+          "code": "EBAY",
+          "name": "EBAY INC",
+          "shares": 451,
           "weight": 0.49
         },
         {
           "code": "DELL",
           "name": "DELL TECHNOLOGIES INC COM NPV",
           "shares": 119,
+          "weight": 0.48
+        },
+        {
+          "code": "CVNA",
+          "name": "CARVANA CO COM USD0.001",
+          "shares": 546,
+          "weight": 0.48
+        },
+        {
+          "code": "RVTY",
+          "name": "REVVITY INC COM USD1",
+          "shares": 272,
           "weight": 0.48
         },
         {
@@ -10914,27 +10920,21 @@
           "weight": 0.47
         },
         {
-          "code": "DE",
-          "name": "DEERE AND CO",
-          "shares": 64,
+          "code": "6098 JT",
+          "name": "RECRUIT HOLDINGS CO LTD ORD NPV",
+          "shares": 395,
           "weight": 0.46
         },
         {
-          "code": "SNPS",
-          "name": "SYNOPSYS INC COM USD0.01",
-          "shares": 97,
-          "weight": 0.46
+          "code": "DE",
+          "name": "DEERE AND CO",
+          "shares": 64,
+          "weight": 0.45
         },
         {
           "code": "PFE",
           "name": "PFIZER INC COM USD 0.05",
           "shares": 1496,
-          "weight": 0.45
-        },
-        {
-          "code": "6098 JT",
-          "name": "RECRUIT HOLDINGS CO LTD ORD NPV",
-          "shares": 395,
           "weight": 0.45
         },
         {
@@ -10974,10 +10974,16 @@
           "weight": 0.29
         },
         {
+          "code": "IRM",
+          "name": "IRON MTN INC REIT COM USD.010000000",
+          "shares": 191,
+          "weight": 0.25
+        },
+        {
           "code": "GFS",
           "name": "GLOBALFOUNDRIES INC ORD USD.020000000",
           "shares": 547,
-          "weight": 0.23
+          "weight": 0.24
         },
         {
           "code": "KMAR NO",
