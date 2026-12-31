@@ -37,6 +37,9 @@ jobs:
           FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
         run: python scripts/fetch_active_etfs.py --out-dir data/aetf
 
+      - name: Fetch US 13F Smart Money holdings (SEC EDGAR)
+        run: python scripts/fetch_13f_smart_money.py --out-dir data/aetf || true
+
       - name: Commit and push updated JSON files
         run: |
           if [ -n "$(git status --porcelain data/aetf)" ]; then
@@ -44,6 +47,7 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add data/aetf
             git commit -m "chore(aetf): update active ETF holdings $(TZ=Asia/Taipei date +%Y-%m-%d)"
+            git pull --rebase --autostash
             git push
           else
             echo "No changes in data/aetf"
