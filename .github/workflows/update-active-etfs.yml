@@ -2,9 +2,12 @@ name: Update Active ETF Holdings
 
 on:
   schedule:
-    # 台灣時間平日 19:30 與 21:30（UTC+8 -> UTC 11:30 / 13:30）
-    - cron: '30 11 * * 1-5'
-    - cron: '30 13 * * 1-5'
+    # 避開整點與半點塞車，對應投信與 etfinfo.tw 兩波更新（17:00 與 23:30）＋隔日開盤前補漏
+    # 台灣時間 19:17 / 21:47 / 00:13 / 隔日 08:17（UTC+8）
+    - cron: '17 11 * * 1-5'
+    - cron: '47 13 * * 1-5'
+    - cron: '13 16 * * 1-5'
+    - cron: '17 0 * * 2-6'
   workflow_dispatch:
 
 permissions:
