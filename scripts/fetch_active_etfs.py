@@ -767,6 +767,7 @@ def compute_etf_diff(
     market_info: dict[str, Any] | None = None,
     tw_stats_map: dict[str, dict[str, float]] | None = None,
     streaks: dict[str, int] | None = None,
+    source_name: str = "etfinfo",
 ) -> dict[str, Any]:
     """
     Compare current holdings snapshot against previous snapshot for a single ETF.
@@ -794,7 +795,11 @@ def compute_etf_diff(
         unit_chg_pct = round(((units - prev_units) / prev_units) * 100.0, 2)
 
     total_w = sum(float(h.get("weight") or 0.0) for h in curr_holdings)
-    cash_buffer_pct = round(max(0.0, 100.0 - total_w), 2)
+    # Guard against partial top-10 fallbacks (e.g. MoneyDJ) reporting misleading 80%+ cash buffer
+    if source_name == "moneydj" or (len(curr_holdings) <= 10 and total_w < 50.0):
+        cash_buffer_pct: float | None = None
+    else:
+        cash_buffer_pct = round(max(0.0, 100.0 - total_w), 2)
 
     # Weight rank among current holdings (1 = largest position)
     sorted_curr = sorted(curr_holdings, key=lambda h: float(h.get("weight") or 0.0), reverse=True)
@@ -971,16 +976,18 @@ def compute_etf_diff(
         )
 
     broad_sell_ratio = round(sell_count / max(1, len(prev_holdings_list)), 3) if prev_snapshot else 0.0
+    cash_low_5 = cash_buffer_pct is not None and cash_buffer_pct <= 5.0
+    cash_low_4 = cash_buffer_pct is not None and cash_buffer_pct <= 4.0
     if (
         (unit_chg_pct is not None and unit_chg_pct <= -1.0)
         or (prev_snapshot and broad_sell_ratio >= 0.6)
-        or (premium_pct is not None and premium_pct <= -0.5 and cash_buffer_pct <= 5.0)
+        or (premium_pct is not None and premium_pct <= -0.5 and cash_low_5)
     ):
         pressure_level = "red"
     elif (
         (premium_pct is not None and premium_pct <= -0.3)
         or (unit_chg_pct is not None and unit_chg_pct <= -0.3)
-        or (premium_pct is not None and premium_pct < 0 and cash_buffer_pct <= 4.0)
+        or (premium_pct is not None and premium_pct < 0 and cash_low_4)
     ):
         pressure_level = "yellow"
     else:
@@ -1135,20 +1142,25 @@ def save_outputs(
         (hist_dir / f"{date_str}.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
         prune_old_json_files(hist_dir, keep=60)
 
-    # Write snapshots/{date}.json
+    # Write snapshots grouped by each ETF's OWN asOfDate so multi-wave updates
+    # (e.g. Wave 1 on 2026-12-31, Wave 2 still on 2026-12-30) NEVER clobber prior-day snapshots!
     if write_snapshot and snapshot_etfs:
-        snap_path = snap_dir / f"{date_str}.json"
-        existing: dict[str, Any] = {"date": date_str, "etfs": {}}
-        if snap_path.exists():
-            try:
-                existing = json.loads(snap_path.read_text(encoding="utf-8"))
-            except Exception:
-                existing = {"date": date_str, "etfs": {}}
-        existing_etfs = existing.setdefault("etfs", {})
+        by_date: dict[str, dict[str, Any]] = {}
         for code, entry in snapshot_etfs.items():
-            # Preserve existing distinct snapshot if same date
-            existing_etfs[code] = entry
-        snap_path.write_text(json.dumps(existing, ensure_ascii=False, indent=2), encoding="utf-8")
+            snap_dt = str(entry.get("asOfDate") or date_str)[:10]
+            by_date.setdefault(snap_dt, {})[code] = entry
+        for snap_dt, entries_map in by_date.items():
+            snap_path = snap_dir / f"{snap_dt}.json"
+            existing: dict[str, Any] = {"date": snap_dt, "etfs": {}}
+            if snap_path.exists():
+                try:
+                    existing = json.loads(snap_path.read_text(encoding="utf-8"))
+                except Exception:
+                    existing = {"date": snap_dt, "etfs": {}}
+            existing_etfs = existing.setdefault("etfs", {})
+            for code, entry in entries_map.items():
+                existing_etfs[code] = entry
+            snap_path.write_text(json.dumps(existing, ensure_ascii=False, indent=2), encoding="utf-8")
         prune_old_json_files(snap_dir, keep=90)
 
     # Update index.json
@@ -1549,6 +1561,7 @@ def run_live(out_dir: Path, limit: int = 0, only_codes: list[str] | None = None)
                 market_info=market_info,
                 tw_stats_map=tw_stats_map,
                 streaks=streaks,
+                source_name=used_source,
             )
             etfs_out.append(diff_obj)
             snapshot_etfs[code] = {
@@ -1602,8 +1615,8 @@ def run_live(out_dir: Path, limit: int = 0, only_codes: list[str] | None = None)
 
     attach_aum_ranks(etfs_out)
 
-    # Choose most common date
-    report_date = max(set(dates_seen), key=dates_seen.count) if dates_seen else today
+    # Use the latest trading date seen so Wave 1 updates reflect immediately
+    report_date = max(dates_seen) if dates_seen else today
     prev_report_date = max(set(prev_dates_seen), key=prev_dates_seen.count) if prev_dates_seen else None
     tw_count = sum(1 for e in etfs_out if e["market"] == "TW")
     us_count = sum(1 for e in etfs_out if e["market"] == "US")
@@ -1857,7 +1870,67 @@ def run_self_test() -> int:
     assert rm["A"]["aumRank"] == 2 and rm["C"]["aumRank"] == 2
     print("  [PASS] attach_aum_ranks ranks TW and US separately with share%")
 
-    print("[SELF-TEST] All 12 test suites passed!")
+    # 13. Multi-wave snapshot bucketing: Wave 1 (12-31) must NOT clobber Wave 1's 12-30 snapshot
+    with tempfile.TemporaryDirectory() as td:
+        tmp_out = Path(td) / "aetf"
+        snap_dir = tmp_out / "snapshots"
+        snap_dir.mkdir(parents=True, exist_ok=True)
+        (snap_dir / "2026-12-30.json").write_text(
+            json.dumps(
+                {
+                    "date": "2026-12-30",
+                    "etfs": {
+                        "00981A": {"code": "00981A", "asOfDate": "2026-12-30", "holdings": [{"code": "2330", "shares": 1000, "weight": 10.0}]},
+                        "00406A": {"code": "00406A", "asOfDate": "2026-12-30", "holdings": [{"code": "2330", "shares": 500, "weight": 8.0}]},
+                    },
+                },
+                ensure_ascii=False,
+            ),
+            encoding="utf-8",
+        )
+        mixed_payload = dict(demo)
+        mixed_payload["isDemo"] = False
+        mixed_payload["date"] = "2026-12-31"
+        mixed_snaps = {
+            "00981A": {"code": "00981A", "asOfDate": "2026-12-31", "holdings": [{"code": "2330", "shares": 1200, "weight": 10.5}]},
+            "00406A": {"code": "00406A", "asOfDate": "2026-12-30", "holdings": [{"code": "2330", "shares": 500, "weight": 8.0}]},
+        }
+        save_outputs(tmp_out, mixed_payload, snapshot_etfs=mixed_snaps, write_snapshot=True)
+        d30 = json.loads((snap_dir / "2026-12-30.json").read_text(encoding="utf-8"))
+        d31 = json.loads((snap_dir / "2026-12-31.json").read_text(encoding="utf-8"))
+        assert d30["etfs"]["00981A"]["holdings"][0]["shares"] == 1000, "2026-12-30 00981A was clobbered!"
+        assert d31["etfs"]["00981A"]["holdings"][0]["shares"] == 1200, "2026-12-31 00981A missing!"
+        assert "00406A" not in d31["etfs"], "2026-12-30 00406A leaked into 2026-12-31!"
+    print("  [PASS] Multi-wave snapshot bucketing preserves prior-day snapshots")
+
+    # 14. Partial top-10 MoneyDJ fallback must set cashBufferPct=None (not misleading 81%+)
+    mdj_partial = [{"code": f"S{i}", "name": f"S{i}", "shares": 1000, "weight": 1.9} for i in range(10)]
+    mdj_diff = compute_etf_diff(
+        meta=KNOWN_ACTIVE_ETFS["00988A"],
+        code="00988A",
+        curr_date="2026-12-30",
+        curr_holdings=mdj_partial,
+        prev_snapshot=None,
+        tw_price_map={},
+        tw_name_map={},
+        source_name="moneydj",
+    )
+    assert mdj_diff["cashBufferPct"] is None, f"Expected None cashBufferPct for MoneyDJ partial, got {mdj_diff['cashBufferPct']}"
+    full_h = [{"code": f"F{i}", "name": f"F{i}", "shares": 1000, "weight": 3.1} for i in range(30)]
+    full_diff = compute_etf_diff(
+        meta=KNOWN_ACTIVE_ETFS["00988A"],
+        code="00988A",
+        curr_date="2026-12-30",
+        curr_holdings=full_h,
+        prev_snapshot=None,
+        tw_price_map={},
+        tw_name_map={},
+        source_name="etfinfo",
+    )
+    assert full_diff["cashBufferPct"] == 7.0, f"Expected 7.0 cashBufferPct for full holdings, got {full_diff['cashBufferPct']}"
+    print("  [PASS] Partial MoneyDJ top-10 sets cashBufferPct=None; full holdings keep real cash buffer")
+
+    print("[SELF-TEST] All 14 test suites passed!")
     return 0
 
 
