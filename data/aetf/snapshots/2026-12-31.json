@@ -1648,11 +1648,11 @@
       "asOfDate": "2026-12-31",
       "marketInfo": {
         "aumYi": 35.7,
-        "nav": 7.5745,
+        "nav": 7.5741,
         "etfPrice": 7.55,
         "premiumPct": -0.32,
         "beneficiaries": 29416,
-        "units": 471318238.83
+        "units": 471343129.88
       },
       "holdings": [
         {

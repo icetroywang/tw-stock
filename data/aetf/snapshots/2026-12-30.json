@@ -9503,7 +9503,7 @@
       "asOfDate": "2026-12-30",
       "marketInfo": {
         "aumYi": null,
-        "nav": 10.0497,
+        "nav": 10.0495,
         "etfPrice": 10.07,
         "premiumPct": 0.2,
         "beneficiaries": null,
@@ -10336,9 +10336,9 @@
       "asOfDate": "2026-12-30",
       "marketInfo": {
         "aumYi": null,
-        "nav": 10.4679,
+        "nav": 10.468,
         "etfPrice": 10.48,
-        "premiumPct": 0.12,
+        "premiumPct": 0.11,
         "beneficiaries": null,
         "units": null
       },
